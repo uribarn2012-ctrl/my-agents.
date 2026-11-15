@@ -73,7 +73,7 @@ S(22, 23, (g, u, L) => {
   return lt => {
     flap(b, lt, ((lt * 140) % 2300) - 200, 300 + 30 * Math.sin(lt), 1.2); const z = lin(lt, 0, 6.4);
     const rv = pop(lt, l23 + .3, .5) * (1 - lin(lt, l23 + 3.4, l23 + 4.0)); setT(ring, 960, 650, 0, rv); ring.setAttribute('opacity', rv > .02 ? 1 : 0);
-    show(sec, lt, l23 + 1.2, 960, 350, -4, l23 + 4.2);
+    const zs = 1 + .05 * z; g.setAttribute('transform', `translate(960 600) scale(${zs.toFixed(4)}) translate(-960 -600)`);
   };
 });
 

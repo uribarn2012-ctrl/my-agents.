@@ -31,3 +31,7 @@ FACT: line 20 ("Published in a scientific journal in 2003"), line 27 (with GREAT
 - Tick's "checking his hand" is a drawn raised hand beside his face, expression is the flat-mouth Tick.
 - Banknote has no currency text on purpose (no invented numbers).
 - Facts to check: Kublai vs Ariq Boke 1260-1264, Ming 1368, Crimean Khanate until 1783, Babur 1526, Shah Jahan/Taj Mahal, 40 m statue, 2003 study 1 in 200, Burkhan Khaldun Great Taboo.
+
+
+## Status
+APPROVED by quality-checker (SECRET stamp removed, scenery animation fixed).

@@ -23,7 +23,7 @@ Object.assign(C, {
   kid2: { kid: 1, deel: '#e74c3c', sash: '#f1c40f', hat: 'hair', s: .5 },
 });
 const SEGS = [], GEO = window.GEO, G3 = window.GEO3; let MAPN = 0;
-function S(a, b, build, focus = [960, 640]) { const g = el('g', { display: 'none' }, STAGE), cam = el('g', {}, g), ui = el('g', {}, g); const bs = a === 0 ? 0 : TL.starts[a] - .1, be = b === N - 1 ? TL.end : TL.starts[b + 1] - .1; SEGS.push({ g, cam, ui, bs, be, focus, upd: build(cam, ui, k => TL.starts[k] - bs) }); }
+function S(a, b, build, focus = [960, 640]) { const g = el('g', { display: 'none' }, STAGE), cam = el('g', {}, g), ui = el('g', {}, g); const bs = a === 0 ? 0 : TL.starts[a] - .1, be = b === N - 1 ? TL.end : TL.starts[b + 1] - .1; window.__BG = []; const u0 = build(cam, ui, k => TL.starts[k] - bs), bgs = window.__BG; window.__BG = null; SEGS.push({ g, cam, ui, bs, be, focus, upd: (lt, ...r) => { for (const f of bgs) f(lt); return u0(lt, ...r); } }); }
 const OR = { fill: '#ff6a00', stroke: '#1a1a1a', tc: '#fff4e6' };
 const RED = '#e2362b', GREY = '#9aa0a6';
 function ride(h, t, x, y, s = 1, flip = 1, mv = true, amp = 26) { const by = h.gallop(t, 8, mv ? amp : 0, mv); h.place(x, y, s, flip, 0, by); if (h.rider) h.rider.place(-8, -182 + 100 * (h.rider.o.s || 1), 1, 1, 0, by * .3); return by; }

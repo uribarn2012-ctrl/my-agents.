@@ -49,12 +49,14 @@ function scenery(g, o = {}) {
   const gg = el('g', {}, g), grass = buildGrass(gg, o.grass || 90, h + 50, 1080, o.grassC || '#6d7a45', 30);
   const wind = [];
   if (o.wind) for (let i = 0; i < 9; i++) wind.push({ p: el('path', { stroke: '#fff', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, g), y: 150 + rnd() * 600, ph: rnd() * 10, sp: 300 + rnd() * 250 });
-  return t => {
+  const bgUpd = t => {
     for (const c of clouds) setT(c.c, ((c.x + t * c.sp) % 2500) - 300, c.y, 0, c.s);
     swayGrass(grass, t, 7);
     for (const s of stars) s.e.setAttribute('opacity', (.55 + .45 * Math.sin(t * 2 + s.ph)).toFixed(2));
     for (const w of wind) { const x = ((t * w.sp + w.ph * 300) % 2400) - 240; w.p.setAttribute('d', `M${x} ${w.y} q60 -14 130 0 t120 0`); w.p.setAttribute('opacity', (.45 * Math.sin(Math.PI * clamp((x + 240) / 2400))).toFixed(2)); }
   };
+  if (window.__BG) window.__BG.push(bgUpd);
+  return bgUpd;
 }
 
 // ---------- characters ----------
