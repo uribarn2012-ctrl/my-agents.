@@ -353,7 +353,7 @@ button{font:inherit;color:inherit}
 </style>
 <div id="app" dir="rtl" lang="he">
   <header id="top"><div id="top-realm"></div><div id="chips"></div>
-    <div id="time" hidden><span id="date"></span><button id="play" aria-label="הפעל את הזמן"></button><div class="speeds" role="group" aria-label="מהירות"><button data-speed="1" aria-label="מהירות 1" data-tip="<b>מהירות 1: איטי מאוד</b><p>מקש 1. רווח עוצר וממשיך.</p>"><i style="height:6px"></i></button><button data-speed="2" aria-label="מהירות 2" data-tip="<b>מהירות 2: איטי</b><p>מקש 2. רווח עוצר וממשיך.</p>"><i style="height:8px"></i></button><button data-speed="3" aria-label="מהירות 3" data-tip="<b>מהירות 3: רגיל</b><p>מקש 3. רווח עוצר וממשיך.</p>"><i style="height:10px"></i></button><button data-speed="4" aria-label="מהירות 4" data-tip="<b>מהירות 4: מהיר</b><p>מקש 4. רווח עוצר וממשיך.</p>"><i style="height:12px"></i></button><button data-speed="5" aria-label="מהירות 5" data-tip="<b>מהירות 5: מהיר מאוד</b><p>מקש 5. רווח עוצר וממשיך.</p>"><i style="height:14px"></i></button></div></div><button id="help-btn" class="helpbtn" aria-label="ספר העזרה (F1)" data-tip="<b>ספר העזרה</b><p>הסבר לכל דבר במשחק, וחיפוש בשאלה חופשית. מקש F1.</p>">עזרה ?</button></header>
+    <div id="time" hidden><span id="date"></span><button id="play" aria-label="הפעל את הזמן"></button><div class="speeds" role="group" aria-label="מהירות"><button data-speed="1" aria-label="מהירות 1" data-tip="<b>מהירות 1: איטי מאוד</b><p>מקש 1. רווח עוצר וממשיך.</p>"><i style="height:6px"></i></button><button data-speed="2" aria-label="מהירות 2" data-tip="<b>מהירות 2: איטי</b><p>מקש 2. רווח עוצר וממשיך.</p>"><i style="height:8px"></i></button><button data-speed="3" aria-label="מהירות 3" data-tip="<b>מהירות 3: רגיל</b><p>מקש 3. רווח עוצר וממשיך.</p>"><i style="height:10px"></i></button><button data-speed="4" aria-label="מהירות 4" data-tip="<b>מהירות 4: מהיר</b><p>מקש 4. רווח עוצר וממשיך.</p>"><i style="height:12px"></i></button><button data-speed="5" aria-label="מהירות 5" data-tip="<b>מהירות 5: מהיר מאוד</b><p>מקש 5. רווח עוצר וממשיך.</p>"><i style="height:14px"></i></button></div></div><button id="help-btn" class="helpbtn" aria-label="ספר העזרה (F1)" data-tip="<b>ספר העזרה</b><p>הסבר לכל דבר במשחק, וחיפוש בשאלה חופשית. מקש F1.</p>">עזרה ?</button><button id="keys-btn" class="helpbtn" aria-label="מקשים" data-tip="<b>מקשים</b><p>כל קיצורי המקלדת: הזזת המפה, זמן ולשוניות.</p>">מקשים ⌨</button></header>
   <main id="main">
     <aside id="panel"><button id="sheet-toggle" aria-label="גרור כדי לשנות את גובה הלוח"><span></span></button><nav id="tabs"></nav><div id="pstatus" hidden></div><div id="pbody"></div></aside>
     <div id="mapwrap"><canvas id="map" aria-label="מפת העולם"></canvas><canvas id="map3" hidden aria-label="מפת העולם בתלת-ממד"></canvas><div id="marks" hidden></div><div class="vign"></div><button id="mode3d" class="mapbtn" aria-pressed="false">תלת-ממד</button><button id="menu-btn" data-act="menuOpen" aria-label="תפריט">☰</button><div id="maploading" hidden>בונה את העולם…</div><div id="pcard" hidden></div><div id="toasts" aria-live="polite"></div></div>
@@ -3628,7 +3628,7 @@ const smooth01=x=>x*x*(3-2*x);
 const st={d:2000,tx:0,ty:0,h:0};const PC3=[];
 function camDist(){return Math.max(60,(VH||800)/(2*Math.tan(FOV/2*Math.PI/180)*cam.z));}
 function placeCamera(){const d=camDist();const t=clamp((Math.log(d)-Math.log(160))/(Math.log(4200)-Math.log(160)),0,1);const pitch=(46+t*36)*Math.PI/180;
-  st.h+=(Math.max(0,H(cam.x,cam.y))-st.h)*0.15;camera.position.set(cam.x,st.h+d*Math.sin(pitch),cam.y+d*Math.cos(pitch));camera.lookAt(cam.x,st.h,cam.y);
+  MAPPITCH=pitch;st.h+=(Math.max(0,H(cam.x,cam.y))-st.h)*0.15;camera.position.set(cam.x,st.h+d*Math.sin(pitch),cam.y+d*Math.cos(pitch));camera.lookAt(cam.x,st.h,cam.y);
   camera.near=Math.max(1,d*0.05);camera.far=d*4+3000;camera.updateProjectionMatrix();st.d=d;st.t=t;return d;}
 R3.pick=function(sx,sy){const ndc=new THREE.Vector2(sx/VW*2-1,-(sy/VH)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera);const o=ray.ray.origin,dv=ray.ray.direction;let h=0,px=0,pz=0;
   for(let k=0;k<4;k++){const t=(h-o.y)/dv.y;if(!(t>0))return null;px=o.x+dv.x*t;pz=o.z+dv.z*t;h=Math.max(0,H(px,pz));}return {x:px,y:pz};};
@@ -3762,7 +3762,7 @@ function drawArmy(x,y,col,men,mine,enemy){const s=1/cam.z*(mine?1:enemy?0.95:0.7
   mx.restore();}
 
 // ---------- map input ----------
-const ptrs=new Map();let drag=null,pinch=null;
+var MAPPITCH=1.2;const ptrs=new Map();let drag=null,pinch=null;
 function bindMap(el){
 el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=el.getBoundingClientRect();
   if(ptrs.size===1){const sx=e.clientX-r.left,sy=e.clientY-r.top;drag={x:e.clientX,y:e.clientY,sx,sy,w:scr2w(sx,sy),cx:cam.x,cy:cam.y,moved:false,btn:e.button};}
@@ -3771,7 +3771,8 @@ el.addEventListener('pointerleave',()=>{mapLeave();});
 el.addEventListener('pointermove',e=>{if(!ptrs.size&&e.pointerType==='mouse'&&!modalOpen){const r=el.getBoundingClientRect();mapHover(e.clientX-r.left,e.clientY-r.top,e.clientX,e.clientY);}if(!ptrs.has(e.pointerId))return;if(tipTarget==='map')hideTip();ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];cam.z=clamp(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,zMin(),4);needDraw=true;return;}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;
-    if(drag.moved){const r=el.getBoundingClientRect();if(R3.ok&&use3D&&drag.w){for(let k=0;k<2;k++){const w=scr2w(e.clientX-r.left,e.clientY-r.top);cam.x+=drag.w.x-w.x;cam.y+=drag.w.y-w.y;}}else{cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;}clampCam();needDraw=true;}}});
+    // the map follows the mouse 1:1 (3D: the tilted ground is shortened by sin(pitch))
+    if(drag.moved){const sy=(R3.ok&&use3D)?Math.max(0.5,Math.sin(MAPPITCH)):1;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/(cam.z*sy);clampCam();needDraw=true;}}});
 const pend=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
   if(drag&&!drag.moved&&e.type==='pointerup'){const w=scr2w(drag.sx,drag.sy);const p=provAt(w.x,w.y);if(drag.btn===2&&p>=0&&!startMode){act('move',p);}else mapClick(p);}drag=null;};
 el.addEventListener('pointerup',pend);el.addEventListener('pointercancel',pend);
@@ -3937,7 +3938,11 @@ $('#play').addEventListener('click',()=>{if(!G||startMode)return;if(G.queue.leng
 document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>setSpeed(+b.dataset.speed)));
 addEventListener('keydown',e=>{if(B||startMode||!G||modalOpen)return;if(e.target.closest&&e.target.closest('input,textarea'))return;
   if(e.code==='Space'){e.preventDefault();if(G.queue.length){processQueue();return;}setPaused(!paused);}
-  const m=/^Digit([1-5])$/.exec(e.code)||/^Numpad([1-5])$/.exec(e.code);if(m)setSpeed(+m[1]);});
+  const m=/^Digit([1-5])$/.exec(e.code)||/^Numpad([1-5])$/.exec(e.code);if(m)setSpeed(+m[1]);
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  const TK={KeyZ:'me',KeyX:'realm',KeyC:'world',KeyV:'army',KeyB:'inbox'};
+  if(TK[e.code]){tabGo(TK[e.code]);openSheet();renderPanel();}
+  if(e.code==='KeyH'||e.code==='Home'){const me=R(G.player);if(me&&me.cap>=0)focusProv(me.cap);}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-tab],[data-sub],[data-sel],[data-realm],[data-scen],[data-pick],[data-play],[data-continue]');if(!t)return;
   if(t.closest('#modal-card')&&!t.dataset.act)return;
   if(t.dataset.tab){tabGo(t.dataset.tab);openSheet();renderPanel();return;}
@@ -4891,6 +4896,10 @@ const GLOSS=[
  w:`הזמן זורם יום אחרי יום. כפתור ההפעלה או רווח עוצרים וממשיכים, והמקשים 1 עד 5 קובעים מהירות (מ-0.8 עד 32 ימים בשנייה).`,
  y:`בתחילת כל חודש מגיעים ההכנסה והתחזוקה, היציבות והתסיסה זזות, ומגיעים אירועים.`,
  h:`הזמן עוצר לבד כשנפתח חלון, אירוע או ספר העזרה. לך לאט ברגעים קשים, ומהר בשקט.`},
+{id:'keys',g:'game',t:`מקשים`,k:`מקשים מקלדת קיצורים מקש כפתורים מצלמה להזיז מפה זום תקריב`,ui:[`מקשים*`],
+ w:`כמעט הכול אפשר לעשות מהמקלדת. מפה: W A S D או החצים מזיזים, E או + מקרבים, Q או - מרחיקים, H מחזיר לבירה שלך. זמן: רווח עוצר וממשיך, 1 עד 5 מהירות. לשוניות: Z אני, X ממלכה, C עולם, V צבא, B דואר. F1 ספר העזרה, Esc סוגר.`,
+ y:`עם המקלדת המצלמה זזה חלק ומהר, והידיים לא עוזבות את המשחק.`,
+ h:`אפשר גם לגרור את המפה עם העכבר ולגלגל כדי לקרב. לחיצה ימנית על מחוז שולחת לשם את הצבא.`},
 {id:'events',g:'game',t:`אירועים`,k:`אירוע אירועים החלטה בחירה`,ui:[`אירועים`],
  w:`מצבים עם כמה אפשרויות: בצורת, סוחרים, מגפה, מרד ועוד.`,
  y:`כל בחירה משנה זהב, יציבות, יוקרה או יחס. אירועים דחופים קופצים מיד ועוצרים את הזמן.`,
@@ -5068,6 +5077,7 @@ function hRender(){const h=helpEl(),body=h.querySelector('#hbody'),st=hCur||{v:'
   const top=res.slice(0,24),best=top[0].s,groups=[];for(const r of top){if(r.s<best*.2)continue;let g=groups.find(x=>x.g===r.e.g);if(!g){g={g:r.e.g,s:r.s,items:[]};groups.push(g);}g.items.push(r);}
   body.innerHTML=groups.map((g,gi)=>`<section class="hgroup"><h3>${GTN[g.g]}</h3>${g.items.map((r,j)=>`<button class="hres${gi===0&&j===0?' best':''}" data-hid="${r.e.id}"><b>${r.e.t}</b><span>${esc(glPlain(r.e.w))}</span>${gi===0&&j===0?`<span class="hhow"><b>איך:</b> ${esc(glPlain(r.e.h))}</span>`:''}</button>`).join('')}</section>`).join('');body.scrollTop=0;}
 document.getElementById('help-btn').addEventListener('click',()=>{helpOpen?closeHelp():openHelp();});
+document.getElementById('keys-btn').addEventListener('click',()=>{openHelp('keys');});
 // keys: F1 opens the help book; Escape closes tooltips, then the help book, then the open window or menu
 addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();e.stopPropagation();helpOpen?closeHelp():openHelp();return;}
   if(helpOpen&&e.key!=='Escape'&&!(e.target.closest&&e.target.closest('#help'))){e.stopPropagation();return;}
