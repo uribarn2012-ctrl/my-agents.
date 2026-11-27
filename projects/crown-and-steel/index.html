@@ -219,11 +219,37 @@ button{font:inherit;color:inherit}
 .bdeploying #b-atk,.bdeploying .hpbox{display:none!important}
 @media (max-width:760px){#b-deploy{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px));right:max(12px,env(safe-area-inset-right,0px));max-height:36vh;overflow:auto;gap:6px;padding:10px}#b-deploy .hint,#b-dform button small{display:none}#b-deploy h3{font-size:16px}}
 .mcard .siegeinfo{font-size:14px;background:rgba(90,58,24,.1);border-radius:5px;padding:8px 10px;color:#4a3418}
-#tip{position:fixed;z-index:60;max-width:min(330px,calc(100vw - 16px));background:linear-gradient(#2c2219,#1f1812);border:1px solid var(--brass);border-radius:6px;padding:9px 12px;color:#ecdcb4;font-size:13px;line-height:1.45;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.4)}
-#tip .th{font-family:var(--display);font-weight:700;font-size:15px;color:var(--brass-2);margin-bottom:4px;border-bottom:1px solid rgba(210,171,85,.3);padding-bottom:3px}
-#tip p{margin:4px 0 0}#tip .tl{display:flex;justify-content:space-between;gap:14px}#tip .tl span{color:#b9a580}#tip .tl b{font-weight:600;text-align:left;font-variant-numeric:tabular-nums}
-#tip .tg{color:#a9d483}#tip .tr{color:#f08a7a}#tip .tk{color:#8a7a5a;font-size:11.5px;margin-top:6px}
-#tip .need{font-size:12.5px}#tip .need.ok{color:#a9d483}#tip .need.no{color:#f08a7a}
+.tipbox{position:fixed;z-index:60;max-width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain;background:linear-gradient(#2c2219,#1f1812);border:1px solid var(--brass);border-radius:6px;padding:9px 12px 11px;color:#ecdcb4;font-size:13px;line-height:1.45;box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.4);text-align:right}
+.tipbox .th{font-family:var(--display);font-weight:700;font-size:15px;color:var(--brass-2);margin-bottom:4px;border-bottom:1px solid rgba(210,171,85,.3);padding-bottom:3px}
+.tipbox p{margin:4px 0 0}.tipbox .tl{display:flex;justify-content:space-between;gap:14px}.tipbox .tl span{color:#b9a580}.tipbox .tl b{font-weight:600;text-align:left;font-variant-numeric:tabular-nums}
+.tipbox .tg{color:#a9d483}.tipbox .tr{color:#f08a7a}.tipbox .tk{color:#8a7a5a;font-size:11.5px;margin-top:6px}
+.tipbox .need{font-size:12.5px}.tipbox .need.ok{color:#a9d483}.tipbox .need.no{color:#f08a7a}
+.tipbox .gsum{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(210,171,85,.35);color:#e3d3ac}.tipbox .gk{color:var(--brass-2);font-weight:700}.tipbox .gtop{color:#8a7a5a;font-size:11.5px;margin:0 0 2px}
+.tipbox .tlock{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brass-2);transform-origin:100% 50%;transform:scaleX(0);animation:tiplock 1.2s linear forwards;opacity:.85;pointer-events:none}
+.tipbox.locked{border-color:var(--brass-2)}
+@keyframes tiplock{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.tipbox .tlock{animation-duration:.01s;animation-delay:1.19s}}
+.gl{color:var(--brass-2);font-weight:700;border-bottom:1px dotted rgba(240,213,138,.7);cursor:help;border-radius:2px}.gl:hover,.gl:focus-visible{background:rgba(210,171,85,.18);outline:none}
+.gterm{cursor:help;text-decoration:underline dotted rgba(210,171,85,.55);text-underline-offset:3px}.subs .gterm,#as-title.gterm{text-decoration:none}
+.helpbtn{background:rgba(0,0,0,.25);border:1px solid var(--brass);color:var(--brass-2);border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--body)}.helpbtn:hover{background:rgba(210,171,85,.16)}
+#help{position:fixed;inset:0;z-index:50;background:rgba(10,7,4,.55);display:flex;justify-content:center;align-items:flex-start;padding:56px 16px 16px}
+#help .hcard{width:min(760px,100%);max-height:calc(100vh - 80px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--brass);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:var(--parch);overflow:hidden}
+#help header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(#2a2017,#1d1610)}
+#help header b{font-family:var(--display);font-size:20px;color:var(--brass-2);flex:1}#help .hkeys{color:var(--muted);font-size:12px}
+#help .hclose,#help .hback{background:none;border:1px solid var(--line);color:var(--parch);border-radius:6px;padding:3px 10px;cursor:pointer}#help .hclose:hover,#help .hback:hover{border-color:var(--brass)}
+#help .hsearch{padding:10px 14px;border-bottom:1px solid var(--line)}
+#help #hq{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 12px;border-radius:7px;border:1px solid var(--brass);background:#1b140e;color:var(--parch);direction:rtl}
+#help .hbody{overflow:auto;padding:6px 14px 16px;flex:1}
+#help .hhint{color:var(--muted);margin:8px 0}
+#help h3{font-family:var(--display);color:var(--brass-2);font-size:16px;margin:14px 0 6px;border-bottom:1px solid rgba(210,171,85,.25);padding-bottom:3px}
+#help .htop>div,#help .hsee>div{display:flex;flex-wrap:wrap;gap:6px}
+#help .hchip{background:var(--raise);border:1px solid var(--line);color:var(--parch);border-radius:14px;padding:3px 11px;cursor:pointer;font:inherit;font-size:14px}#help .hchip:hover{border-color:var(--brass);color:var(--brass-2)}
+#help .hres{display:block;width:100%;text-align:right;background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:8px 11px;margin:0 0 6px;color:var(--parch);cursor:pointer;font:inherit}
+#help .hres:hover{border-color:var(--brass)}#help .hres b{display:block;color:var(--brass-2);font-family:var(--display);font-size:16px}#help .hres span{display:block;font-size:13.5px;color:#dccca6;margin-top:2px}
+#help .hres.best{border-color:var(--brass);box-shadow:inset 0 0 0 1px rgba(210,171,85,.35)}#help .hres .hhow{color:#cfe0b8}
+#help .hentry h2{font-family:var(--display);color:var(--brass-2);margin:4px 0 6px;font-size:26px}#help .htopic{color:var(--muted);margin:10px 0 0;font-size:13px}
+#help .hentry section{margin:10px 0}#help .hentry h4{margin:0 0 3px;color:var(--brass);font-size:14px}#help .hentry p{margin:0;line-height:1.6;font-size:15.5px}
+@media (max-width:760px){#help{padding:0}#help .hcard{max-height:100vh;height:100%;border-radius:0}.helpbtn{padding:3px 8px}}
 .btn.off{opacity:.42;cursor:not-allowed}
 .stats div,.chip,.trait,.kv[data-tk]{cursor:help}
 @media (pointer:coarse){#b-atk{display:block}.kbonly{display:none}}
@@ -327,7 +353,7 @@ button{font:inherit;color:inherit}
 </style>
 <div id="app" dir="rtl" lang="he">
   <header id="top"><div id="top-realm"></div><div id="chips"></div>
-    <div id="time" hidden><span id="date"></span><button id="play" aria-label="הפעל את הזמן"></button><div class="speeds" role="group" aria-label="מהירות"><button data-speed="1" aria-label="מהירות 1" data-tip="<b>מהירות 1: איטי מאוד</b><p>מקש 1. רווח עוצר וממשיך.</p>"><i style="height:6px"></i></button><button data-speed="2" aria-label="מהירות 2" data-tip="<b>מהירות 2: איטי</b><p>מקש 2. רווח עוצר וממשיך.</p>"><i style="height:8px"></i></button><button data-speed="3" aria-label="מהירות 3" data-tip="<b>מהירות 3: רגיל</b><p>מקש 3. רווח עוצר וממשיך.</p>"><i style="height:10px"></i></button><button data-speed="4" aria-label="מהירות 4" data-tip="<b>מהירות 4: מהיר</b><p>מקש 4. רווח עוצר וממשיך.</p>"><i style="height:12px"></i></button><button data-speed="5" aria-label="מהירות 5" data-tip="<b>מהירות 5: מהיר מאוד</b><p>מקש 5. רווח עוצר וממשיך.</p>"><i style="height:14px"></i></button></div></div></header>
+    <div id="time" hidden><span id="date"></span><button id="play" aria-label="הפעל את הזמן"></button><div class="speeds" role="group" aria-label="מהירות"><button data-speed="1" aria-label="מהירות 1" data-tip="<b>מהירות 1: איטי מאוד</b><p>מקש 1. רווח עוצר וממשיך.</p>"><i style="height:6px"></i></button><button data-speed="2" aria-label="מהירות 2" data-tip="<b>מהירות 2: איטי</b><p>מקש 2. רווח עוצר וממשיך.</p>"><i style="height:8px"></i></button><button data-speed="3" aria-label="מהירות 3" data-tip="<b>מהירות 3: רגיל</b><p>מקש 3. רווח עוצר וממשיך.</p>"><i style="height:10px"></i></button><button data-speed="4" aria-label="מהירות 4" data-tip="<b>מהירות 4: מהיר</b><p>מקש 4. רווח עוצר וממשיך.</p>"><i style="height:12px"></i></button><button data-speed="5" aria-label="מהירות 5" data-tip="<b>מהירות 5: מהיר מאוד</b><p>מקש 5. רווח עוצר וממשיך.</p>"><i style="height:14px"></i></button></div></div><button id="help-btn" class="helpbtn" aria-label="ספר העזרה (F1)" data-tip="<b>ספר העזרה</b><p>הסבר לכל דבר במשחק, וחיפוש בשאלה חופשית. מקש F1.</p>">עזרה ?</button></header>
   <main id="main">
     <aside id="panel"><button id="sheet-toggle" aria-label="גרור כדי לשנות את גובה הלוח"><span></span></button><nav id="tabs"></nav><div id="pstatus" hidden></div><div id="pbody"></div></aside>
     <div id="mapwrap"><canvas id="map" aria-label="מפת העולם"></canvas><canvas id="map3" hidden aria-label="מפת העולם בתלת-ממד"></canvas><div id="marks" hidden></div><div class="vign"></div><button id="mode3d" class="mapbtn" aria-pressed="false">תלת-ממד</button><button id="menu-btn" data-act="menuOpen" aria-label="תפריט">☰</button><div id="maploading" hidden>בונה את העולם…</div><div id="pcard" hidden></div><div id="toasts" aria-live="polite"></div></div>
@@ -3741,7 +3767,7 @@ function bindMap(el){
 el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=el.getBoundingClientRect();
   if(ptrs.size===1){const sx=e.clientX-r.left,sy=e.clientY-r.top;drag={x:e.clientX,y:e.clientY,sx,sy,w:scr2w(sx,sy),cx:cam.x,cy:cam.y,moved:false,btn:e.button};}
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null;}});
-el.addEventListener('pointerleave',()=>{if(tipTarget==='map')hideTip();});
+el.addEventListener('pointerleave',()=>{mapLeave();});
 el.addEventListener('pointermove',e=>{if(!ptrs.size&&e.pointerType==='mouse'&&!modalOpen){const r=el.getBoundingClientRect();mapHover(e.clientX-r.left,e.clientY-r.top,e.clientX,e.clientY);}if(!ptrs.has(e.pointerId))return;if(tipTarget==='map')hideTip();ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];cam.z=clamp(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,zMin(),4);needDraw=true;return;}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;
@@ -3779,7 +3805,7 @@ function renderTop(){if(startMode){$('#top-realm').innerHTML=`<div class="brand"
   const me=R(G.player),ec=incomeOf();$('#time').hidden=false;
   $('#top-realm').innerHTML=`<button class="realmbtn" data-tab="court">${shieldOf(me,30)}<span><b>${esc(rname(me))}</b><small>${esc(me.ruler.n)}, ${me.ruler.age}</small></span></button>`;
   $('#chips').innerHTML=`<span class="chip" data-tk="gold">${ICON.gold}<b>${fmt(G.gold)}</b><small class="${ec.net<0?'neg':'pos'}">${ec.net>=0?'+':''}${ec.net.toFixed(1)}</small></span>
-   ${G.bad>=25?`<span class="chip" data-tip="${esc(Tp('שם רע: '+Math.round(G.bad),'עולה עם כיבושים. מעל 50 שכניך יתאגדו נגדך. יורד לאט עם הזמן.'))}" style="color:#f08a7a"><b>שם רע ${Math.round(G.bad)}</b></span>`:`<span class="chip" data-tk="prest">${ICON.prest}<b>${fmt(G.prestige)}</b></span>`}
+   <span class="chip" data-tk="prest">${ICON.prest}<b>${fmt(G.prestige)}</b></span>${G.bad>=25?`<span class="chip" data-tk="bad" style="color:#f08a7a"><b>שם רע ${Math.round(G.bad)}</b></span>`:''}
    <span class="chip" data-tk="army">${ICON.army}<b>${fmt(menOf(playerArmy()))}</b><small>${G.army.raised?'בשטח':'בבית'}</small></span>
    <span class="chip" data-tk="stab">${ICON.stab}<b>${Math.round(G.stab)}</b></span>`;
   renderClock();}
@@ -3894,7 +3920,7 @@ let lastT=performance.now(),acc=0,lastMonth=-1,uiTimer=0;
 function setPaused(p){paused=p;renderClock();}
 function setSpeed(s){speed=s;if(paused)paused=false;renderClock();}
 function frame(now){const dt=Math.min(0.25,(now-lastT)/1000);lastT=now;
-  if(G&&!startMode&&!paused&&!modalOpen&&!B&&!asOpen){acc+=dt*SPEEDS[speed];let n=0;while(acc>=1&&n<40){acc-=1;n++;const t0=G.t;dayTick();if(G.t!==t0){renderTop();renderPanel();renderProvCard();save();}if(G.queue.length){acc=0;paused=true;renderClock();processQueue();break;}}
+  if(G&&!startMode&&!paused&&!modalOpen&&!B&&!asOpen&&!helpOpen){acc+=dt*SPEEDS[speed];let n=0;while(acc>=1&&n<40){acc-=1;n++;const t0=G.t;dayTick();if(G.t!==t0){renderTop();renderPanel();renderProvCard();save();}if(G.queue.length){acc=0;paused=true;renderClock();processQueue();break;}}
     if(n){renderClock();needDraw=true;uiTimer+=n;if(uiTimer>=10){uiTimer=0;if(tab==='army')renderPanel();}}}
   panKeys(dt);
   if(!B){if(R3.ok&&use3D)R3.render(now);else if(needDraw)drawMap();}requestAnimationFrame(frame);}
@@ -4275,11 +4301,11 @@ function renderPanel(){if(startMode){renderStart();return;}MORE={};
   const f=PAGES[tab][sub[tab]];const key=tab+'/'+sub[tab],body=$('#pbody');const prev=body.dataset.pg;if(prev)scrollPos[prev]=body.scrollTop;
   const bar=`<div class="subs">${list.map(([k,nm])=>`<button class="sub ${sub[tab]===k?'on':''}" data-sub="${k}">${nm}</button>`).join('')}</div>`;
   body.innerHTML=bar+f();body.dataset.pg=key;body.scrollTop=scrollPos[key]||0;}
-function tabGo(k){const M={court:['me','ruler'],war:['army','wars'],log:['inbox','chron'],realm:['world','neighbours']};if(M[k]){tab=M[k][0];sub[tab]=M[k][1];}else if(k==='prov'){tab='realm';sub.realm='provinces';}else tab=k;}
+function tabGo(k){const M={court:['me','ruler'],war:['army','wars'],log:['inbox','chron']};if(M[k]){tab=M[k][0];sub[tab]=M[k][1];}else if(k==='prov'){tab='realm';sub.realm='provinces';}else tab=k;}
 // ---------- me ----------
 function pRuler(){const me=R(G.player);const w=me.ruler.wounds||[];const arms=me.ruler.arms||0;const c=armsCost(me);
   return `<section class="card ruler"><div class="rhead">${shieldOf(me,46)}<div><h2>${esc(me.ruler.n)}</h2><p class="muted">${esc(rname(me))} · בית ${esc(me.dyn)} · ${RELS[me.rel]}</p></div></div><p class="kv"><span>גיל</span><b>${me.ruler.age}</b></p>${statRow(me)}<div class="traits">${traitChips(me)}</div>${w.length?`<div class="traits">${w.map(x=>`<span class="trait wound" data-tip="${esc(Tp(WOUND_NAME[x.k],WOUND_FX[x.k].d,x.perm?'לצמיתות':`יחלים בעוד ${Math.ceil(x.left)} חודשים`))}">${WOUND_NAME[x.k]}${x.perm?'':` · ${Math.ceil(x.left)}`}</span>`).join('')}</div>`:''}${G.captive?'<p class="warnline">השליט בשבי. פקודות צבא ומסעות חסומות.</p>':''}${G.trip?'<p class="warnline">השליט בדרכים. היציבות יורדת עד שיחזור.</p>':''}</section>
-  <section class="card"><h3>אימון סיף</h3><p class="kv"><span>רמה</span><b>${arms} / 10</b></p><div class="bar"><i style="width:${arms*10}%"></i></div>${G.drill?`<p class="hint">באימון: עוד ${G.drill.left} חודשים.</p>`:''}${btn(`התאמן <small>${c} זהב · 3 חודשים</small>`,'drill',[],{cls:'gold',dis:!!G.drill||arms>=10||G.gold<c,tip:Tp('אימון סיף',`כל רמה: +12 חיים ו-+0.8 נזק למפקד בקרב, וחלון הדיפה מושלמת ארוך יותר.`,G.gold<c?`נדרשים ${c} זהב`:'')})}</section>
+  <section class="card"><h3>אימון סיף</h3><p class="kv"><span>רמה</span><b>${arms} / 10</b></p><div class="bar"><i style="width:${arms*10}%"></i></div>${G.drill?`<p class="hint">באימון: עוד ${G.drill.left} חודשים.</p>`:''}${btn(`התאמן <small>${c} זהב · 3 חודשים</small>`,'drill',[],{cls:'gold',dis:!!G.drill||arms>=10||G.gold<c,tip:Tp('אימון סיף',`כל רמה: +12 חיים ו-0.8+ נזק למפקד בקרב, וחלון הדיפה מושלמת ארוך יותר.`,G.gold<c?`נדרשים ${c} זהב`:'')})}</section>
   <section class="card"><h3>מיקוד אישי</h3><div class="seg">${STK.map((k,j)=>`<button class="${G.focus===k?'on':''}" data-act="focus" data-args='["${k}"]'>${STN[j]}</button>`).join('')}</div><p class="hint">+2 לתכונה, ועם השנים אולי תכונה מיוחדת.</p></section>
   <section class="card"><h3>מעשי השליט</h3>${cardBtns('מעשי השליט',[btn(me.rel==='nrs'?'משתה יול <small>40 זהב</small>':'משתה גדול <small>40 זהב</small>','feast',[],{dis:!!G.cd.feast}),btn(me.rel==='nrs'?'הולמגאנג <small>60 זהב</small>':'טורניר <small>60 זהב</small>','tourney',[],{dis:!!G.cd.tour||!!G.captive,tip:'דו-קרב שבו אתה נלחם בעצמך'}),btn('עלייה לרגל <small>70 זהב</small>','pilgrim',[],{dis:!!G.cd.pil}),btn('יציאה למסע','goto',['me','journey'])])}</section>
   <section class="card"><h3>תביעות</h3>${(G.claims[G.player]||[]).filter(i=>G.own[i]!==G.player).map(i=>`<button class="row" data-sel="${i}">${esc(PROV[i].n)} <small>${esc(rname(R(G.own[i])))}</small></button>`).join('')||'<p class="muted">אין תביעות. בחר מחוז שכן במפה כדי לזייף תביעה.</p>'}${G.fab?`<p class="hint">הקנצלר עובד על ${esc(PROV[G.fab.p].n)}: עוד ${G.fab.left} חודשים.</p>`:''}</section>`;}
@@ -4297,7 +4323,7 @@ function pJourney(){const t=G.trip;if(t){const pr=Math.round(100*(1-t.left/(t.ha
   return `<section class="card"><h3>המסע</h3><p class="hint">השליט רוכב בעצמו אל מחוז או חצר. הזמן עובר, בדרך מחכים שודדים וסיפורים, והיציבות יורדת עד שיחזור.</p>${btn('צא למסע…','tripOpen',[],{cls:'gold',dis:!!G.captive||G.army.raised,tip:Tp('מסע',G.army.raised?'קודם פזר את הצבא.':'בחר יעד ופמליה.')})}${G.army.raised?'<p class="hint">כדי לצאת צריך קודם לפזר את הצבא.</p>':''}</section>`;}
 function openJourney(){asSt={d:0,ret:0};const list=tripDest();openAS(()=>{const s=asSt;const d=list[s.d];const days=d?Math.max(8,Math.round(pdist(R(G.player).cap,d.i)/4.2)):0;return {title:'יציאה למסע',body:`<div class="sfield"><h4>יעד</h4>${segA('d',list.map((x,j)=>[j,esc(x.rid?rname(R(x.rid)):PROV[x.i].n),x.rid?'חצר':(G.un[x.i]?`תסיסה ${Math.round(G.un[x.i])}`:'מחוז')]),s.d)}</div><div class="sfield"><h4>פמליה</h4>${segA('ret',RET.map((r,j)=>[j,r.n,`${r.men} לוחמים · ${r.c} זהב`]),s.ret)}</div><section class="card"><p class="kv"><span>משך הלוך ושוב</span><b>כ-${days*2} ימים</b></p><p class="kv"><span>בחצר זרה</span><b class="pos">יחס +20, יוקרה +15</b></p><p class="kv"><span>במחוז שלך</span><b class="pos">תסיסה -30, יציבות +4</b></p></section><p class="hint">פמליה גדולה עדיפה אם תיתקל בשודדים.</p>`,foot:d?btn('צא לדרך','tripGo',[d.i,d.rid,s.ret],{cls:'gold wide',dis:G.gold<RET[s.ret].c}):''};});}
 // ---------- realm ----------
-function pTreasury(){const ec=incomeOf(),T=loanTerms(),int=loanInt();return `<section class="card"><h3>אוצר ומסים</h3><p class="kv"><span>הכנסה</span><b class="pos">+${ec.inc.toFixed(1)}</b></p>${ec.vas?`<p class="kv"><span>מתוכה מוואסלים</span><b>${ec.vas.toFixed(1)}</b></p>`:''}<p class="kv"><span>תחזוקה</span><b class="neg">-${ec.up.toFixed(1)}</b></p>${int?`<p class="kv"><span>מתוכה ריבית</span><b class="neg">-${int.toFixed(1)}</b></p>`:''}<p class="kv" data-tip="${esc(Tp('שם רע','עולה עם כיבושים. מעל 50 נוצרת קואליציה הגנתית. יורד לאט עם הזמן.'))}"><span>שם רע</span><b class="${G.bad>=50?'neg':''}">${Math.round(G.bad)}</b></p><div class="seg">${['נמוכים','רגילים','גבוהים'].map((n,j)=>`<button class="${G.taxes===j?'on':''}" data-act="taxes" data-args="[${j}]">מסים ${n}</button>`).join('')}</div></section>
+function pTreasury(){const ec=incomeOf(),T=loanTerms(),int=loanInt();return `<section class="card"><h3>אוצר ומסים</h3><p class="kv"><span>הכנסה</span><b class="pos">+${ec.inc.toFixed(1)}</b></p>${ec.vas?`<p class="kv"><span>מתוכה מוואסלים</span><b>${ec.vas.toFixed(1)}</b></p>`:''}<p class="kv"><span>תחזוקה</span><b class="neg">-${ec.up.toFixed(1)}</b></p>${int?`<p class="kv"><span>מתוכה ריבית</span><b class="neg">-${int.toFixed(1)}</b></p>`:''}<p class="kv" data-tk="bad"><span>שם רע</span><b class="${G.bad>=50?'neg':''}">${Math.round(G.bad)}</b></p><div class="seg">${['נמוכים','רגילים','גבוהים'].map((n,j)=>`<button class="${G.taxes===j?'on':''}" data-act="taxes" data-args="[${j}]">מסים ${n}</button>`).join('')}</div></section>
   <section class="card"><h3>מלווים</h3><p class="kv"><span>ריבית לחודש</span><b>${(T.rate*100).toFixed(1)}%</b></p><p class="kv"><span>שם טוב אצל המלווים</span><b>${Math.round(G.credit)}</b></p>${G.loans.map((l,j)=>`<div class="crow2"><b>${l.p} זהב</b><small>${(l.r*100).toFixed(1)}%${l.missed?` · פיגור ${l.missed}`:''}</small><button class="link" data-act="repay" data-args="[${j}]">פרע</button></div>`).join('')}${cardBtns('הלוואה',T.sizes.map((a,j)=>btn(`לווה ${a}`,'loan',[j],{dis:G.loans.length>=3||G.credit<10,tip:Tp('הלוואה',`ריבית ${(T.rate*100).toFixed(1)}% בחודש, עד שתפרע. אם האוצר יורד מתחת לאפס, הציון אצל המלווים והיציבות נפגעים.`)})))}</section>`;}
 function lawCard(key,title,opts,cur,cost){return `<section class="card"><h3>${title}</h3><p class="kv"><span>כעת</span><b>${opts.find(o=>o[0]===cur)[1]}</b></p><p class="hint">${opts.find(o=>o[0]===cur)[2]}</p>${btn('שנה חוק…','asLaw',[key],{tip:Tp('שינוי חוק',`עולה ${cost} יוקרה, -2 יציבות, ואי אפשר לשנות שוב זמן מה.`),dis:G.law.cd>G.t})}${G.law.cd>G.t?`<p class="hint">שינוי נוסף יתאפשר בעוד ${G.law.cd-G.t} חודשים.</p>`:''}</section>`;}
 function lawOpts(key){return key==='suc'?Object.entries(LAW_SUC).map(([k,v])=>[k,v.n,v.d]):key==='reach'?LAW_REACH.map((v,k)=>[k,v.n,v.d]):LAW_LEV.map((v,k)=>[k,v.n,v.d]);}
@@ -4348,7 +4374,7 @@ ACT.menuOpen=()=>{openAS(menuSheet,{});return null;};
 function menuSheet(){const G0=G;const d=devOpt();const slots=[1,2,3].map(slotInfo);const seg=(act,k,opts,cur)=>`<div class="sseg">${opts.map(([v,l,sb])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-args='${JSON.stringify([k,v])}'>${l}${sb?`<small>${sb}</small>`:''}</button>`).join('')}</div>`;const inGame=G0&&G0.started&&!startMode;return {title:'תפריט',body:`${inGame?`<section class="card"><h3>רמת קושי</h3>${seg('optSet','diff',DIFF.map((x,j)=>[j,x.n]),G.opt.diff)}<p class="hint">${DIFF[G.opt.diff].d}</p></section><section class="card"><h3>קרב</h3><div class="sfield"><h4>סיוע למפקד</h4>${seg('optSet','assist',[['full','מלא'],['mixed','חלקי'],['none','ללא']],G.opt.assist)}<p class="hint">מלא: המגן עולה לבד והמכות מכוונות. ללא: הכול בידיים שלך.</p></div><div class="sfield"><h4>הילוך איטי במבט פיקוד</h4>${seg('optSet','bSlow',[[true,'כן'],[false,'לא']],G.opt.bSlow)}</div><div class="sfield"><h4>קטלניות</h4>${seg('optSet','cas',[[.7,'מעטה'],[1,'רגילה'],[1.4,'גבוהה']],G.opt.cas)}<p class="hint">מכפילה את האבדות בקרבות.</p></div><div class="sfield"><h4>אש ידידותית</h4>${seg('optSet','ff',[[true,'פעילה'],[false,'כבויה']],G.opt.ff)}</div></section>`:''}<section class="card"><h3>איכות וסוללה</h3><div class="sfield"><h4>איכות תמונה בקרב</h4>${seg('devSet','q',[['auto','אוטומטי'],[0,'נמוכה'],[1,'בינונית'],[2,'גבוהה']],d.q)}</div><div class="sfield"><h4>קצב תמונות מרבי</h4>${seg('devSet','cap',[[30,'30'],[60,'60']],d.cap)}</div><div class="sfield"><h4>חיסכון בסוללה</h4>${seg('devSet','low',[[false,'כבוי'],[true,'פעיל']],d.low)}<p class="hint">מפחית עשן, גופות ועצים בקרב.</p></div></section><section class="card"><h3>שמירות</h3>${slots.map((s,j)=>{const n=j+1;return `<div class="crow2"><b>משבצת ${n}${curSlot===n?' · פעילה':''}</b><small>${s?esc(s.ruler)+' · '+s.date:'ריקה'}</small>${inGame?`<button class="link" data-act="saveTo" data-args="[${n}]">שמור</button>`:''}${s?`<button class="link" data-act="loadFrom" data-args="[${n}]">טען</button><button class="link" data-act="delSlot" data-args="[${n}]">מחק</button>`:''}</div>`;}).join('')}<div class="grid2">${inGame?btn('ייצוא לקוד','exportSave',[]):''}${btn('ייבוא מקוד','importSave',[])}</div></section>`};}
 
 for(const nm of ['warOpen','marryOpen']){const f0=ACT[nm];ACT[nm]=(...a)=>{closeAS();return f0(...a);};}
-document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chip,.lock,.trait.wound');if(c){const r=c.getBoundingClientRect();showTip(tipFor(c),r.left,r.bottom+4);}});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chip,.lock,.trait.wound');if(c){const r=c.getBoundingClientRect();showTip(tipFor(c),r.left,r.bottom+4,c);}});
 
 // ---------- start screen, sheet handle, battle modal, aftermath ----------
 let startDiff=1;
@@ -4387,26 +4413,26 @@ function tipStat(id,k){const r=R(id);if(!r)return '';const j=STK.indexOf(k);let 
   for(const t of r.ruler.tr){const T=TRAITS[t];if(T&&T[k])h+=tl(T.n,sgn(T[k]),T[k]>0?'tg':'tr');}
   for(const w of r.ruler.wounds||[]){const f=WOUND_FX[w.k];if(f&&f[k])h+=tl(WOUND_NAME[w.k],sgn(f[k]),'tr');}
   if(id===G.player&&G.focus===k)h+=tl('מיקוד אישי','+2','tg');if(r.ruler.age<16&&k==='m')h+=tl('קטין','חצי','tr');
-  return h+tp(STAT_D[k]);}
-function tipTrait(t){const T=TRAITS[t];if(!T)return '';let h=th(T.n)+tp(T.d||'');const mods=STK.filter(k=>T[k]).map(k=>tl(STN[STK.indexOf(k)],sgn(T[k]),T[k]>0?'tg':'tr')).join('');return h+mods;}
+  return h+tp(STAT_D[k])+glossShort('st_'+k);}
+function tipTrait(t){const T=TRAITS[t];if(!T)return '';let h=th(T.n)+tp(T.d||'');const mods=STK.filter(k=>T[k]).map(k=>tl(STN[STK.indexOf(k)],sgn(T[k]),T[k]>0?'tg':'tr')).join('');return h+mods+glossShort('traits',false);}
 function tipGold(){const me=R(G.player),ec=incomeOf();let base=0,mk=0,n=0,occ=0;for(const i of provsOf(G.player)){if(G.occ[i]){occ++;continue;}base+=G.dev[i]*0.85+0.4;mk+=G.mkt[i]*1.1;n++;}
   const tm=[0.75,1,1.3][G.taxes],sm=1+stat(me,'s')*0.015,bonus=hasT(me,'greedy')||hasT(me,'administrator');
   let h=th(`אוצר: ${fmt(G.gold)} זהב`)+tl(`מחוזות (${n})`,sgn(base))+(mk?tl('שווקים',sgn(mk)):'')+tl('רמת מסים','×'+tm)+tl('ניהול השליט','×'+sm.toFixed(2))+(bonus?tl('תכונה (חמדן/מנהל)','×1.1','tg'):'')+(ec.vas?tl('מסי וואסלים',sgn(ec.vas),'tg'):'')+(occ?tl(`מחוזות כבושים (${occ})`,'לא משלמים','tr'):'');
   const m=G.merc&&G.merc.left>0;h+=tl('רגלים',sgn(-G.troops.inf*0.011),'tr')+tl('קשתים',sgn(-G.troops.arc*0.009),'tr')+tl('פרשים',sgn(-G.troops.cav*0.022),'tr')+(G.army.raised?tl('מגויסים בשטח',sgn(-G.levy*0.0025),'tr'):'')+(m?tl('שכירי חרב',-(G.merc.up||6),'tr'):'')+((G.troops.spr||G.troops.xbw||G.troops.hcv||G.troops.hba)?tl('יחידות מיוחדות',sgn(-(upkeepTroops()-G.troops.inf*.011-G.troops.arc*.009-G.troops.cav*.022)),'tr'):'')+(loanInt()?tl('ריבית',sgn(-loanInt()),'tr'):'');
-  return h+tl('נטו לחודש',sgn(ec.net),ec.net>=0?'tg':'tr')+(G.gold<0?tp(T_.r('חוב! היציבות יורדת וחיילים עורקים.')):'');}
-function tipPrest(){const me=R(G.player);return th(`יוקרה: ${fmt(G.prestige)}`)+tl('לחודש',sgn(1+(hasT(me,'ambitious')?1:0)+vassalsOf(G.player).length*0.5),'tg')+tp('משמשת להקמת ממלכה (250) או קיסרות (600), המרת דת (150), הבטחות אדמות במזימות וסיפוח וואסלים. ניצחונות, משתאות ועלייה לרגל מעלים אותה. תבוסות ושערוריות מורידות.');}
-function tipArmy(){const a=playerArmy();return th(`הצבא: ${fmt(menOf(a))}`)+tl('מגויסים',fmt(a.lev))+tl('רגלים',fmt(a.inf))+tl('קשתים',fmt(a.arc))+tl('פרשים',fmt(a.cav))+(a.ally?tl('בני ברית ווואסלים',fmt(a.ally)):'')+tl('מאגר מגויסים',fmt(G.levy)+' / '+fmt(levyCap(G.player)))+tp(G.army.raised?'הצבא בשטח, ב'+esc(PROV[G.army.loc].n)+'.':'הצבא מפוזר. גייס אותו מלשונית "צבא".');}
-function tipStab(){const me=R(G.player);const tgt=[72,60,42][G.taxes]+(stat(me,'p')-5)*1.5+mod('stabT');return th(`יציבות: ${Math.round(G.stab)}`)+tl('יעד לפי מסים',[72,60,42][G.taxes])+tl('דיפלומטיה של השליט',sgn((stat(me,'p')-5)*1.5))+tl('חוקים, מועצה ותכונות',sgn(mod('stabT')))+tl('היציבות נעה לעבר',Math.round(tgt))+tp('מתחת ל-25 פורצים מרידות. חוב באוצר, תבוסות ומות השליט מורידים אותה. משתאות ודיכוי מרידות מעלים.');}
+  return h+tl('נטו לחודש',sgn(ec.net),ec.net>=0?'tg':'tr')+(G.gold<0?tp(T_.r('חוב! היציבות יורדת וחיילים עורקים.')):'')+glossShort('gold');}
+function tipPrest(){const me=R(G.player);return th(`יוקרה: ${fmt(G.prestige)}`)+tl('לחודש',sgn(1+(hasT(me,'ambitious')?1:0)+vassalsOf(G.player).length*0.5),'tg')+tp('משמשת להקמת ממלכה (250) או קיסרות (600), המרת דת (150), הבטחות אדמות במזימות וסיפוח וואסלים. ניצחונות, משתאות ועלייה לרגל מעלים אותה. תבוסות ושערוריות מורידות.')+glossShort('prestige');}
+function tipArmy(){const a=playerArmy();return th(`הצבא: ${fmt(menOf(a))}`)+tl('מגויסים',fmt(a.lev))+tl('רגלים',fmt(a.inf))+tl('קשתים',fmt(a.arc))+tl('פרשים',fmt(a.cav))+(a.ally?tl('בני ברית ווואסלים',fmt(a.ally)):'')+tl('מאגר מגויסים',fmt(G.levy)+' / '+fmt(levyCap(G.player)))+tp(G.army.raised?'הצבא בשטח, ב'+esc(PROV[G.army.loc].n)+'.':'הצבא מפוזר. גייס אותו מלשונית "צבא".')+glossShort('army');}
+function tipStab(){const me=R(G.player);const tgt=[72,60,42][G.taxes]+(stat(me,'p')-5)*1.5+mod('stabT');return th(`יציבות: ${Math.round(G.stab)}`)+tl('יעד לפי מסים',[72,60,42][G.taxes])+tl('דיפלומטיה של השליט',sgn((stat(me,'p')-5)*1.5))+tl('חוקים, מועצה ותכונות',sgn(mod('stabT')))+tl('היציבות נעה לעבר',Math.round(tgt))+tp('מתחת ל-25 פורצים מרידות. חוב באוצר, תבוסות ומות השליט מורידים אותה. משתאות ודיכוי מרידות מעלים.')+glossShort('stab');}
 function opParts(r){const me=R(G.player);const p=[];p.push(r.rel===me.rel?['אותה דת',10]:fam(r.rel)===fam(me.rel)?['דת קרובה',0]:['דת זרה',-15]);if(r.mar)p.push(['קשר נישואים',20]);if(r.ally)p.push(['ברית',15]);return p;}
-function tipOp(id){const r=R(id);const ps=opParts(r);const tgt=ps.reduce((s,x)=>s+x[1],0);return th(`יחס של ${esc(r.ruler.n)} אליך: ${Math.round(r.op)}`)+ps.map(([k,v])=>tl(k,sgn(v),v>=0?'tg':'tr')).join('')+tl('היחס נע בהדרגה לעבר',sgn(tgt))+(r.grudge?tp(T_.r('נשבע לנקום בך.')):'')+tp('מתנות, נישואים ושכנוע משפרים את היחס. מלחמות, מזימות שנחשפו ודרישות מורידים אותו.');}
-function tipStr(id){const a=aiStrength(id),b=playerStrength();return th('השוואת כוח צבאי')+tl('הכוח שלך',fmt(b))+tl(esc(rname(R(id))),fmt(a))+tl('יחס',(b/Math.max(1,a)).toFixed(2))+tp('מבוסס על המגויסים, חיילי הקבע, וואסלים ויכולת המפקד.');}
+function tipOp(id){const r=R(id);const ps=opParts(r);const tgt=ps.reduce((s,x)=>s+x[1],0);return th(`יחס של ${esc(r.ruler.n)} אליך: ${Math.round(r.op)}`)+ps.map(([k,v])=>tl(k,sgn(v),v>=0?'tg':'tr')).join('')+tl('היחס נע בהדרגה לעבר',sgn(tgt))+(r.grudge?tp(T_.r('נשבע לנקום בך.')):'')+tp('מתנות, נישואים ושכנוע משפרים את היחס. מלחמות, מזימות שנחשפו ודרישות מורידים אותו.')+glossShort('opinion',false);}
+function tipStr(id){const a=aiStrength(id),b=playerStrength();return th('השוואת כוח צבאי')+tl('הכוח שלך',fmt(b))+tl(esc(rname(R(id))),fmt(a))+tl('יחס',(b/Math.max(1,a)).toFixed(2))+tp('מבוסס על המגויסים, חיילי הקבע, וואסלים ויכולת המפקד.')+glossShort('army',false);}
 function tipRealm(id){const r=R(id);if(!r)return '';const rel=aiStrength(id)/Math.max(1,playerStrength());return th(esc(rname(r)))+tl('שליט',esc(r.ruler.n)+', '+r.ruler.age)+tl('דת',RELS[r.rel])+tl('מחוזות',provsOf(id).length)+(r.liege?tl('אדון',esc(rname(R(r.liege)))):'')+(id!==G.player?tl('יחס אליך',Math.round(r.op),r.op>=0?'tg':'tr')+tl('כוח',rel>1.3?'חזק ממך':rel<0.75?'חלש ממך':'דומה לשלך'):'')+(atWar(G.player,id)?tp(T_.r('במלחמה איתך')):'');}
 function tipProv(i){if(i==null||i<0)return '';const P=PROV[i],o=R(G.own[i]),me=G.player;const occ=G.occ[i]?R(G.occ[i]):null;
   let h=th(esc(P.n))+tl('שייך ל',esc(rname(o)))+(o.liege?tl('וואסל של',esc(rname(R(o.liege)))):'')+tl('דת',RELS[o.rel])+tl('פיתוח',G.dev[i])+tl('ביצורים',G.fort[i]+(o.cap===i?' (בירה)':''))+tl('שוק / מחנה',G.mkt[i]+' / '+G.brk[i])+tl('מגויסים',fmt(G.dev[i]*190+G.brk[i]*250+60))+tl('הכנסה',sgn(G.dev[i]*0.85+G.mkt[i]*1.1+0.4))+tl('חיל מצב',fmt(garrisonOf(i)))+(COAST[i]?tl('חוף','כן'):'');
   if(occ)h+=tp(T_.r('כבוש בידי '+esc(rname(occ))));if(G.siege[i]>0)h+=tl('מצור',Math.round(Math.min(1,G.siege[i]/siegeNeed(i))*100)+'%','tr');
   const ar=[];if(G.army.raised&&G.army.loc===i)ar.push('הצבא שלך ('+fmt(menOf(playerArmy()))+')');for(const e in G.armies){const a=G.armies[e];if(a.rest===0&&a.loc===i)ar.push(esc(rname(R(e)))+' ('+fmt(menOf(a))+')');}
   if(ar.length)h+=tl('צבאות',ar.join('<br>'));if(hasClaim(me,i)&&o.id!==me)h+=tp(T_.g('יש לך תביעה על המחוז'));if(atWar(me,o.id))h+=tp(T_.r('במלחמה איתך'));
-  return h+`<p class="tk">לחץ לפרטים${G.army.raised&&!startMode?' · קליק ימני: הזז את הצבא':''}</p>`;}
+  return h+`<p class="gterms">${glLinks('מונחים: [[dev]] · [[fort]] · [[garrison]] · [[levies]] · [[income]]'+(G.siege[i]>0?' · [[siege]]':'')+(G.occ[i]?' · [[occupation]]':''))}</p><p class="tk">לחץ לפרטים${G.army.raised&&!startMode?' · קליק ימני: הזז את הצבא':''}</p>`;}
 function needLine(ok,txt){return `<div class="need ${ok?'ok':'no'}">${ok?'✓':'✗'} ${txt}</div>`;}
 const TIPACT={
   raise:()=>th('גיוס הצבא')+tp(`הצבא מתאסף ב${esc(PROV[R(G.player).cap].n)}.`)+tl('מגויסים',fmt(G.levy))+tl('חיילי קבע',fmt(G.troops.inf+G.troops.arc+G.troops.cav))+tl('תחזוקת מגויסים',sgn(-G.levy*0.0025)+' לחודש','tr')+tp('כשהצבא בשטח המאגר מתחדש לאט יותר.'),
@@ -4436,7 +4462,7 @@ const TIPACT={
   tribute:(id)=>{const ratio=playerStrength()/Math.max(1,aiStrength(id));return th('דרישת מס')+needLine(ratio>2.2,`צבא חזק פי 2.2 לפחות (כרגע ${ratio.toFixed(2)})`)+tl('סכום',Math.round(devTotal(id)*6+20)+' זהב')+tl('סיכוי אם חזק מספיק','75%')+tp('בכל מקרה היחס יורד.');},
   scheme:(k,id)=>th('שכנוע')+tp(`השליחים שלך מחזרים אחרי ${esc(R(id).ruler.n)} ומשפרים בהדרגה את יחסו אליך (+30 בסיום). המהירות תלויה בדיפלומטיה שלך.`),
   murderOpen:(id)=>th('תכנון רצח')+tp('פותח את חלון המזימה: בוחרים שיטה, יוזם, מתכנן ומבצע, ומגייסים יועצים מהחצר של '+esc(R(id).ruler.n)+'. אם המזימה תיחשף, היחס ייפגע קשות ותאבד יוקרה.'),
-  fabricate:(i)=>{const me=R(G.player);const m=Math.max(3,10-Math.floor((stat(me,'p')+stat(me,'i'))/4));return th('זיוף תביעה')+tp(`הקנצלר יחפש מסמכים שמוכיחים את זכותך על ${esc(PROV[i].n)}. תביעה מאפשרת מלחמת תביעה.`)+tl('זמן',m+' חודשים')+needLine(G.gold>=35,'35 זהב')+needLine(!G.fab,'הקנצלר פנוי');},
+  fabricate:(i)=>{const me=R(G.player);const m=Math.max(2,10-Math.floor((stat(me,'p')+stat(me,'i')+councilSkill('chan')*.6)/4));return th('זיוף תביעה')+tp(`הקנצלר יחפש מסמכים שמוכיחים את זכותך על ${esc(PROV[i].n)}. תביעה מאפשרת מלחמת תביעה.`)+tl('זמן',m+' חודשים')+needLine(G.gold>=35,'35 זהב')+needLine(!G.fab,'הקנצלר פנוי');},
   warOpen:(id)=>th('הכרזת מלחמה')+tp('בחר עילה ומטרה. צריך תביעה, הבדל דת (מלחמת קודש), או להיות פגאני או אימפריה כדי לכבוש בלי עילה.')+(R(id).ally?tp(T_.r('הפרת ברית: -60 יוקרה')):'')+(R(id).nap>G.t?tp(T_.r('הפרת הסכם: -80 יוקרה')):''),
   war:(i,kind)=>th(kindName(kind))+tl('מטרה',esc(PROV[i].n))+tp('בניצחון תקבל את המחוז ואת כל מה שתכבוש בדרך (עד 5 מחוזות).'),
   peace:(o,kind)=>{const w=warBetween(G.player,o);if(!w)return '';const s=w.att===G.player?w.score:-w.score;const D={win:['תנאי ניצחון','נדרש ניקוד 60. מקבל את מטרת המלחמה ומחוזות שכבשת.',s>=60],gold:['פיצויים','נדרש ניקוד 40. האויב משלם זהב.',s>=40],white:['שלום לבן','אף צד לא מרוויח. האויב יסכים אם הניקוד קרוב לאפס אחרי חצי שנה, או אם אתה מוביל.',null],pay:['שלום תמורת זהב',`עולה כ-${Math.round(devTotal(o)*5+40)} זהב. לא אפשרי אם האויב קרוב לניצחון.`,null],lose:['כניעה','האויב מקבל את מה שרצה.',null]}[kind];
@@ -4447,29 +4473,611 @@ const TIPACT={
   cancelScheme:()=>th('ביטול המזימה')+tp('הסוכנים נעלמים בשקט. לא תאבד דבר.'),
   focusArmy:()=>th('מרכז את המפה על הצבא'),
 };
-function tipFor(el){const a0=el.dataset.act;if(a0&&TIPACT[a0]){try{const h=TIPACT[a0](...JSON.parse(el.dataset.args||'[]'));if(h)return h;}catch(e){}}if(el.dataset.tip)return el.dataset.tip;const k=el.dataset.tk;if(k){const [kind,...rest]=k.split('|');try{
+function tipFor0(el){const a0=el.dataset.act;if(a0&&TIPACT[a0]){try{const h=TIPACT[a0](...JSON.parse(el.dataset.args||'[]'));if(h)return h;}catch(e){}}if(el.dataset.tip)return el.dataset.tip;const k=el.dataset.tk;if(k){const [kind,...rest]=k.split('|');try{
     switch(kind){case 'stat':return tipStat(rest[0],rest[1]);case 'trait':return tipTrait(rest[0]);case 'gold':return tipGold();case 'prest':return tipPrest();case 'army':return tipArmy();case 'stab':return tipStab();
       case 'op':return tipOp(rest[0]);case 'str':return tipStr(rest[0]);case 'realm':return tipRealm(rest[0]);case 'prov':return tipProv(+rest[0]);}}catch(e){return '';}}
   const a=el.dataset.act;if(a&&TIPACT[a]){try{return TIPACT[a](...JSON.parse(el.dataset.args||'[]'));}catch(e){return '';}}
   if(el.dataset.realm)return tipRealm(el.dataset.realm);if(el.dataset.sel!=null&&el.dataset.sel!=='')return tipProv(+el.dataset.sel);return '';}
+// ===================== GLOSSARY (every concept the player meets) =====================
+// Bodies: w = what it is, y = why it matters, h = how to improve / get it. [[id|text]] links to another entry.
+const GTOP=[['money','כסף וכלכלה'],['war','צבא ומלחמה'],['ruler','השליט והמשפחה'],['court','חצר ומועצה'],['diplo','דיפלומטיה'],['realm','ממלכה ויציבות'],['intrigue','תככים ודת'],['battle','קרב'],['game','המשחק עצמו']];
+const GLOSS=[
+// ---- money ----
+{id:'gold',g:'money',t:`זהב`,k:`זהב כסף אוצר קופה מטבעות עשיר עשירים הכנסה להרוויח חוב חובות`,ui:[`אוצר ומסים`,`אוצר`,`אוצר:*`],
+ w:`הכסף של הממלכה. המספר הגדול בסרגל העליון הוא מה שיש באוצר, והמספר הקטן לידו הוא כמה הוא משתנה בכל חודש.`,
+ y:`כמעט הכול עולה זהב: [[standing|חיילי קבע]], [[buildings|מבנים]], [[dev|פיתוח]], [[mercs|שכירי חרב]], משתאות ומזימות. אוצר ב[[debt|מינוס]] מוריד [[stab|יציבות]] ומבריח חיילים.`,
+ h:`הגדל את [[income|ההכנסה]]: פתח מחוזות, בנה שווקים, חוות וטחנות, מנה [[steward|גזבר]] מוכשר או העלה [[taxes|מסים]]. הקטן את [[upkeep|התחזוקה]]: פזר את הצבא כשאין מלחמה. בשעת חירום קח [[loans|הלוואה]].`},
+{id:'income',g:'money',t:`הכנסה`,k:`הכנסה הכנסות רווח להרוויח מרוויחים כסף זהב לחודש נטו`,ui:[`הכנסה`,`מתוכה מוואסלים`,`נטו לחודש`],
+ w:`הזהב שנכנס כל חודש. כל מחוז שלך שאינו [[occupation|כבוש]] נותן 0.85 זהב לכל רמת [[dev|פיתוח]], ועוד 0.4, ועוד שווקים ו[[buildings|מבנים]].`,
+ y:`ההכנסה פחות ה[[upkeep|תחזוקה]] היא הנטו, המספר הקטן ליד הזהב. נטו שלילי מרוקן את האוצר.`,
+ h:`ההכנסה מוכפלת ב[[taxes|רמת המסים]] (0.75, 1 או 1.3), מקבלת 1.5% לכל נקודת [[st_s|ניהול]] של השליט, ו-0.8% לכל נקודת כישרון של ה[[steward|גזבר]]. [[unrest|תסיסה]] במחוז מקטינה את הכנסתו עד חצי. [[vassal|וואסלים]] משלמים לך חלק מהכנסתם.`},
+{id:'upkeep',g:'money',t:`תחזוקה`,k:`תחזוקה הוצאות עלות עולה שכר משכורת מוציא כסף`,ui:[`תחזוקה`,`תחזוקה לחודש`,`תחזוקת מגויסים`],
+ w:`מה שהממלכה משלמת כל חודש: שכר [[standing|חיילי הקבע]], [[levies|מגויסים]] כשהצבא בשטח, [[mercs|שכירי חרב]] ו[[interest|ריבית]].`,
+ y:`תחזוקה גבוהה מההכנסה מרוקנת את האוצר, ו[[debt|חוב]] פוגע ביציבות ומבריח חיילים.`,
+ h:`כל 100 רגלים עולים 1.1 זהב לחודש, 100 קשתים 0.9 ו-100 פרשים 2.2. מגויסים עולים 0.25 לכל 100, ורק כשהצבא מגויס, אז פזר אותו כשאין צורך. פרע [[loans|הלוואות]] כדי להיפטר מהריבית.`},
+{id:'taxes',g:'money',t:`מסים`,k:`מסים מס מיסים גבייה הכנסה כסף יציבות תסיסה`,ui:[`מסים נמוכים`,`מסים רגילים`,`מסים גבוהים`,`רמת מסים`,`יעד לפי מסים`],
+ w:`כמה אתה גובה מהאיכרים: נמוכים, רגילים או גבוהים. משנים בלשונית ממלכה > אוצר, בחינם ובכל רגע.`,
+ y:`המסים קובעים גם את ההכנסה וגם את השקט. נמוכים: הכנסה ×0.75, [[stab|יעד יציבות]] 72, בלי [[unrest|תסיסה]]. רגילים: ×1, יעד 60, תסיסה 8. גבוהים: ×1.3, יעד 42, תסיסה 22 בכל מחוז.`,
+ h:`העלה מסים לזמן קצר כשצריך זהב, והורד אותם כשהיציבות או התסיסה מתקרבות לסכנה.`},
+{id:'loans',g:'money',t:`הלוואות`,k:`הלוואה הלוואות ללוות לווה חוב חובות מלווים כסף מהר`,ui:[`מלווים`,`הלוואה`,`פרע`,`לווה*`],
+ w:`זהב מיידי מהמלווים, בלשונית ממלכה > אוצר. יש שלושה גדלים, והם גדלים עם [[dev|הפיתוח]] של הממלכה.`,
+ y:`הלוואה מצילה אוצר ריק, אבל כל חודש משלמים [[interest|ריבית]] עד שפורעים את כל הסכום.`,
+ h:`עד 3 הלוואות, ורק כש[[credit|השם הטוב אצל המלווים]] 10 לפחות. פירעון מחזיר את כל הסכום ומעלה את השם הטוב ב-6. כשיש הלוואות והאוצר מתחת לאפס: השם הטוב יורד 4 בחודש, היציבות 2, ואחרי 3 חודשי פיגור יורדות 25 יוקרה.`},
+{id:'interest',g:'money',t:`ריבית`,k:`ריבית אחוז הלוואה חוב תשלום`,ui:[`ריבית`,`ריבית לחודש`,`מתוכה ריבית`],
+ w:`האחוז שמשלמים כל חודש על [[loans|הלוואה]] פתוחה. הוא נכנס ל[[upkeep|תחזוקה]].`,
+ y:`ריבית של 3% על 300 זהב היא 9 זהב בכל חודש, בלי סוף, עד הפירעון.`,
+ h:`הבסיס 3% לחודש. כל נקודת [[credit|שם טוב]] מעל 50 מורידה 0.02%, וכל נקודה מתחת מעלה, תמיד בין 1.5% ל-6%. פרע מוקדם ואל תיכנס ל[[debt|חוב]].`},
+{id:'credit',g:'money',t:`שם טוב אצל המלווים`,k:`אשראי שם טוב מלווים הלוואה אמינות`,ui:[`שם טוב אצל המלווים`],
+ w:`כמה המלווים סומכים עליך, מ-0 עד 100. מתחילים ב-50.`,
+ y:`הוא קובע את [[interest|הריבית]], ומתחת ל-10 אף אחד לא ילווה לך.`,
+ h:`פרע הלוואות (+6 לכל פירעון), ואל תיתן לאוצר לרדת מתחת לאפס כשיש הלוואות פתוחות (4- בכל חודש כזה).`},
+{id:'debt',g:'money',t:`חוב`,k:`חוב חובות מינוס אוצר ריק עני עוני פשיטת רגל ערקו עורקים בורחים`,ui:[`חוב!*`],
+ w:`כשהאוצר יורד מתחת לאפס, הממלכה בחוב.`,
+ y:`כל חודש בחוב מוריד 2 [[stab|יציבות]]. מתחת ל-60- זהב, 10% מ[[standing|חיילי הקבע]] עורקים בכל חודש. [[mercs|שכירי חרב]] שלא קיבלו שכר חודשיים עלולים לערוק או לבגוד. עם [[loans|הלוואות]] פתוחות גם השם הטוב אצל המלווים נפגע.`,
+ h:`הפוך את הנטו לחיובי: פזר את הצבא, הקטן [[upkeep|תחזוקה]], העלה [[taxes|מסים]], או קח הלוואה כדי לגשר.`},
+{id:'dev',g:'money',t:`פיתוח`,k:`פיתוח מחוז לפתח עשיר כלכלה אוכלוסייה`,ui:[`פיתוח`,`פיתוח המחוז`],
+ w:`כמה המחוז מיושב ועשיר, מ-1 עד 6.`,
+ y:`כל רמה נותנת 0.85 זהב לחודש, 190 [[levies|מגויסים]], 70 [[garrison|חיל מצב]] ו-1,100 [[supply|אספקה]] לצבאות שעוברים בו. מחוז מפותח גם לוקח יותר זמן ל[[siege|מצור]].`,
+ h:`בחר מחוז שלך במפה ולחץ "פיתוח". המחיר: 55 זהב כפול הרמה הנוכחית. פשיטות ומרידות עלולות להוריד רמה.`},
+{id:'buildings',g:'money',t:`מבנים`,k:`מבנים בנייה לבנות בניין חווה טחנה נפחייה אורווה מטווח מקדש דרך נמל מגדל אסם בית ספר שוק מחנה`,ui:[`מבנים`,`שוק`,`שווקים`,`מחנה צבא`,`שוק / מחנה`,`חווה`,`טחנה`,`נפחייה`,`אורווה`,`מטווח`,`מקדש`,`דרך סלולה`,`נמל`,`מגדל תצפית`,`אסם`,`בית ספר`],
+ w:`מבנים בונים במחוז שלך מכרטיס המחוז במפה. הבנייה מיידית ומשולמת בזהב.`,
+ y:`הם הדרך העיקרית להגדיל [[income|הכנסה]] ו[[levies|מגויסים]] לאורך זמן, וכמה [[standing|יחידות מיוחדות]] דורשות אותם.`,
+ h:`שוק (50): +1.1 זהב. מחנה צבא (50): +250 מגויסים. [[fort|ביצורים]] (60). חווה (40): +0.6 זהב, טחנה (60): +0.9. מקדש (65): 8- [[unrest|תסיסה]] וקצת [[prestige|יוקרה]]. אסם (50): יותר [[supply|אספקה]] ו-4- תסיסה. דרך (50): צבא מהיר ב-15%. נמל (80, רק בחוף): +0.7 זהב. מגדל תצפית (45): [[scout|סיור]] טוב יותר ו-80 חיל מצב. נפחייה, אורווה ומטווח פותחים יחידות מיוחדות. בית ספר (90) משפר [[education|חינוך]].`},
+// ---- war ----
+{id:'army',g:'war',t:`צבא`,k:`צבא חיילים לוחמים כוח צבאי גודל הצבא`,ui:[`הצבא`,`הצבא:*`,`הצבא של*`,`כוח צבאי`,`צבאו`,`צבאות`,`השוואת כוח צבאי`,`כוחות`,`הזזת הצבא`,`מרכז את המפה על הצבא`,`צבא האויב`],
+ w:`כל מי שנלחם בשבילך: [[levies|מגויסים]], [[standing|חיילי קבע]], [[mercs|שכירי חרב]], ובמלחמה גם [[vassal|וואסלים]] ו[[alliance|בני ברית]]. המספר בסרגל העליון הוא הגודל הכולל.`,
+ y:`צבא בשטח מגן על הממלכה, מטיל [[siege|מצור]] ומנצח [[battle|קרבות]]. כוחו עולה 3% לכל נקודת [[st_m|צבאיות]] של השליט מעל 5.`,
+ h:`בלשונית צבא > כוחות לוחצים "גייס את הצבא" ומחכים ל[[muster|התאספות]], ואז קליק ימני על מחוז במפה מזיז אותו. קנה [[standing|חיילי קבע]] בלשונית גיוס, ושמור על [[supply|אספקה]].`},
+{id:'levies',g:'war',t:`מגויסים`,k:`מגויסים איכרים גיוס לגייס מגייסים חיילים`,ui:[`מגויסים`,`מגויסים בשטח`],
+ w:`איכרים שנקראים לדגל בזמן מלחמה. הם רוב הצבא: זולים, אבל חלשים.`,
+ y:`בבית הם לא עולים דבר, ובשטח 0.25 זהב לכל 100 בחודש. כמה זמינים תלוי ב[[levypool|מאגר המגויסים]].`,
+ h:`כל מחוז שאינו כבוש נותן 190 לכל רמת [[dev|פיתוח]], 250 לכל רמת מחנה צבא, ועוד 60. אורווה ומטווח מוסיפים, וגם [[laws|חוק השירות]], [[marshal|מרשל]] ותכונות.`},
+{id:'levypool',g:'war',t:`מאגר מגויסים`,k:`מאגר מגויסים התחדשות נגמרו אבדות מעט חיילים`,ui:[`מאגר מגויסים`],
+ w:`כמה מגויסים זמינים עכשיו, מתוך המקסימום שהמחוזות שלך יכולים לתת.`,
+ y:`מגויסים שנהרגו בקרב או מתו מ[[supply|מחסור באספקה]] יוצאים מהמאגר. מאגר ריק אומר צבא קטן.`,
+ h:`המאגר מתמלא כל חודש: 7% מהמקסימום כשהצבא בבית (9% ב[[laws|שירות קצר]], 5% בארוך), ורק 2% כשהצבא בשטח. פזר את הצבא בין מלחמות כדי שיתמלא.`},
+{id:'raise',g:'war',t:`גיוס הצבא`,k:`גיוס לגייס מגייסים לקרוא לדגל פיזור לפזר`,ui:[`גיוס הצבא`,`פיזור הצבא`,`גייס את הצבא`,`פזר את הצבא`],
+ w:`"גייס את הצבא" קורא למגויסים להתאסף בבירה. "פזר" שולח אותם הביתה.`,
+ y:`רק צבא מגויס יכול לזוז, להילחם ולהטיל מצור. אבל הוא עולה [[upkeep|תחזוקה]], והמאגר מתחדש בו לאט.`,
+ h:`גייס כשמלחמה מתקרבת, כי ל[[muster|התאספות]] לוקח זמן. אי אפשר לגייס כשהשליט [[captivity|בשבי]] או ב[[journey|מסע]].`},
+{id:'muster',g:'war',t:`התאספות הצבא`,k:`התאספות מתאסף זמן גיוס ימים מחכה מגיעים איטי`,ui:[`מתאסף:*`],
+ w:`הזמן שלוקח למגויסים להגיע לבירה אחרי שגייסת: 8 ימים ועוד 0.8 יום לכל מחוז (עד 25 נוספים).`,
+ y:`בזמן ההתאספות הצבא לא זז, ורק חלק מהמגויסים כבר שם (לפחות 15%). אויב שמגיע מהר יתפוס אותך חלש.`,
+ h:`גייס מוקדם. [[laws|שירות קצר]] מקצר את ההתאספות ב-30%, ושירות ארוך מאריך אותה ב-40%.`},
+{id:'standing',g:'war',t:`חיילי קבע`,k:`חיילי קבע מקצועיים לקנות חיילים יחידות גיוס לגייס`,ui:[`גיוס`,`גיוס חיילי קבע`,`חיילי קבע`,`יחידות מיוחדות`],
+ w:`חיילים מקצועיים שקונים בזהב, 100 בכל פעם, בלשונית צבא > גיוס. הם תמיד זמינים.`,
+ y:`הם חזקים בהרבה מ[[levies|מגויסים]] (רגלי אחד שווה בערך 2.2 מגויסים), אבל משלמים עליהם [[upkeep|תחזוקה]] כל חודש, גם בשלום.`,
+ h:`חניתאים 18 זהב, קשתים 20, רגלים 25, פרשים 50. קשתות מכניות (32), קשתים רכובים (75) ופרשים כבדים (90) דורשים [[buildings|מבנים]]. כל רמת נפחייה מוזילה ב-5%. כל 300 מאותו סוג יוצרים [[regiments|גדוד]].`},
+{id:'t_spr',g:'war',t:`חניתאים`,k:`חניתאים חניתות רומחים נגד פרשים`,ui:[`חניתאים`],
+ w:`רגלים זולים עם חניתות ארוכות.`,y:`גדר החניתות שלהם עוצרת [[t_cav|פרשים]] מלפנים.`,
+ h:`18 זהב ל-100, תחזוקה 0.8 לחודש. ב[[formations|גדר חניתות]] הם הכי חזקים מול הסתערות.`},
+{id:'t_inf',g:'war',t:`רגלים`,k:`רגלים חיל רגלים חרב מגן`,ui:[`רגלים`],
+ w:`הלב של כל צבא: לוחמים עם מגן ונשק. עמידים ומחזיקים קו.`,y:`הם מחזיקים את החזית בזמן שקשתים יורים ופרשים מכים ב[[flanks|אגפים]].`,
+ h:`25 זהב ל-100, תחזוקה 1.1 לחודש. [[formations|חומת מגנים]] מגינה עליהם מחצים.`},
+{id:'t_arc',g:'war',t:`קשתים`,k:`קשתים קשת חצים ירי`,ui:[`קשתים`],
+ w:`יורים מרחוק, חלשים בקרב צמוד.`,y:`הם מדללים את האויב לפני המגע. בשחר ובדמדומים הם פוגעים פחות.`,
+ h:`20 זהב ל-100, תחזוקה 0.9. הצב אותם מאחורי הרגלים, ושמור אותם רחוק מפרשים.`},
+{id:'t_xbw',g:'war',t:`קשתות מכניות`,k:`קשתות מכניות מצולבות רובאים שריון`,ui:[`קשתות מכניות`,`קשתות מצולבות`],
+ w:`יורים לאט יותר מקשתים, אבל חודרים שריון.`,y:`טובים נגד אויב משוריין.`,
+ h:`32 זהב ל-100, תחזוקה 1.3. דורשים מטווח או נפחייה באחד המחוזות שלך.`},
+{id:'t_cav',g:'war',t:`פרשים`,k:`פרשים סוסים רוכבים הסתערות`,ui:[`פרשים`],
+ w:`לוחמים רכובים, מהירים וקטלניים בהסתערות.`,y:`מכה ב[[flanks|אגף]] או מאחור שוברת את האויב, אבל מלפנים הם נעצרים מול חניתות.`,
+ h:`50 זהב ל-100, תחזוקה 2.2. [[formations|טריז]] מחזק את ההסתערות.`},
+{id:'t_hcv',g:'war',t:`פרשים כבדים`,k:`פרשים כבדים אבירים שריון`,ui:[`פרשים כבדים`],
+ w:`אבירים בשריון מלא.`,y:`ההסתערות שלהם הורסת, וכל אחד שווה בערך 5 מגויסים. מול חניתות מלפנים גם הם נעצרים.`,
+ h:`90 זהב ל-100, תחזוקה 4. דורשים אורווה ונפחייה.`},
+{id:'t_hba',g:'war',t:`קשתים רכובים`,k:`קשתים רכובים פרשים קשת ערבות`,ui:[`קשתים רכובים`],
+ w:`פרשים עם קשתות. יורים ונסוגים.`,y:`מטרידים את האויב ולא נותנים לו לגעת בהם.`,
+ h:`75 זהב ל-100, תחזוקה 3. דורשים אורווה ומטווח.`},
+{id:'regiments',g:'war',t:`גדודים`,k:`גדוד גדודים ותיקים ניסיון דרגה`,ui:[`גדודים`,`טירונים`,`מנוסים`,`ותיקים`,`מהוללים`],
+ w:`כל 300 חיילי קבע מאותו סוג נהיים גדוד עם שם (עד 4 לכל סוג).`,
+ y:`גדודים צוברים ניסיון בכל קרב ועולים בדרגה: טירונים, מנוסים, ותיקים, מהוללים. גדודים ותיקים מעלים את הנזק וה[[morale|מורל]] של כל הצבא.`,
+ h:`הילחם בהם. ניצחון נותן כפליים ניסיון מהפסד, וקרב שבו איבדת יותר מחצי מהצבא מוריד ניסיון.`},
+{id:'mercs',g:'war',t:`שכירי חרב`,k:`שכירי חרב שכירים לשכור חברה צבא מהר כסף`,ui:[`שוק השכירים`,`בחוזה`,`שכירי חרב`],
+ w:`חברות לוחמים שנשכרות לשנה, בלשונית צבא > גיוס. אפשר לשכור רק חברה אחת בכל פעם.`,
+ y:`צבא גדול מיד, בלי לחכות. אבל משלמים מקדמה ותחזוקה חודשית, ואויבים שוכרים מאותו שוק.`,
+ h:`שלם בזמן: אם האוצר ב[[debt|מינוס]] חודשיים, חברה עם נאמנות נמוכה עלולה לערוק, ובמלחמה אפילו לעבור לצד האויב. השוק מתחדש פעם בשנה.`},
+{id:'supply',g:'war',t:`אספקה`,k:`אספקה אוכל מזון רעב מחלות חורף מתים אבדות עורקים בורחים נעלמים מתמעט צבא חיילים`,ui:[`אספקה`],
+ w:`כמה אוכל יש לצבא בשטח, באחוזים. לכל מחוז יש גבול של כמה חיילים הוא יכול להאכיל.`,
+ y:`צבא גדול מהגבול מאבד אספקה, ואז אנשים מתים ממחלות ורעב כל חודש. מתחת ל-25% הצבא גם נלחם עם [[morale|מורל]] נמוך יותר.`,
+ h:`גבול המחוז: 1,500 ועוד 1,100 לכל רמת [[dev|פיתוח]]. בחורף בצפון הוא חצי, ובמדבר ובשטח זר פחות. אסמים ודרכים במחוזות שלך מוסיפים. אל תחנה הרבה זמן בארץ ענייה, והחזר את הצבא לשטחך (שם האספקה מתמלאת מהר).`},
+{id:'garrison',g:'war',t:`חיל מצב`,k:`חיל מצב מגינים טירה חומה`,ui:[`חיל מצב`],
+ w:`הלוחמים שמגינים על המחוז מאחורי החומות.`,
+ y:`הם נלחמים כש[[assault|מסתערים]] על המחוז או פושטים עליו. במהלך [[siege|מצור]] הם נחלשים עד 35%.`,
+ h:`70 לכל רמת [[dev|פיתוח]], 240 לכל רמת [[fort|ביצורים]], 220 בבירה, 80 עם מגדל תצפית, ועוד 60. חיל מצב שאיבד אנשים מתמלא ב-6% בחודש.`},
+{id:'fort',g:'war',t:`ביצורים`,k:`ביצורים חומות טירה מבצר הגנה`,ui:[`ביצורים`],
+ w:`חומות ומגדלים, מרמה 0 עד 3. בירות מתחילות ברמה 1, וכמה ערים גדולות ברמה 2.`,
+ y:`כל רמה מוסיפה 35 יום ל[[siege|מצור]] ו-240 ל[[garrison|חיל המצב]], ומקשה על [[bribe|שוחד]] ועל [[terms|תנאי כניעה]].`,
+ h:`בונים מכרטיס המחוז: 60 זהב לרמה. כדאי במחוזות גבול ובבירה.`},
+{id:'war',g:'war',t:`מלחמה`,k:`מלחמה להכריז לתקוף לכבוש עילה מלחמות`,ui:[`הכרזת מלחמה`,`הכרזת מלחמה*`,`הכרז מלחמה*`,`מלחמות`],
+ w:`מכריזים מלחמה מכרטיס מחוז של שכן. לכל מלחמה צריך עילה ויעד: מחוז אחד שהוא מטרת המלחמה.`,
+ y:`ניצחון נותן את מחוז היעד ועוד מחוזות שכבשת (עד 5 בסך הכול) ויוקרה, אבל גם [[bad|שם רע]]. ההכרזה מורידה 40 [[opinion|יחס]] אצל המותקף.`,
+ h:`עילות: [[claim|תביעה]] על המחוז, [[holywar|מלחמת קודש]] נגד דת אחרת, או [[conquest|מלחמת כיבוש]]. תקיפת [[alliance|בן ברית]] עולה 60 יוקרה, והפרת [[nap|הסכם אי-תוקפנות]] 80. אחרי מלחמה יש [[truce|הפסקת אש]].`},
+{id:'conquest',g:'war',t:`מלחמת כיבוש`,k:`כיבוש בלי עילה פגאני ויקינגים אימפריה`,ui:[`מלחמת כיבוש*`],
+ w:`מלחמה על מחוז שכן בלי [[claim|תביעה]].`,
+ y:`מאפשרת להתפשט בלי לחכות לזיוף תביעות.`,
+ h:`רק פגאנים (כולל בני האמונה הנורדית), עמי ערבות כמו טורקים ומונגולים, ומי שהכריז [[kingdom|קיסרות]].`},
+{id:'warscore',g:'war',t:`ניקוד מלחמה`,k:`ניקוד מלחמה ניצחון מנצח מפסיד מצב המלחמה`,ui:[`ניקוד נוכחי`,`ניקוד`,`ניקוד מספיק`],
+ w:`מספר בין 100- ל-100 שמראה מי מנצח. רואים אותו כפס בלשונית צבא > מלחמות.`,
+ y:`בו "משלמים" על [[peace|תנאי שלום]]. ב-100 המלחמה נגמרת בניצחון מלא, וב-100- בתבוסה.`,
+ h:`קרב שניצחת מוסיף 10 עד 35 לפי האבדות (קרבות עד 50 בסך הכול). כל מחוז של האויב ש[[occupation|כבשת]] מוסיף 12, ומחוז היעד 40. אם אתה התוקף, החזקת היעד מוסיפה עוד 2 בכל חודש. מחוזות שלך שהאויב כובש מורידים.`},
+{id:'occupation',g:'war',t:`כיבוש מחוז`,k:`כבוש כיבוש לכבוש שחרור משוחרר`,ui:[`כבוש בידי*`,`מחוזות כבושים*`],
+ w:`מחוז שצבא אויב סיים עליו [[siege|מצור]] נמצא בשליטתו עד סוף המלחמה. הבעלות עצמה משתנה רק בהסכם שלום.`,
+ y:`מחוז כבוש לא משלם [[income|הכנסה]] ולא נותן [[levies|מגויסים]], מוסיף 20 [[unrest|תסיסה]] ומשנה את [[warscore|ניקוד המלחמה]].`,
+ h:`מחוז שלך משתחרר ברגע שהצבא שלך נכנס אליו. כדי לכבוש, הטל מצור עם 250 חיילים לפחות.`},
+{id:'siege',g:'war',t:`מצור`,k:`מצור טירה חומות לכבוש עיר זמן`,ui:[`מצור`,`מצור על*`],
+ w:`צבא שעומד במחוז אויב שאין בו צבא אויב מטיל מצור, והפס מתמלא יום אחרי יום.`,
+ y:`כשהפס מגיע ל-100% המחוז [[occupation|נכבש]]. מצור לוקח 25 יום, ועוד 35 לכל רמת [[fort|ביצורים]], 20 בבירה ו-3 לכל רמת [[dev|פיתוח]].`,
+ h:`צריך לפחות 250 חיילים. בלשונית צבא > כוחות בוחרים [[starve|כיתור]] או [[mine|חפירה]], או מנסים [[bribe|שוחד]], [[terms|תנאי כניעה]] או [[assault|הסתערות]].`},
+{id:'starve',g:'war',t:`כיתור`,k:`כיתור מצור לחכות רעב`,ui:[`כיתור`],
+ w:`השיטה הרגילה: סוגרים על העיר ומחכים.`,y:`יום מצור לכל יום, בלי עלות ובלי סיכון.`,
+ h:`מתאים כשאין לחץ זמן. אפשר לעבור ל[[mine|חפירה]] בכל רגע.`},
+{id:'mine',g:'war',t:`חפירה`,k:`חפירה מנהרה חופרים מצור מהיר`,ui:[`חפירה`],
+ w:`חופרים מנהרות מתחת לחומה.`,y:`המצור מהיר ב-70%, אבל עולה 8 זהב לחודש, ובכל חודש יש 6% שמנהרה תקרוס ותקבור 3% מהמגויסים.`,
+ h:`כדאי כשהזמן דוחק. כשנגמר הזהב הצבא חוזר ל[[starve|כיתור]] לבד.`},
+{id:'bribe',g:'war',t:`שוחד`,k:`שוחד לשחד שער מצור`,ui:[`שוחד`,`שחד את השער*`],
+ w:`משלמים לשומר שיפתח את השער בלילה.`,
+ y:`הצלחה: המחוז שלך מיד, ועוד 10 [[prestige|יוקרה]]. כישלון: הזהב אבוד, ואפשר לנסות שוב רק אחרי חצי שנה.`,
+ h:`המחיר: 40, ועוד 60 לכל רמת [[fort|ביצורים]] ו-10 לכל רמת פיתוח. הסיכוי (5% עד 80%) עולה 3 לכל נקודת [[st_i|תככנות]], עם [[spymaster|ראש מרגלים]] טוב ועם [[spynet|רשת ריגול]] בממלכה הזו, ויורד 8 לכל רמת ביצורים.`},
+{id:'terms',g:'war',t:`תנאי כניעה`,k:`תנאי כניעה להיכנע מצור בלי קרב`,ui:[`תנאי כניעה`,`הצע תנאים*`],
+ w:`מציעים לחיל המצב להיכנע בלי קרב.`,
+ y:`אם הם מסכימים: המחוז שלך ועוד 8 [[prestige|יוקרה]], בלי אבדות. אחרי סירוב אפשר לנסות שוב רק כעבור 3 חודשים.`,
+ h:`הסיכוי הוא אחוז התקדמות ה[[siege|מצור]], פחות 10 לכל רמת [[fort|ביצורים]], ועוד כישרון ה[[marshal|מרשל]] (עד 90%). חכה שהמצור יתקדם.`},
+{id:'assault',g:'war',t:`הסתערות על החומות`,k:`הסתערות להסתער חומות סולמות איל ניגוח`,ui:[`הסתער`,`הסתערות`],
+ w:`קרב בסולמות ובאיל ניגוח נגד [[garrison|חיל המצב]], בלי לחכות לסוף המצור. אפשר רק כשאין צבא אויב במחוז.`,
+ y:`ניצחון כובש מיד, נותן שלל זהב ו-35 [[prestige|יוקרה]]. כישלון עולה 10 יוקרה, אבדות ו-15% מהתקדמות המצור.`,
+ h:`ככל שהמצור מתקדם, השער חלש יותר וחיל המצב קטן יותר. הסתער כשהשער כבר נחלש וכשיש לך הרבה רגלים.`},
+{id:'peace',g:'war',t:`תנאי שלום`,k:`שלום תנאים לסיים מלחמה הסכם פיצויים כניעה`,ui:[`תנאים`,`תנאי שלום*`,`נסח תנאי שלום*`,`פיצויים`,`מס לשנים`,`שבועת אמונים`,`בן ערובה`,`שלח את התנאים`,`היכנע`,`שלם תמורת שלום`,`שלום תמורת זהב`,`תנאי ניצחון`],
+ w:`כשאתה מוביל במלחמה, בוחרים מה לדרוש: מחוזות שכבשת, זהב, מס לכמה שנים, שבועת אמונים או בן ערובה.`,
+ y:`כל תנאי עולה נקודות מ[[warscore|ניקוד המלחמה]], ואי אפשר לדרוש יותר ממה שהרווחת. מחוז: 12 ועוד 3 לכל רמת פיתוח. 100 זהב: 10. כל 3 שנות [[tribute|מס]]: 15. [[vassal|שבועת אמונים]]: 60. בן ערובה: 10.`,
+ h:`כבוש עוד כדי לצבור ניקוד. כשאתה מפסיד: "שלם תמורת שלום" עולה זהב (לא אפשרי כשהניקוד מתחת ל-80-), ו"היכנע" נותן לאויב את מה שרצה. כל מחוז שאתה מקבל מוסיף [[bad|שם רע]].`},
+{id:'whitepeace',g:'war',t:`שלום לבן`,k:`שלום לבן תיקו לצאת ממלחמה`,ui:[`שלום לבן`,`הצע שלום לבן`],
+ w:`סיום מלחמה בלי שאף צד מרוויח.`,y:`דרך לצאת ממלחמה תקועה בלי להפסיד.`,
+ h:`האויב מסכים אם הניקוד קרוב לאפס (פחות מ-25 לכל כיוון) ועברו חצי שנה, או אם אתה מוביל ב-25 לפחות. מלחמה שנמשכת 5 שנים נגמרת כך לבד.`},
+{id:'truce',g:'war',t:`הפסקת אש`,k:`הפסקת אש שביתת נשק אחרי מלחמה`,ui:[`הפסקת אש`],
+ w:`אחרי כל מלחמה, שני הצדדים לא יכולים להילחם זה בזה 5 שנים.`,
+ y:`האויב שהבסת לא יחזור מיד, אבל גם אתה לא תוכל לסיים את העבודה.`,
+ h:`קח את כל מה שאתה צריך ממנו באותו הסכם [[peace|שלום]].`},
+{id:'raid',g:'war',t:`פשיטה`,k:`פשיטה בזיזה לבזוז שלל ויקינגים`,ui:[`פשיטה`,`בזוז את*`,`פשיטה על*`],
+ w:`פגאנים ובני האמונה הנורדית יכולים לבזוז מחוז זר בלי להכריז מלחמה: מזיזים אליו את הצבא ולוחצים "בזוז".`,
+ y:`ניצחון על [[garrison|חיל המצב]] נותן שלל זהב ו-15 [[prestige|יוקרה]], אבל מוריד 35 [[opinion|יחס]] אצל הנבזזים, ולפעמים גם את [[dev|פיתוח]] המחוז.`,
+ h:`השלל גדול יותר במחוז מפותח עם שוק. אחרי פשיטה אין מה לקחת שם שנה וחצי. אי אפשר לבזוז [[alliance|בני ברית]] או [[vassal|וואסלים]] שלך.`},
+{id:'callally',g:'war',t:`קריאה לנשק`,k:`קריאה לנשק בני ברית עזרה להצטרף`,ui:[`קריאה לנשק`,`קרא לבני ברית*`,`קרא`],
+ w:`מבקשים מ[[alliance|בני ברית]] ומקרובי [[marriage|נישואים]] להצטרף למלחמה שלך.`,
+ y:`מי שמסכים שולח צבא אמיתי למפה (ומאבד 5 [[opinion|יחס]]). מי שמסרב מאבד 4.`,
+ h:`הסיכוי עולה עם היחס, נישואים (+20), שושלת משותפת (+15) ו[[st_p|דיפלומטיה]] (2 לנקודה), ויורד 30 אם הם כבר במלחמה. לכל אחד אפשר לפנות פעם בחצי שנה.`},
+// ---- ruler ----
+{id:'stats',g:'ruler',t:`יכולות השליט`,k:`יכולות סטטים מספרים כישורים צבאיות ניהול דיפלומטיה תככנות`,ui:[`מלך`],
+ w:`ארבעה מספרים של השליט: [[st_m|צבאיות]], [[st_s|ניהול]], [[st_p|דיפלומטיה]] ו[[st_i|תככנות]]. 5 הוא ממוצע.`,
+ y:`כל יכולת משפיעה על תחום אחר בממלכה, כך שגם השליט עצמו הוא חלק מהאסטרטגיה.`,
+ h:`[[traits|תכונות]] מוסיפות או מורידות, [[focus|מיקוד אישי]] נותן +2, [[wounds|פצעים]] מורידים. יורש מקבל אותן בלידה וב[[education|חינוך]].`},
+{id:'st_m',g:'ruler',t:`צבאיות`,k:`צבאיות צבא כוח מלחמה מצביא`,ui:[`צבאיות`],
+ w:`כישרון המלחמה של השליט.`,
+ y:`כוח הצבא עולה 3% לכל נקודה מעל 5 (ויורד מתחת). היא גם עוזרת לשרוד ניסיון התנקשות. שליט מתחת לגיל 16 מקבל רק חצי.`,
+ h:`[[focus|מיקוד]] בצבאיות ותכונות כמו "אסטרטג". [[drill|אימון סיף]] מחזק אותך כלוחם בקרב.`},
+{id:'st_s',g:'ruler',t:`ניהול`,k:`ניהול כלכלה הכנסה מנהל`,ui:[`ניהול`,`ניהול השליט`],
+ w:`כישרון השליט בכסף ובאדמות.`,y:`כל נקודה מוסיפה 1.5% ל[[income|הכנסה]].`,
+ h:`[[focus|מיקוד]] בניהול (+2), ועם הזמן אולי התכונה "מנהל מחונן" (גם +10% הכנסה). פצע בראש מוריד 1.`},
+{id:'st_p',g:'ruler',t:`דיפלומטיה`,k:`דיפלומטיה יחסים שכנוע יציבות`,ui:[`דיפלומטיה`,`דיפלומטיה של השליט`],
+ w:`כישרון השליט עם אנשים. זה גם שם הכרטיס עם הפעולות מול שליט זר.`,
+ y:`כל נקודה מעל 5 מוסיפה 1.5 ל[[stab|יעד היציבות]]. היא מאיצה [[sway|שכנוע]] ו[[claim|זיוף תביעות]], ומעלה את הסיכוי שבני ברית ייענו ל[[callally|קריאה לנשק]].`,
+ h:`[[focus|מיקוד]] בדיפלומטיה ועלייה לרגל (תכונה עם +1).`},
+{id:'st_i',g:'ruler',t:`תככנות`,k:`תככנות מזימות סודות ריגול`,ui:[`תככנות`],
+ w:`כישרון השליט בסודות ובמזימות.`,
+ y:`היא קובעת את כוח ה[[schemes|מזימות]] שלך ואת סיכויי ה[[bribe|שוחד]] במצור, מאיצה [[claim|זיוף תביעות]] ו[[spynet|רשתות ריגול]], ועוזרת לגלות מזימות נגדך.`,
+ h:`[[focus|מיקוד]] בתככנות ותכונות מתאימות. פצע בעין מוריד 1.`},
+{id:'traits',g:'ruler',t:`תכונות`,k:`תכונה תכונות אופי`,ui:[],
+ w:`מאפייני אופי של השליט, כמו אמיץ, חמדן או אדוק. הן מופיעות כתגיות מתחת ליכולות.`,
+ y:`כל תכונה משנה [[stats|יכולות]], ויש שמשנות הכנסה, [[stab|יציבות]], [[morale|מורל]] או סיכוי למות. רחף על תכונה כדי לראות מה היא עושה.`,
+ h:`תכונות נרכשות ממעשים: [[focus|מיקוד אישי]], עלייה לרגל, טורנירים, 12 קרבות ("לוחם ותיק"), שלוש הוצאות להורג ("עריץ"), ו[[education|חינוך]] אצל הילדים.`},
+{id:'focus',g:'ruler',t:`מיקוד אישי`,k:`מיקוד תחום התמקדות`,ui:[`מיקוד אישי`],
+ w:`התחום שהשליט מתמקד בו: צבאיות, ניהול, דיפלומטיה או תככנות.`,y:`+2 לאותה יכולת, כל עוד הוא נבחר.`,
+ h:`בוחרים בלשונית אני > מלך. בכל חודש יש 1.5% שהשליט ירכוש [[traits|תכונה]] מיוחדת של אותו תחום.`},
+{id:'drill',g:'ruler',t:`אימון סיף`,k:`אימון סיף חרב להתאמן לוחם`,ui:[`אימון סיף`],
+ w:`השליט מתאמן בנשק, ב-10 רמות.`,
+ y:`בקרב אתה נלחם בעצמך כ[[commander|מפקד]]. כל רמה: +12 חיים ו-0.8 נזק, וחלון ארוך יותר להדיפה מושלמת.`,
+ h:`בלשונית אני > מלך: 30 זהב ועוד 15 לכל רמה, 3 חודשים לכל אימון.`},
+{id:'wounds',g:'ruler',t:`פצעים`,k:`פצע פצוע פציעה פגוע עין רגל יד ראש בטן`,ui:[`פצוע`],
+ w:`השליט יכול להיפצע בקרב, בדו-קרב או בניסיון התנקשות. הפצעים מופיעים כתגיות אדומות.`,
+ y:`יד: 2- צבאיות. רגל: איטי בקרב. עין: 1- צבאיות ו-1- תככנות, לצמיתות. ראש: 1- ניהול. בטן: סיכון מוות פי 3 עד ההחלמה. שליט פצוע גם מת בקלות כפולה.`,
+ h:`רוב הפצעים מחלימים לבד תוך 5 עד 12 חודשים. [[court|רופא חצר]] מוכשר מאיץ החלמה. אל תיכנס לקרב כשהשליט פצוע קשה.`},
+{id:'captivity',g:'ruler',t:`שבי`,k:`שבי שבוי כלא נשבה נלקח`,ui:[`השליט בשבי*`],
+ w:`אם השליט נלכד בקרב, הוא נשאר אצל האויב.`,
+ y:`בזמן השבי אי אפשר לגייס צבא או לצאת ל[[journey|מסע]], [[stab|יעד היציבות]] יורד 5, והצבא נלחם עם 10% פחות מורל.`,
+ h:`השובים דורשים כופר מדי פעם, ואפשר לשלם. אחרי שנתיים הוא משתחרר לבד, ומפסיד 40 [[prestige|יוקרה]]. אם הממלכה ששבתה אותו נופלת, הוא חוזר מיד.`},
+{id:'prisoners',g:'ruler',t:`אסירים וכופר`,k:`אסירים אסיר כופר צינוק שבויים להוציא להורג`,ui:[`צינוק`,`ערך הכופר`,`כופר נדרש`,`כופר`],
+ w:`אצילים ושליטים שנלכדו בקרבות שניצחת, ובני ערובה מהסכמי שלום. הם בלשונית אני > צינוק.`,
+ y:`אסיר שווה כסף והשפעה: אפשר לקבל כופר, לשחרר, לגייס, לחתן או להוציא להורג.`,
+ h:`כופר: זהב ו-3 יוקרה. שחרור: 25+ [[opinion|יחס]] אצל ביתו ו-5 יוקרה. הוצאה להורג: 3- יציבות ו-40- יחס, ושלוש כאלה הופכות אותך ל"עריץ". גיוס (30 זהב) הופך אציל למועמד ל[[marshal|מרשל]].`},
+{id:'education',g:'ruler',t:`חינוך`,k:`חינוך מורה ילדים ללמוד לימודים`,ui:[`המורה`,`הנושא`,`צפי בגיל 16`,`סיכוי לתכונה*`,`מינוי מורה`,`חינוך*`],
+ w:`ילד בגיל 6 עד 15 יכול לקבל מורה (אתה או חבר [[council|מועצה]]) בנושא אחד מארבע היכולות.`,
+ y:`בגיל 16 הילד מקבל תוספת לאותה יכולת, ואולי [[traits|תכונה]] מיוחדת. כך מגדלים [[heir|יורש]] טוב.`,
+ h:`20 זהב, בלשונית אני > משפחה. התוספת: 1, ועוד 1 לכל 5 נקודות כישרון של המורה. סיכוי לתכונה: 6% לכל נקודת כישרון. בית ספר מוסיף +1 ו-12%.`},
+{id:'heir',g:'ruler',t:`יורש`,k:`יורש בן בכור ילד ירושה מי יורש`,ui:[`יורש`,`מנה ליורש`,`משפחה`],
+ w:`מי שיעלה לכס כשהשליט ימות.`,y:`היורש הוא השליט הבא שלך, עם ה[[stats|יכולות]] והתכונות שלו.`,
+ h:`נקבע לפי [[succession|חוק הירושה]]. ב"יורש נבחר" אפשר למנות יורש מבין הילדים (20 יוקרה, 4- יציבות, פעם בשנתיים), ומי שנדחה נוטר טינה. השקע ב[[education|חינוך]] שלו.`},
+{id:'succession',g:'ruler',t:`חוק הירושה`,k:`ירושה חוק ירושה מוות מת ימות זקן יורש הבכור`,ui:[`חוק הירושה`,`הבכור יורש`,`יורש נבחר`,`חלוקת הנחלה`,`בחירה במועצה`],
+ w:`הכלל שקובע מי יורש: הבכור יורש (בנים קודם), יורש נבחר, חלוקת הנחלה, או בחירה במועצה (הילד הבוגר המוכשר ביותר).`,
+ y:`כשהשליט מת ממשיכים עם היורש: ה[[prestige|יוקרה]] יורדת ל-65%, ה[[stab|יציבות]] יורדת 12, המזימות שלך נמחקות, ובני ברית בלי נישואים עלולים לעזוב.`,
+ h:`שינוי החוק בלשונית ממלכה > חוקים עולה 100 יוקרה. חלוקת הנחלה נותנת +3 ליעד היציבות, אבל ילדים בוגרים מקבלים מחוזות כוואסלים.`},
+{id:'marriage',g:'ruler',t:`נישואים`,k:`נישואים להתחתן מתחתנים התחתנות חיתון חתונה אישה בעל כלה חתן`,ui:[`בן/בת זוג`,`הצעת נישואים`,`נישואים*`,`קשר נישואים`],
+ w:`חיתון בין ביתך לבית שליט אחר: השליט עצמו או אחד הילדים מגיל 12.`,
+ y:`נישואים מוסיפים 20 ל[[opinion|יעד היחס]], מורידים את דרישת ה[[alliance|ברית]] מ-40 ל-10 ומקלים על [[callally|קריאה לנשק]]. אם מישהו מביתך נשוי ליורש שלהם, כשהוא עולה לכס תקבל [[claim|תביעה]] על הבירה שלהם.`,
+ h:`הסיכוי עולה עם היחס שלהם אליך ועם [[prestige|יוקרה]], ויורד הרבה כשהדת שונה. סירוב מוריד 5 יחס.`},
+{id:'journey',g:'ruler',t:`מסע`,k:`מסע נסיעה לבקר ביקור פמליה`,ui:[`המסע`,`פמליה`,`משך הלוך ושוב`,`זמן לחזרה`,`יציאה למסע`,`מסע`],
+ w:`השליט רוכב בעצמו אל מחוז שלך או אל חצר של שכן, וחוזר.`,
+ y:`ביקור במחוז: 30- [[unrest|תסיסה]] בו, 4+ יציבות ו-6 יוקרה. ביקור בחצר זרה: 20+ [[opinion|יחס]] ו-15 יוקרה. אבל כל עוד השליט בדרכים, [[stab|יעד היציבות]] יורד 4, ובדרך מחכים שודדים ומפגשים.`,
+ h:`יוצאים רק כשהצבא מפוזר. פמליה גדולה עולה יותר (15, 40 או 90 זהב) אבל עדיפה מול שודדים.`},
+{id:'acts',g:'ruler',t:`מעשי השליט`,k:`משתה טורניר עלייה לרגל יוקרה חגיגה`,ui:[`מעשי השליט`,`משתה גדול`,`משתה יול`,`טורניר`,`הולמגאנג`,`עלייה לרגל`],
+ w:`פעולות אישיות של השליט, בלשונית אני > מלך: משתה, טורניר ועלייה לרגל.`,
+ y:`הן הדרך הישירה לקנות [[prestige|יוקרה]] ו[[stab|יציבות]].`,
+ h:`משתה (40 זהב, פעם בחצי שנה): 25+ יוקרה, 6+ יציבות, 6+ יחס לבני ברית, קרובים ווואסלים. טורניר (60, פעם בשנה): דו-קרב שאתה נלחם בו בעצמך, ניצחון שווה 45 יוקרה. עלייה לרגל (70, פעם בשנתיים): 50+ יוקרה ותכונה עם 1+ דיפלומטיה.`},
+// ---- court ----
+{id:'council',g:'court',t:`המועצה`,k:`מועצה יועצים שרים מינוי לפטר חצר`,ui:[`המועצה`,`מועצה`,`החלף`,`מינוי ופיטורים`],
+ w:`חמישה יועצים: [[chancellor|קנצלר]], [[marshal|מרשל]], [[steward|גזבר]], [[chaplain|איש הדת]] ו[[spymaster|ראש המרגלים]]. לכל אחד יש כישרון.`,
+ y:`כל יועץ מוסיף בונוס לפי הכישרון שלו. מושב ריק לא נותן דבר.`,
+ h:`בלשונית אני > מועצה לוחצים "החלף" ובוחרים מועמד (20 זהב). מי שפוטר עלול לנקום. גם אציל [[prisoners|שבוי]] יכול להפוך למועמד.`},
+{id:'chancellor',g:'court',t:`קנצלר`,k:`קנצלר דיפלומט תביעות`,ui:[`קנצלר`],
+ w:`הדיפלומט הראשי שלך.`,y:`מעלה את [[opinion|יעד היחס]] של כל הממלכות (0.25 לכל נקודת כישרון), מאיץ [[claim|זיוף תביעות]] ומוריד מהר יותר [[bad|שם רע]].`,
+ h:`מנה קנצלר בעל כישרון גבוה.`},
+{id:'marshal',g:'court',t:`מרשל`,k:`מרשל מפקד צבא`,ui:[`מרשל`],
+ w:`מפקד הצבא שלך.`,y:`0.7%+ [[levies|מגויסים]] ו-0.4%+ [[morale|מורל]] לכל נקודת כישרון, תוספת לסיכויי [[terms|תנאי כניעה]], ומכישרון 10 ה[[scout|סיירים]] מוצאים נתיב עוקף.`,
+ h:`מנה מרשל מוכשר. אציל שבוי יכול להפוך למועמד.`},
+{id:'steward',g:'court',t:`גזבר`,k:`גזבר כסף הכנסה אוצר`,ui:[`גזבר`],
+ w:`מנהל האוצר שלך.`,y:`0.8%+ [[income|הכנסה]] לכל נקודת כישרון.`,h:`מנה גזבר מוכשר.`},
+{id:'chaplain',g:'court',t:`איש הדת`,k:`איש הדת כומר אימאם רב נזיר יציבות`,ui:[`איש הדת`,`כומר החצר`,`אימאם החצר`,`נזיר החצר`,`רב החצר`,`גודי (כוהן)`],
+ w:`איש הדת של החצר. שמו משתנה לפי הדת.`,y:`0.3+ ל[[stab|יעד היציבות]] לכל נקודת כישרון.`,h:`מנה איש דת מוכשר.`},
+{id:'spymaster',g:'court',t:`ראש המרגלים`,k:`ראש המרגלים מרגל ריגול מזימות`,ui:[`ראש המרגלים`],
+ w:`מי שמנהל את המרגלים שלך.`,
+ y:`בלעדיו אי אפשר לפתוח [[spynet|רשתות ריגול]]. הוא מגלה מזימות נגדך, מעלה את סיכויי [[bribe|השוחד]] ומקטין את הסיכון שסוכניך ייחשפו.`,
+ h:`מנה ראש מרגלים מוכשר.`},
+{id:'court',g:'court',t:`שאר החצר`,k:`חצר רופא טבח משמר צייד`,ui:[`שאר החצר`,`רופא החצר`,`הטבח הראשי`,`מפקד המשמר`,`צייד המלך`],
+ w:`אנשי החצר שאינם במועצה: רופא, טבח, מפקד משמר וצייד.`,
+ y:`רופא מוכשר (כישרון 9 ומעלה) מאיץ החלמה מ[[wounds|פצעים]]. בחצר זרה, אנשים כאלה הם הדרך אל השליט ב[[murder|מזימת רצח]].`,
+ h:`במזימה גייס את מי שקרוב לשיטה: טבח ורופא לרעל, משמר לפגיון, צייד לתאונת ציד.`},
+// ---- diplomacy ----
+{id:'opinion',g:'diplo',t:`יחס`,k:`יחס יחסים אוהב שונא חבר ידיד אויב`,ui:[`יחס אליך`,`יחס`,`שכנים`,`שכנים ובני ברית`],
+ w:`כמה שליט אחר אוהב אותך. מעל 0 טוב, מתחת רע.`,
+ y:`היחס קובע אם יסכימו ל[[alliance|ברית]], [[marriage|נישואים]], [[nap|הסכם]] או [[callally|קריאה לנשק]], ושונא עלול לתקוף אותך או לזמום נגדך.`,
+ h:`היחס זז נקודה בחודש לעבר יעד: 10+ באותה דת, 15- בדת זרה, 20+ נישואים, 15+ ברית, ועוד [[chancellor|קנצלר]]. מתנה (25 זהב) נותנת 15+ מיד, [[sway|שכנוע]] 30+. מלחמה, פשיטות ומזימות שנחשפו מורידות.`},
+{id:'alliance',g:'diplo',t:`ברית`,k:`ברית בני ברית בעל ברית הגנה עזרה`,ui:[`הצעת ברית`,`ביטול ברית`,`בני ברית`,`בני ברית ווואסלים`,`לצידך`,`לצידם`],
+ w:`הסכם הגנה עם שליט אחר.`,
+ y:`בן ברית יכול להצטרף למלחמות שלך ב[[callally|קריאה לנשק]] ולשלוח צבא אמיתי. הוא לא יתקוף אותך, והצבא שלך עובר בשטחו.`,
+ h:`נדרש [[opinion|יחס]] 40, או 10 עם [[marriage|נישואים]]. ביטול: 30- יחס ו-20- יוקרה. הכרזת מלחמה על בן ברית: 60- יוקרה.`},
+{id:'nap',g:'diplo',t:`הסכם אי-תוקפנות`,k:`הסכם אי תוקפנות שלום בטחון`,ui:[`הסכם אי-תוקפנות`],
+ w:`הבטחה הדדית לא לתקוף, לעשר שנים.`,y:`שליט שחתם לא יכריז עליך מלחמה עד שההסכם נגמר.`,
+ h:`נדרש [[opinion|יחס]] 5. הפרה (הכרזת מלחמה עליו) עולה 80 [[prestige|יוקרה]].`},
+{id:'vassal',g:'diplo',t:`וואסל`,k:`וואסל וואסלים כניעה אמונים נתין אדון`,ui:[`וואסלים`,`דרישת כניעה`,`שחרור מחובת אמונים`,`דרישת זהב מוואסל`,`וואסל של`,`אדון`,`מסי וואסלים`],
+ w:`ממלכה שנשבעה לך אמונים. היא נשארת עם שליט משלה.`,
+ y:`וואסל משלם לך חלק מהכנסתו (בערך 20% ברגיל), שולח 30% מהמגויסים שלו למלחמות שלך, ומוסיף חצי [[prestige|יוקרה]] בחודש. וואסל שהיחס שלו מתחת ל-35- עלול להכריז עצמאות.`,
+ h:`"דרישת כניעה" מצליחה כשהצבא שלך חזק הרבה יותר (יחס כוחות הרבה מעל 1.6), היחס טוב והדת קרובה. כישלון: 20- יחס. אפשר גם לדרוש שבועת אמונים ב[[peace|תנאי שלום]]. [[laws|חוק כוח האצילים]] משנה כמה הם משלמים ומה דעתם.`},
+{id:'annex',g:'diplo',t:`סיפוח`,k:`סיפוח לספח וואסל`,ui:[`סיפוח`],
+ w:`הופך [[vassal|וואסל]] לחלק מהממלכה: המחוזות שלו עוברים אליך ישירות.`,y:`יותר הכנסה ומגויסים ישירים, בלי תלות ברצונו.`,
+ h:`נדרש יחס 30 של הוואסל, או 300 [[prestige|יוקרה]].`},
+{id:'tribute',g:'diplo',t:`דרישת מס`,k:`מס מסים דרישת מס לגבות פיצויים איום`,ui:[`דרישת מס`],
+ w:`דורשים משכן חלש תשלום באיום.`,
+ y:`אם הצבא שלך חזק פי 2.2 לפחות, יש 75% שישלם 6 זהב לכל רמת פיתוח שלו ועוד 20. בכל מקרה היחס שלו יורד, וסירוב עולה גם 10 [[prestige|יוקרה]].`,
+ h:`אפשר לדרוש מכל שליט פעם בשנתיים. מס חודשי לכמה שנים משיגים ב[[peace|תנאי שלום]].`},
+{id:'claim',g:'diplo',t:`תביעה`,k:`תביעה תביעות זיוף לזייף עילה זכות`,ui:[`תביעות`,`זיוף תביעה`,`זייף תביעה`,`מלחמת תביעה*`,`תביעה מוכנה`],
+ w:`זכות חוקית על מחוז. התביעות שלך מופיעות בלשונית אני > מלך.`,
+ y:`תביעה מאפשרת [[war|מלחמת תביעה]] על המחוז.`,
+ h:`"זייף תביעה" בכרטיס מחוז של שכן: 35 זהב, ו[[chancellor|הקנצלר]] עובד 2 עד 10 חודשים (מהר יותר עם [[st_p|דיפלומטיה]], [[st_i|תככנות]] וקנצלר מוכשר). רק תביעה אחת בכל פעם. [[marriage|נישואים]] יכולים לתת תביעה שושלתית.`},
+{id:'coalition',g:'diplo',t:`קואליציה`,k:`קואליציה אויבים מתאחדים ברית נגדי`,ui:[`קואליציה*`],
+ w:`שכנים שנשבעו להגן זה על זה מפניך, בגלל [[bad|שם רע]].`,
+ y:`נוצרת כשהשם הרע מגיע ל-50. תקיפת חברה אחת מביאה עליך את כולן, ומ-75 הן עלולות לתקוף אותך יחד.`,
+ h:`הפסק לכבוש לזמן מה. הקואליציה מתפרקת כשהשם הרע יורד מתחת ל-30.`},
+{id:'bad',g:'diplo',t:`שם רע`,k:`שם רע כיבוש רודן אויבים שונאים קואליציה`,ui:[`שם רע`,`שם רע:*`],
+ w:`כמה השכנים חוששים ממך, מ-0 עד 100. מ-25 הוא מופיע גם בסרגל העליון, ליד היוקרה.`,
+ y:`מ-50: נוצרת [[coalition|קואליציה]] נגדך, [[stab|יעד היציבות]] יורד 2, [[unrest|התסיסה]] עולה 5 בכל מחוז, ושכנים מכריזים עליך מלחמה בקלות רבה יותר.`,
+ h:`כל מחוז שאתה מקבל במלחמה מוסיף 8. השם הרע יורד לבד כ-0.15 בחודש, ומהר יותר עם [[chancellor|קנצלר]] מוכשר. התפשט לאט.`},
+// ---- realm ----
+{id:'stab',g:'realm',t:`יציבות`,k:`יציבות שקט סדר מרד מרידות נאמנות`,ui:[`יציבות`,`יציבות:*`],
+ w:`עד כמה הממלכה שקטה ונאמנה, מ-0 עד 100.`,
+ y:`מתחת ל-60 יש סיכוי לאציל מורד, מתחת ל-30 ה[[unrest|תסיסה]] עולה 15 בכל מחוז, ומתחת ל-25 [[revolt|מרידות]] פורצות לעתים קרובות.`,
+ h:`היציבות נעה נקודה בחודש לעבר יעד: 72, 60 או 42 לפי [[taxes|המסים]], ועוד 1.5 לכל נקודת [[st_p|דיפלומטיה]] מעל 5, [[chaplain|איש הדת]], [[laws|חוקים]] ותכונות. משתה מוסיף 6 מיד. [[debt|חוב]], תבוסות ומות השליט מורידים.`},
+{id:'unrest',g:'realm',t:`תסיסה`,k:`תסיסה כעס זעם מרד מורדים איכרים מתלוננים`,ui:[`תסיסה`],
+ w:`כעס האיכרים במחוז מסוים, מ-0 עד 100. רואים אותה בלשונית ממלכה > מחוזות.`,
+ y:`תסיסה מקטינה את ההכנסה מהמחוז (עד חצי). מ-70 יש 10% בכל חודש ל[[revolt|מרד]] במחוז.`,
+ h:`היא זזה עד 3 נקודות בחודש לעבר יעד: [[taxes|מסים]] רגילים 8+, גבוהים 22+. מחוז שכבשת לאחרונה עד 35+ (יורד עם הזמן, ועוד 12 אם דתו אחרת). מחוז [[occupation|כבוש]] 20+. [[stab|יציבות]] מתחת ל-30: 15+. מקדש (8-) ואסם (4-) לכל רמה מורידים, וגם [[journey|ביקור של השליט]] (30-).`},
+{id:'revolt',g:'realm',t:`מרד`,k:`מרד מרידות מורדים התקוממות מתקוממים`,ui:[`מרד*`,`מורדי*`,`המורדים של*`,`מרד וסאלי`],
+ w:`שלושה סוגים: אציל שמסרב לשלם מס, איכרים שמתקוממים במחוז, ו[[vassal|וואסל]] שמכריז עצמאות.`,
+ y:`מורדים צריך להביס בקרב, לקנות בזהב, או לספוג את הנזק (פיתוח ויציבות יורדים).`,
+ h:`אציל מורד מגיע כש[[stab|היציבות]] נמוכה (מתחת ל-25: 12% בכל חודש). מרד איכרים מגיע מ[[unrest|תסיסה]] של 70 ומעלה. וואסל מורד כשהיחס שלו מתחת ל-35-. הורד מסים, שמור על יציבות ובקר במחוזות כועסים.`},
+{id:'prestige',g:'realm',t:`יוקרה`,k:`יוקרה כבוד מוניטין תהילה`,ui:[`יוקרה`,`יוקרה:*`],
+ w:`הכבוד של השליט והשושלת.`,
+ y:`היא המטבע להחלטות גדולות: [[kingdom|ממלכה]] (250) או קיסרות (600), [[convert|המרת דת]] (150), שינוי [[laws|חוקים]], [[annex|סיפוח]], הבטחות ב[[schemes|מזימות]] ו[[heir|מינוי יורש]]. גם [[marriage|נישואים]] קלים יותר עם יוקרה גבוהה.`,
+ h:`1+ בכל חודש (ועוד חצי לכל וואסל). ניצחון בקרב 20+, ניצחון במלחמה ומצורים מוצלחים, [[acts|משתה, טורניר ועלייה לרגל]]. תבוסות, מזימות שנחשפו ומות השליט מורידים.`},
+{id:'laws',g:'realm',t:`חוקים`,k:`חוקים חוק אצילים שירות מגויסים יד המלך`,ui:[`חוקים`,`אצילים חזקים`,`איזון`,`יד המלך`,`שירות קצר`,`שירות רגיל`,`שירות ארוך`,`כוח האצילים`,`שירות המגויסים`],
+ w:`שלושה חוקים בלשונית ממלכה > חוקים: [[succession|ירושה]], כוח האצילים ושירות המגויסים.`,
+ y:`כל חוק הוא פשרה. יד המלך: 12%+ הכנסה ו-15%+ מגויסים, אבל 3- יציבות ו[[vassal|וואסלים]] ממורמרים. שירות ארוך: 25%+ מגויסים, אבל איטיים יותר ו-4- יציבות.`,
+ h:`שינוי חוק עולה 40 יוקרה (ירושה: 100) ומוריד 2 יציבות. אחריו מחכים שנתיים לשינוי הבא (5 שנים אחרי שינוי ירושה).`},
+{id:'kingdom',g:'realm',t:`ממלכה וקיסרות`,k:`ממלכה קיסרות מלך קיסר כתר תואר להקים`,ui:[`החלטות`,`הקמת ממלכה`,`הכרזה על קיסרות`,`הקם ממלכה*`,`הכרז על קיסרות*`],
+ w:`החלטות בלשונית ממלכה > אמונה: להכתיר את השליט למלך, ואחר כך לקיסר.`,
+ y:`ממלכה היא בעיקר תואר וכבוד. קיסרות גם מאפשרת [[conquest|מלחמת כיבוש]] בלי תביעה.`,
+ h:`ממלכה: 7 מחוזות ו-250 [[prestige|יוקרה]]. קיסרות: 22 מחוזות ו-600 יוקרה.`},
+{id:'provinces',g:'realm',t:`מחוז`,k:`מחוז מחוזות אדמה שטח בירה`,ui:[`מחוז`,`מחוזות`,`המחוזות שלך*`,`בירה`,`שייך ל`],
+ w:`יחידת השטח במפה. לכל מחוז יש [[dev|פיתוח]], [[fort|ביצורים]], [[buildings|מבנים]], [[garrison|חיל מצב]] ו[[unrest|תסיסה]].`,
+ y:`המחוזות הם מקור ה[[income|הכנסה]] וה[[levies|מגויסים]]. בבירה הצבא מתאסף.`,
+ h:`משיגים מחוזות ב[[war|מלחמה]] וב[[peace|תנאי שלום]], וב[[annex|סיפוח]] וואסלים. לחיצה על מחוז במפה פותחת את הכרטיס שלו.`},
+{id:'coast',g:'realm',t:`חוף`,k:`חוף ים ספינות הפלגה נמל`,ui:[`חוף`],
+ w:`מחוז שנוגע בים.`,y:`ממלכות ימיות (כמו הנורדים) מפליגות בין מחוזות חוף קרובים. נמל אפשר לבנות רק בחוף.`,
+ h:`נמל מוסיף 0.7 זהב לרמה ומאיץ הפלגה.`},
+// ---- intrigue & faith ----
+{id:'schemes',g:'intrigue',t:`מזימות`,k:`מזימה מזימות תככים לזמום סוכנים`,ui:[`מזימות`,`מזימות פעילות`,`ביטול המזימה`],
+ w:`פעולות סודיות נגד שליט אחר: [[sway|שכנוע]], [[murder|רצח]] ו[[incite|הסתת מרד]]. מתחילים מהדף של אותו שליט.`,
+ y:`הן משיגות מה שמלחמה לא יכולה, אבל מזימה שנחשפת עולה ביחס וביוקרה.`,
+ h:`[[st_i|תככנות]], [[spymaster|ראש מרגלים]] ו[[spynet|רשת ריגול]] מאיצים אותן ומקטינים סיכון. אפשר לבטל מזימה בלי מחיר.`},
+{id:'murder',g:'intrigue',t:`רצח`,k:`רצח להרוג לרצוח מתנקש רעל פגיון התנקשות`,ui:[`תכנון רצח`,`רצח`,`מזימת רצח*`],
+ w:`מזימה להרוג שליט זר או את היורש שלו. בוחרים שיטה (רעל, פגיון, תאונת ציד, מארב), מתכנן ומבצע.`,
+ y:`הכס עובר ליורש, לפעמים חלש יותר. חשיפה: 70- [[opinion|יחס]], נדר נקמה, 50- [[prestige|יוקרה]], וכעס של השכנים.`,
+ h:`גייס סוכנים מהחצר שלו שקרובים לשיטה (טבח לרעל, משמר לפגיון). כל סוכן מוסיף סיכוי אבל מוריד [[secrecy|סודיות]]. מתנקש שכיר עולה 80 זהב. רק שתי מזימות רצח בכל פעם. כשהמזימה מוכנה לוחצים "תן את האות".`},
+{id:'secrecy',g:'intrigue',t:`סודיות`,k:`סודיות חשיפה נחשף נתפס`,ui:[`סודיות`],
+ w:`כמה המזימה שלך מוסתרת, באחוזים.`,
+ y:`בכל חודש יש סיכוי שהמזימה תיחשף. הוא גדל כשהסודיות נמוכה ושההגנה של היעד חזקה. מי שמסרב להצטרף ומלשין מוריד אותה.`,
+ h:`פחות סוכנים, שיטה שקטה (רעל), בלי מתנקש שכיר, ולא לנסות לגייס אנשים ישרים או נאמנים.`},
+{id:'secrets',g:'intrigue',t:`סודות`,k:`סוד סודות מביך לגלות`,ui:[`סודות`],
+ w:`לחלק מאנשי החצר יש סוד מביך.`,y:`סוד ידוע מאפשר [[blackmail|סחיטה]], הדרך הבטוחה ביותר לגייס סוכן.`,
+ h:`בחלון המזימה שלח את המרגלים לחטט בעברו של מישהו (2 עד 4 חודשים). [[spynet|רשת ריגול]] מרמה 2 חושפת סודות בעצמה.`},
+{id:'blackmail',g:'intrigue',t:`סחיטה`,k:`סחיטה לסחוט איום סוד גיוס סוכן שוחד הבטחה`,ui:[`סחיטה`],
+ w:`גיוס סוכן למזימה בעזרת [[secrets|סוד]] שגילית עליו.`,
+ y:`הסיכוי 72%, הרבה יותר משוחד או שכנוע. פחדן נכנע בקלות (15+), נאמן פחות (15-).`,
+ h:`קודם צריך לגלות סוד. אפשר לגייס גם בשוחד (זהב), בשכנוע (לפי [[st_p|דיפלומטיה]]) או בהבטחה (60 [[prestige|יוקרה]], טובה מול שאפתנים).`},
+{id:'sway',g:'intrigue',t:`שכנוע`,k:`שכנוע לשכנע לחזר יחס`,ui:[`שכנוע`],
+ w:`מזימה גלויה לשפר את יחסו של שליט אליך.`,y:`בסוף היחס שלו עולה ב-30.`,
+ h:`המהירות תלויה ב[[st_p|דיפלומטיה]]: 2.4 לכל נקודה בחודש, עד 100. אחת לכל שליט.`},
+{id:'spynet',g:'intrigue',t:`רשתות ריגול`,k:`רשת ריגול מרגלים סוכנים`,ui:[`רשתות ריגול`,`רשת ריגול שם`,`מרגלים`],
+ w:`סוכנים קבועים בחצר זרה, ברמות 0 עד 3.`,
+ y:`רמה 1 חושפת את כוחם וצבאם, רמה 2 מגלה [[secrets|סודות]], ורמה 3 חושפת את צבאם לפני קרב. כל רמה מאיצה מזימות, מעלה את סיכויי [[bribe|השוחד]] ומורידה סיכון.`,
+ h:`נדרש [[spymaster|ראש מרגלים]]. פתיחה 40 זהב, ואחר כך זהב בכל חודש לפי הרמה. הרשת גדלה מהר יותר עם ראש מרגלים ותככנות טובים. כשסוכנים נחשפים היחס יורד 15 והרשת יורדת רמה.`},
+{id:'incite',g:'intrigue',t:`הסתת מרד`,k:`הסתה להסית מרד מורדים`,ui:[`הסתה*`,`הסתת מרד`,`הסת מרד*`],
+ w:`מממנים בסתר מרד במחוז של שליט אחר.`,
+ y:`אם המרד פורץ, השליט נלחם במורדים במקום בך. וואסל קטן (עד 4 מחוזות) יכריז במקום זה עצמאות מאדונו.`,
+ h:`בוחרים תקציב. הסיכוי: 45%, ועוד רבע מהתקציב, ועוד 8 לכל רמת [[spynet|רשת ריגול]], פחות 2 לכל נקודת [[st_p|דיפלומטיה]] שלו. חשיפה: 40- יחס, נדר נקמה ו-30- יוקרה.`},
+{id:'faith',g:'intrigue',t:`דת`,k:`דת אמונה אלוהים כנסייה מסגד נצרות אסלאם פגאני יהדות`,ui:[`דת`,`אמונה`],
+ w:`האמונה של הממלכה: נצרות, אסלאם, יהדות, האמונה הנורדית, פגאנים ועוד.`,
+ y:`בני אותה דת אוהבים אותך יותר (10+ ל[[opinion|יחס]]), ודת זרה 15-. נוצרים ומוסלמים יכולים להכריז [[holywar|מלחמת קודש]], ופגאנים יכולים [[raid|לפשוט]] ו[[conquest|לכבוש]] בלי עילה.`,
+ h:`מנה [[chaplain|איש דת]] טוב, בנה מקדשים, ואם אתה פגאני שקול [[convert|המרת דת]].`},
+{id:'holywar',g:'intrigue',t:`מלחמת קודש`,k:`מלחמת קודש צלב גיהאד דת`,ui:[`מלחמת קודש*`],
+ w:`מלחמה נגד שכן מדת אחרת, בלי צורך ב[[claim|תביעה]].`,y:`כל מחוז שלו שאפשר להגיע אליו יכול להיות היעד.`,
+ h:`רק שליט נוצרי או מוסלמי יכול להכריז, נגד כל דת אחרת (גם זרם אחר באותה דת).`},
+{id:'convert',g:'intrigue',t:`המרת דת`,k:`המרה להמיר דת להתנצר להתאסלם`,ui:[`המרת דת*`,`המר דת*`],
+ w:`שליט פגאני (או בן האמונה הנורדית) מאמץ דת של שכן.`,
+ y:`בני הדת החדשה אוהבים אותך (25+ יחס), בני הדת הישנה כועסים (20-), והיציבות יורדת 10. אחרי ההמרה אי אפשר עוד לפשוט ולכבוש בלי עילה.`,
+ h:`150 [[prestige|יוקרה]], בלשונית ממלכה > אמונה.`},
+{id:'culture',g:'intrigue',t:`תרבות`,k:`תרבות עם לאום שבט`,ui:[],
+ w:`העם של הממלכה, למשל נורדים, ערבים, טורקים או סינים. היא לא מוצגת כמספר, אבל פועלת מאחורי הקלעים.`,
+ y:`היא קובעת את הרכב [[standing|חיילי הקבע]] בתחילת המשחק (נורדים בעיקר רגלים, עמי הערבות בעיקר פרשים) ואת השמות. טורקים ומונגולים יכולים להכריז [[conquest|מלחמת כיבוש]] בלי תביעה.`,
+ h:`אי אפשר לשנות תרבות. שחק לפי החוזקות שלה.`},
+// ---- battle ----
+{id:'battle',g:'battle',t:`קרב`,k:`קרב לחימה להילחם הפסד ניצחון`,ui:[`קרב`,`פקד על הקרב בעצמך`,`חישוב אוטומטי`],
+ w:`כשהצבא שלך פוגש צבא אויב, נפתח קרב. אפשר לפקד בעצמך או לבחור חישוב אוטומטי.`,
+ y:`ניצחון מוסיף [[warscore|ניקוד מלחמה]] ו-20 [[prestige|יוקרה]] ומבריח את האויב. הפסד מחזיר את הצבא שלך למחוז הקרוב שלך.`,
+ h:`צבא גדול וחזק יותר, [[formations|מערך]] נכון, מכות ב[[flanks|אגפים]] ושמירה על [[morale|המורל]]. [[scout|סיירים]] חושפים את האויב לפני הקרב.`},
+{id:'orders',g:'battle',t:`פקודות`,k:`פקודות פקודה הסתערו התקדמו עמדו עקבו`,ui:[`פקודות`,`הסתערו`,`הסתערו!`,`התקדמו`,`עמדו`,`עקבו אחריי`,`אחריי!`,`משכו לאחור`,`התארגנו`],
+ w:`מה כל קבוצה עושה בקרב: עקבו אחריי, עמדו, התקדמו, הסתערו, משכו לאחור, התארגנו, או שליחה לנקודה.`,
+ y:`"עמדו" שומר על המערך ונלחם רק במי שמתקרב. "התקדמו" צועד במערך, וקשתים עוצרים בטווח. "הסתערו" מהיר ומפחיד, אבל שובר את המערך, מעייף וחושף אגפים.`,
+ h:`תן לרגלים להחזיק ולקשתים לירות לפני שאתה מסתער. כפתור "?" בקרב מציג את המקשים.`},
+{id:'formations',g:'battle',t:`מערך`,k:`מערך מערכים קו חומת מגנים גדר חניתות טריז סדר פתוח מעגל טור`,ui:[`מערך`,`קו`,`חומת מגנים`,`גדר חניתות`,`טריז`,`סדר פתוח`,`מעגל`,`טור`],
+ w:`איך הקבוצה עומדת: קו, חומת מגנים, גדר חניתות, טריז, סדר פתוח, מעגל או טור. בוחרים בפריסה לפני הקרב.`,
+ y:`קו מאוזן. חומת מגנים חזקה מלפנים ועוצרת חצים, אבל איטית. גדר חניתות כמעט לא זזה ועוצרת הסתערויות. טריז פורץ שורות וחזק בהסתערות, חלש באגפים. סדר פתוח סופג פחות חצים וחלש בקרב צמוד. מעגל מגן מכל הכיוונים ולא זז. טור מהיר ופגיע.`,
+ h:`רגלים בחומת מגנים מול קשתים, חניתאים בגדר מול פרשים, פרשים בטריז להסתערות.`},
+{id:'morale',g:'battle',t:`מורל`,k:`מורל בורח בורחים בורחת נשבר פחד אומץ מתפזרים צבא חיילים`,ui:[`מורל`],
+ w:`האומץ של כל חייל בקרב. כשהמורל שלו נשבר, הוא בורח.`,
+ y:`קרבות מוכרעים בדרך כלל כשצד אחד בורח, לא כשכולם מתים. בורח מפחיד את החברים שלידו, ואם יותר ממחצית הצבא אבד כולם נשברים מהר יותר.`,
+ h:`השליט קרוב לחיילים מחזק אותם, וה[[horn|קרן]] מחזירה בורחים. גבעה עוזרת, ומכות ב[[flanks|אגף]] ומאחור שוברות. [[supply|אספקה]] נמוכה, [[captivity|שבי]] ו[[difficulty|רמת קושי]] גבוהה פוגעים. [[regiments|גדודים]] ותיקים ו[[marshal|מרשל]] עוזרים.`},
+{id:'flanks',g:'battle',t:`אגף`,k:`אגף אגפים מאחור עקיפה צד`,ui:[`אגף`,`אגפים`],
+ w:`הצדדים והגב של מערך.`,y:`מכה מהאגף או מאחור קשה פי כמה ממכה מלפנים, ושוברת [[morale|מורל]] מהר.`,
+ h:`שלח פרשים מסביב לצד של האויב בזמן שהרגלים מחזיקים אותו מלפנים. הגן על האגפים שלך.`},
+{id:'commander',g:'battle',t:`המפקד`,k:`מפקד שליט נלחם בעצמו חיים`,ui:[`חייך`,`המפקד`],
+ w:`בקרב אתה השליט עצמו, ונלחם בגופך: זז, מכה ומרים מגן.`,
+ y:`מפקד קרוב לחיילים מחזק את ה[[morale|מורל]] שלהם. אם הוא נופל, השליט עלול להיפצע, להיתפס או למות.`,
+ h:`[[drill|אימון סיף]] מחזק אותך. הישאר קרוב לקו אבל לא לבד מול האויב, והשתמש ב[[horn|קרן]].`},
+{id:'horn',g:'battle',t:`קרן`,k:`קרן תקיעה להחזיר בורחים`,ui:[`קרן`],
+ w:`השליט תוקע בקרן בקרב.`,y:`חיילים שלך בסביבה מקבלים 20+ [[morale|מורל]], ובורחים חוזרים להילחם. אחר כך מחכים 45 שניות.`,
+ h:`תקע כשקבוצה מתחילה להישבר, ועמוד קרוב אליה.`},
+{id:'scout',g:'battle',t:`סיירים`,k:`סיירים סיור מודיעין`,ui:[`סיירים`,`שלח סיירים*`],
+ w:`לפני קרב אפשר לשלוח סיירים ב-20 זהב.`,
+ y:`הם חושפים את הרכב צבא האויב ואת הסיכויים המדויקים. עם [[marshal|מרשל]] בכישרון 10 או מגדל תצפית במחוז, הם גם מוצאים נתיב עוקף: 5%+ מורל לך ו-5%- לאויב.`,
+ h:`שלח סיירים כשאתה לא בטוח אם להילחם.`},
+{id:'fatigue',g:'battle',t:`עייפות`,k:`עייפות כוח סיבולת עייף נשימה`,ui:[`כוח`],
+ w:`פס ה"כוח" בקרב: כמה אוויר נשאר ללוחמים, וגם לך.`,y:`הסתערות ורדיפה מעייפות. לוחם עייף זז לאט ומכה חלש יותר.`,
+ h:`אל תסתער מרחוק. תן לקבוצות לנוח לפני המכה המכרעת.`},
+{id:'pursue',g:'battle',t:`מרדף`,k:`מרדף לרדוף בורחים רחמים חסד`,ui:[`מרדף`,`חסד`],
+ w:`אחרי ניצחון בוחרים: לרדוף אחרי הבורחים או לתת להם ללכת.`,
+ y:`רדיפה הורגת כשליש מהבורחים ולוכדת אצילים, אבל ב-15% הרודפים נופלים למארב. חסד נותן 10+ [[prestige|יוקרה]], 12+ יחס אצל האויב ו-1+ יציבות.`,
+ h:`רדוף כשצריך לשבור את צבא האויב. רחם כשאתה רוצה יחסים טובים איתו.`},
+// ---- game ----
+{id:'time',g:'game',t:`זמן ומהירות`,k:`זמן מהירות לעצור עצירה השהיה מהר לאט ימים חודשים`,ui:[`מהירות*`],
+ w:`הזמן זורם יום אחרי יום. כפתור ההפעלה או רווח עוצרים וממשיכים, והמקשים 1 עד 5 קובעים מהירות (מ-0.8 עד 32 ימים בשנייה).`,
+ y:`בתחילת כל חודש מגיעים ההכנסה והתחזוקה, היציבות והתסיסה זזות, ומגיעים אירועים.`,
+ h:`הזמן עוצר לבד כשנפתח חלון, אירוע או ספר העזרה. לך לאט ברגעים קשים, ומהר בשקט.`},
+{id:'events',g:'game',t:`אירועים`,k:`אירוע אירועים החלטה בחירה`,ui:[`אירועים`],
+ w:`מצבים עם כמה אפשרויות: בצורת, סוחרים, מגפה, מרד ועוד.`,
+ y:`כל בחירה משנה זהב, יציבות, יוקרה או יחס. אירועים דחופים קופצים מיד ועוצרים את הזמן.`,
+ h:`קרא את המספרים שבתוך האפשרויות. אירועים לא דחופים מחכים ב[[inbox|דואר]].`},
+{id:'inbox',g:'game',t:`דואר`,k:`דואר הודעות מכתבים ממתין`,ui:[`דואר`,`ממתין לך`,`כרוניקה`,`מה כדאי לעשות?`,`הצצה`],
+ w:`הלשונית שבה מחכים [[events|אירועים]] לא דחופים והודעות.`,
+ y:`הזמן ממשיך לזרום. אירוע שמחכה 8 חודשים (עתירה: 3) נסגר לבד עם האפשרות האחרונה, ולא תמיד לטובתך. "מה כדאי לעשות?" מציג עד שלוש בעיות שכדאי לטפל בהן.`,
+ h:`פתח את הדואר כשהמספר על הלשונית עולה. בכרוניקה רואים כל מה שקרה.`},
+{id:'difficulty',g:'game',t:`רמת קושי`,k:`רמת קושי קשה קל אגדה`,ui:[`רמת קושי`,`נער אצולה`,`אגדה`],
+ w:`ארבע רמות: נער אצולה, אדון, מלך ואגדה. בוחרים במסך הפתיחה, ומשנים בתפריט ☰.`,
+ y:`ברמות הגבוהות צבאות האויב גדולים יותר (עד 55%), מלחמות ומזימות נגדך תכופות יותר, ומורל האויב בקרב גבוה יותר.`,
+ h:`אם קשה מדי, רד ל"נער אצולה": ממלכות חלשות ב-25% ופחות מלחמות.`}
+];
+const GL={};for(const e of GLOSS)GL[e.id]=e;
+const GTN={};for(const [k,n] of GTOP)GTN[k]=n;
+const GL_RE=/\[\[([a-z_0-9]+)(?:\|([^\]]+))?\]\]/g;
+function glLinks(s){return String(s||'').replace(GL_RE,(m,id,txt)=>GL[id]?`<span class="gl" data-tk="g|${id}" tabindex="0">${txt||GL[id].t}</span>`:(txt||id));}
+function glPlain(s){return String(s||'').replace(GL_RE,(m,id,txt)=>txt||(GL[id]?GL[id].t:id));}
+// full tooltip for a glossary term
+function glossTip(id){const e=GL[id];if(!e)return '';return th(e.t)+`<p class="gtop">${GTN[e.g]||''}</p><p>${glLinks(e.w)}</p><p><b class="gk">למה זה חשוב:</b> ${glLinks(e.y)}</p><p><b class="gk">איך משפרים:</b> ${glLinks(e.h)}</p><p class="tk">לחיצה על מילה מודגשת פותחת אותה בספר העזרה (F1)</p>`;}
+// short explanation appended under number breakdowns
+function glossShort(id,withHow){const e=GL[id];if(!e)return '';return `<div class="gsum"><p>${glLinks(e.w)}</p>${withHow!==false?`<p><b class="gk">איך משפרים:</b> ${glLinks(e.h)}</p>`:''}<p class="tk">עוד על <span class="gl" data-tk="g|${id}">${e.t}</span> · F1 לספר העזרה</p></div>`;}
+// labels in the UI that name a glossary term
+const GALIAS={},GPRE=[];for(const e of GLOSS){GALIAS[e.t]=e.id;for(const u of e.ui||[]){if(u.endsWith('*'))GPRE.push([u.slice(0,-1),e.id]);else GALIAS[u]=e.id;}}
+GPRE.sort((a,b)=>b[0].length-a[0].length);
+function aliasOf(txt){let s=String(txt||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!s||s.length>60)return null;
+  for(const [p,id] of GPRE)if(s.startsWith(p))return id;
+  s=s.replace(/\s*\([^)]*\)\s*$/,'').replace(/[:：].*$/,'').replace(/[\s\d.,%+\-−K/]+$/,'').trim();return GALIAS[s]||null;}
+// actions (data-act) and the term they are about
+const ACTG={raise:'raise',raiseX:'raise',move:'army',focusArmy:'army',recruit:k=>({spr:'t_spr',inf:'t_inf',arc:'t_arc',xbw:'t_xbw',cav:'t_cav',hcv:'t_hcv',hba:'t_hba'}[k]||'standing'),
+  build:k=>k==='fort'?'fort':'buildings',develop:'dev',feast:'acts',tourney:'acts',pilgrim:'acts',convert:'convert',formKingdom:'kingdom',formEmpire:'kingdom',gift:'opinion',marryOpen:'marriage',marry:'marriage',
+  ally:'alliance',breakAlly:'alliance',nap:'nap',vassalize:'vassal',annex:'annex',release:'vassal',vgold:'vassal',tribute:'tribute',scheme:'sway',murderOpen:'murder',cancelScheme:'schemes',fabricate:'claim',
+  warOpen:'war',war:(i,k)=>k==='holy'?'holywar':k==='conquest'?'conquest':'claim',peace:(o,k)=>k==='white'?'whitepeace':'peace',peaceOpen:'peace',peaceDo:'peace',ptog:'peace',raid:'raid',assault:'assault',
+  taxes:'taxes',focus:'focus',loan:'loans',repay:'loans',siegeMode:m=>m==='mine'?'mine':'starve',bribe:'bribe',terms:'terms',hire:'mercs',drill:'drill',eduSet:'education',eduApply:'education',pickHeir:'heir',
+  lawSet:'laws',councilOpen:'council',cand:'council',prRansom:'prisoners',prExecute:'prisoners',prRelease:'prisoners',prRecruit:'prisoners',prMarry:'prisoners',prOpen:'prisoners',tripOpen:'journey',tripGo:'journey',tripBack:'journey',
+  callOpen:'callally',callAlly:'callally',netStart:'spynet',netClose:'spynet',inciteOpen:'incite',inciteDo:'incite',startDiff:'difficulty',goto:(t,s)=>({journey:'journey',forces:'army',recruit:'standing',wars:'war',treasury:'gold',laws:'laws',faith:'faith',provinces:'provinces',council:'council',family:'heir',spies:'spynet',vassals:'vassal'}[s]||null)};
+function glossFor(el,h){const a=el.dataset.act;if(a&&ACTG[a]){const v=ACTG[a];if(typeof v!=='function')return v;try{return v(...JSON.parse(el.dataset.args||'[]'));}catch(e){return null;}}
+  if(!h)return null;const m=/^\s*<div class="th">([\s\S]*?)<\/div>/.exec(h)||/^\s*<b>([\s\S]*?)<\/b>/.exec(h);return m?aliasOf(m[1]):null;}
+function tipBad(){return th(`שם רע: ${Math.round(G.bad)}`)+tp('עולה עם כיבושים. מעל 50 שכניך יתאגדו נגדך. יורד לאט עם הזמן.')+(G.coal?tp(T_.r('יש נגדך קואליציה.')):'')+glossShort('bad');}
+// tooltip text for any element: the old resolver, plus a glossary explanation when the element names a term
+function tipFor(el){const k=el.dataset&&el.dataset.tk;if(k&&k.startsWith('g|'))return glossTip(k.slice(2));if(k==='bad')return tipBad();
+  let h='';try{h=tipFor0(el)||'';}catch(e){h='';}
+  if(h.includes('class="gsum"'))return h;const id=glossFor(el,h);if(!id||!GL[id])return h;
+  return h?h+glossShort(id,false):th(GL[id].t)+glossShort(id,true);}
+
+// ===================== NESTED TOOLTIPS =====================
+// A stack of tooltip boxes. Level 0 comes from a game element; level n+1 from a highlighted term inside level n.
+// Moving from a trigger into its tooltip has a short grace; after TIP_LOCK ms a tooltip locks (thin bar along its bottom).
 const TIPSEL='[data-tip],[data-tk],[data-act],[data-realm],[data-sel]';
-let tipEl=null,tipTimer=0,tipTarget=null;
-function showTip(html,x,y){if(!html){hideTip();return;}if(!tipEl){tipEl=document.createElement('div');tipEl.id='tip';tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);}
-  tipEl.innerHTML=html;tipEl.hidden=false;const w=tipEl.offsetWidth,h=tipEl.offsetHeight;let px=x+16,py=y+18;if(px+w>innerWidth-8)px=x-w-12;if(px<8)px=8;if(py+h>innerHeight-8)py=y-h-12;if(py<8)py=8;tipEl.style.left=px+'px';tipEl.style.top=py+'px';}
-function hideTip(){clearTimeout(tipTimer);tipTarget=null;if(tipEl)tipEl.hidden=true;}
-document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest(TIPSEL);if(el===tipTarget)return;hideTip();if(!el)return;tipTarget=el;const x=e.clientX,y=e.clientY;
-  tipTimer=setTimeout(()=>{if(tipTarget===el)showTip(tipFor(el),x,y);},280);});
-document.addEventListener('mousemove',e=>{if(tipEl&&!tipEl.hidden&&tipTarget&&tipTarget!=='map'){const w=tipEl.offsetWidth,h=tipEl.offsetHeight;let px=e.clientX+16,py=e.clientY+18;if(px+w>innerWidth-8)px=e.clientX-w-12;if(px<8)px=8;if(py+h>innerHeight-8)py=e.clientY-h-12;tipEl.style.left=px+'px';tipEl.style.top=Math.max(8,py)+'px';}});
-document.addEventListener('mousedown',()=>{if(tipTarget!=='map')hideTip();});
-document.addEventListener('scroll',hideTip,true);
-// touch: long-press shows the tooltip
-let lpT=0;document.addEventListener('touchstart',e=>{hideTip();const el=e.target.closest&&e.target.closest(TIPSEL);if(!el)return;const t=e.touches[0];lpT=setTimeout(()=>{tipTarget=el;showTip(tipFor(el),t.clientX,t.clientY-40);},480);},{passive:true});
+const TIP_GRACE=300,TIP_LOCK=1200,TIP_DELAY=280,TIP_CDELAY=200;
+var TIPS=[],tipTimer=0,tipTarget=null,tipGraceT=0,tipChildT=0,tipPend=null,tipHov=null,tipMouse={x:0,y:0};
+function tipSig(el){if(!el||el==='map'||!el.dataset)return el;const d=el.dataset;return [d.act,d.args,d.tk,d.tip,d.sel,d.realm,d.sub].join('§');}
+function tipLevelOf(n){const b=n&&n.closest&&n.closest('.tipbox');return b?+b.dataset.lv:-1;}
+function tipClose(lv){while(TIPS.length>lv){const T=TIPS.pop();clearTimeout(T.lockT);T.el.remove();}if(lv===0)tipTarget=null;}
+function hideTip(){clearTimeout(tipTimer);clearTimeout(tipGraceT);clearTimeout(tipChildT);tipGraceT=0;tipPend=null;tipClose(0);}
+function tipOpen(lv,html,trig,pos,key){if(!html){tipClose(lv);return;}tipClose(lv+1);
+  let T=TIPS[lv];if(!T){const b=document.createElement('div');b.className='tipbox';if(lv===0)b.id='tip';b.setAttribute('role','tooltip');b.dataset.lv=lv;b.style.zIndex=60+lv;b.dir='rtl';document.body.appendChild(b);T=TIPS[lv]={el:b};}
+  clearTimeout(T.lockT);T.trig=trig;T.sig=tipSig(trig);T.key=key;T.locked=false;const b=T.el;b.classList.remove('locked');
+  b.innerHTML=html+'<i class="tlock" aria-hidden="true"></i>';b.hidden=false;tipPlace(b,pos);
+  T.lockT=setTimeout(()=>{T.locked=true;b.classList.add('locked');},TIP_LOCK);if(lv===0)tipTarget=trig;return T;}
+function tipPlace(b,pos){const w=b.offsetWidth,h=b.offsetHeight,W=innerWidth,H=innerHeight;let x=null,y=null;
+  const hx=v=>v>=8&&v+w<=W-8,vy=v=>v>=8&&v+h<=H-8;
+  if(pos.rect){const r=pos.rect;const c=[];if(r.bottom<90)c.push(['v',r.right-w,r.bottom+6]);c.push(['h',r.left-w-8,r.top],['h',r.right+8,r.top],['v',r.right-w,r.bottom+6],['v',r.right-w,r.top-h-6]);
+    for(const [k,cx,cy] of c){if(k==='h'?hx(cx):vy(cy)){x=cx;y=cy;break;}}if(x==null){x=r.left;y=r.bottom+6;}}
+  else if(pos.parent){const p=pos.parent.getBoundingClientRect(),l=pos.link.getBoundingClientRect();const ty=l.top-10;
+    if(hx(p.left-w-6)){x=p.left-w-6;y=ty;}else if(hx(p.right+6)){x=p.right+6;y=ty;}else{x=l.right-w;y=vy(l.bottom+4)?l.bottom+4:l.top-h-4;}}
+  else{x=pos.x+16;y=pos.y+18;if(x+w>W-8)x=pos.x-w-12;if(y+h>H-8)y=pos.y-h-12;}
+  b.style.left=clamp(x,8,Math.max(8,W-w-8))+'px';b.style.top=clamp(y,8,Math.max(8,H-h-8))+'px';}
+// kept for older callers: shows one tooltip at a point
+function showTip(html,x,y,trig){hideTip();if(html)tipOpen(0,html,trig||null,{x,y});}
+function tipSchedule(el){clearTimeout(tipTimer);tipPend=el;tipTimer=setTimeout(()=>{if(tipPend!==el)return;tipPend=null;if(!el.isConnected)return;const h=tipFor(el);if(h)tipOpen(0,h,el,{rect:el.getBoundingClientRect()});},TIP_DELAY);}
+function tipGraceStart(){if(!tipGraceT)tipGraceT=setTimeout(tipGraceEnd,TIP_GRACE);}
+function tipGraceEnd(){tipGraceT=0;if(tipLevelOf(tipHov)>=0)return;const r=TIPS[0]&&TIPS[0].trig;
+  if(r&&r!=='map'&&tipHov&&tipHov.closest&&tipHov.closest(TIPSEL)===r)return;
+  hideTip();const el=tipHov&&tipHov.closest&&!tipHov.closest('#map,#map3')&&tipHov.closest(TIPSEL);if(el)tipSchedule(el);}
+document.addEventListener('mouseover',e=>{const tg=e.target;tipHov=tg;const lv=tipLevelOf(tg);
+  if(lv>=0){clearTimeout(tipGraceT);tipGraceT=0;clearTimeout(tipTimer);tipPend=null;const T=TIPS[lv];if(!T)return;
+    const link=tg.closest('[data-tk]');const child=TIPS[lv+1];clearTimeout(tipChildT);
+    if(link&&T.el.contains(link)){if(child&&child.trig===link)return;
+      tipChildT=setTimeout(()=>{const cur=tipHov&&tipHov.closest&&tipHov.closest('[data-tk]');if(cur===link&&TIPS[lv]&&TIPS[lv].el.contains(link))tipOpen(lv+1,tipFor(link),link,{parent:TIPS[lv].el,link});},TIP_CDELAY);}
+    else if(child&&!child.locked)tipChildT=setTimeout(()=>{if(tipLevelOf(tipHov)===lv)tipClose(lv+1);},TIP_GRACE); // a locked child stays until another term is hovered or the stack is left
+    return;}
+  clearTimeout(tipChildT);
+  const el=tg.closest&&tg.closest(TIPSEL);const R0=TIPS[0];
+  if(R0&&R0.trig==='map'&&tg.closest&&tg.closest('#map,#map3'))return; // the map runs its own hover
+  if(R0&&el&&R0.trig&&R0.trig!=='map'&&(el===R0.trig||(!R0.trig.isConnected&&tipSig(el)===R0.sig))){R0.trig=el;clearTimeout(tipGraceT);tipGraceT=0;return;}
+  if(!R0){if(el&&tipPend===el)return;clearTimeout(tipTimer);tipPend=null;if(el)tipSchedule(el);return;}
+  if(TIPS.some(T=>T.locked)||!el){tipGraceStart();return;} // a locked tooltip waits for the mouse to arrive
+  hideTip();tipSchedule(el);});
+document.addEventListener('mousemove',e=>{tipMouse.x=e.clientX;tipMouse.y=e.clientY;},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>{if(TIPS.length)tipGraceStart();clearTimeout(tipTimer);tipPend=null;});
+document.addEventListener('mousedown',e=>{if(tipLevelOf(e.target)>=0)return;if(TIPS[0]&&TIPS[0].trig==='map'&&e.target.closest&&e.target.closest('#map,#map3'))return;hideTip();});
+document.addEventListener('scroll',e=>{if(tipLevelOf(e.target)>=0)return;hideTip();},true);
+// clicking a highlighted term opens its full entry in the help book
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-tk^="g|"]');if(!g)return;if(!g.classList.contains('gl')&&g.closest('[data-act],[data-sub],[data-tab],[data-sel],[data-realm],button'))return;
+  e.preventDefault();e.stopPropagation();hideTip();openHelp(g.dataset.tk.slice(2));},true);
+// touch: long-press shows the tooltip; tapping a term inside it opens the help book
+let lpT=0;document.addEventListener('touchstart',e=>{if(tipLevelOf(e.target)>=0)return;hideTip();const el=e.target.closest&&e.target.closest(TIPSEL);if(!el)return;const t=e.touches[0];lpT=setTimeout(()=>{showTip(tipFor(el),t.clientX,t.clientY-40,el);},480);},{passive:true});
 document.addEventListener('touchend',()=>clearTimeout(lpT),{passive:true});document.addEventListener('touchmove',()=>clearTimeout(lpT),{passive:true});
-// map hover
-let mhT=0,mhLast=-1;
-function mapHover(sx,sy,cx,cy){const now=performance.now();if(now-mhT<70)return;mhT=now;if(typeof scr2w!=='function')return;const w=scr2w(sx,sy);const p=provAt(w.x,w.y);
-  if(p<0){if(tipTarget==='map')hideTip();return;}if(startMode){const o=G.own[p];tipTarget='map';showTip(o.startsWith('t_')?th(esc(PROV[p].n))+tp('שבטים מקומיים. לא ניתן לשחק בהם.'):tipRealm(o)+'<p class="tk">לחץ כדי לבחור</p>',cx,cy);return;}
-  tipTarget='map';showTip(tipProv(p),cx,cy);}
+// map hover: the tooltip follows the mouse until it locks, then stays so the mouse can move into it
+let mhT=0;
+function mapHover(sx,sy,cx,cy){tipMouse.x=cx;tipMouse.y=cy;const now=performance.now();if(now-mhT<70)return;mhT=now;if(typeof scr2w!=='function')return;const w=scr2w(sx,sy);const p=provAt(w.x,w.y);
+  const T0=TIPS[0],mine=!!(T0&&T0.trig==='map');
+  if(T0&&!mine){if(T0.locked){tipGraceStart();return;}hideTip();}
+  if(p<0){if(mine){if(T0.locked)tipGraceStart();else hideTip();}return;}
+  if(mine&&T0.locked){if(T0.key===p){clearTimeout(tipGraceT);tipGraceT=0;}else tipGraceStart();return;}
+  if(mine&&T0.key===p){tipPlace(T0.el,{x:cx,y:cy});return;}
+  let html;if(startMode){const o=G.own[p];html=o.startsWith('t_')?th(esc(PROV[p].n))+tp('שבטים מקומיים. לא ניתן לשחק בהם.'):tipRealm(o)+'<p class="tk">לחץ כדי לבחור</p>';}else html=tipProv(p);
+  clearTimeout(tipTimer);tipPend=null;tipOpen(0,html,'map',{x:cx,y:cy},p);}
+function mapLeave(){const T0=TIPS[0];if(T0&&T0.trig==='map'){if(T0.locked)tipGraceStart();else hideTip();}}
+
+// ===================== GLOSSARY HOOKS ON UI LABELS =====================
+// Headings and labels whose text names a term get data-tk="g|id", so hovering them explains the term.
+const GANN='h2,h3,h4,.kv>span,span.role,.subs button,#as-title';
+function glAnnotate(){for(const el of document.querySelectorAll(GANN)){if(el.closest('.tipbox,#help,#battle'))continue;const d=el.dataset;
+  if(d.glx===el.textContent)continue;d.glx=el.textContent;if(d.tip||d.act||(d.tk&&!d.tk.startsWith('g|')))continue;
+  const id=aliasOf(el.textContent);if(id){d.tk='g|'+id;el.classList.add('gterm');}else if(d.tk){delete d.tk;el.classList.remove('gterm');}}}
+let glAnnQ=0;
+new MutationObserver(ms=>{if(glAnnQ)return;for(const m of ms){const t=m.target;if(t.closest&&!t.closest('#battle,.tipbox,#toasts,#help')){glAnnQ=requestAnimationFrame(()=>{glAnnQ=0;glAnnotate();});return;}}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+
+// ===================== HELP BOOK (F1) =====================
+var helpOpen=false;let hHist=[],hCur=null,hIdx=null,hBP=false;
+const H_STOP=new Set('איך מה למה אני שלי של את זה זו זאת יש אין לי לא כן אם או גם על עם הוא היא הם הן מי מתי איפה כמה כל עוד רק אפשר צריך יכול אצלי שלו שלה אותו אותי כדי עושים לעשות עושה מתי הכי ממש קצת הרבה משהו יותר איזה אילו הזה הזאת בבקשה שלנו לנו'.split(' ').map(w=>hNorm(w)));
+const H_SYN={כסף:'gold income taxes loans',זהב:'gold income',להרוויח:'income gold dev buildings taxes',מרוויח:'income gold',רווח:'income',עשיר:'gold income dev',עני:'debt gold income',חוב:'debt loans interest',חובות:'debt loans interest',
+  ללוות:'loans',לווה:'loans',מס:'taxes tribute',מסים:'taxes',הוצאות:'upkeep',משכורת:'upkeep',יקר:'upkeep',
+  צבא:'army levies standing raise',חיילים:'army levies standing',חייל:'army standing',לוחמים:'army standing',לגייס:'raise levies standing mercs muster',מגייסים:'raise levies standing mercs muster levypool',גיוס:'raise levies standing muster',
+  בורח:'morale supply debt mercs',בורחים:'morale supply debt mercs',בורחת:'morale',נשבר:'morale',פחד:'morale',עורקים:'debt supply mercs',ערקו:'debt mercs',מתים:'supply wounds battle',רעב:'supply',מחלות:'supply',חורף:'supply',אוכל:'supply',
+  מרד:'revolt unrest stab vassal',מרידות:'revolt unrest stab',מורדים:'revolt unrest',כועסים:'unrest stab',כעס:'unrest',שקט:'stab unrest',
+  לנצח:'battle warscore war',נצח:'warscore battle war',מנצח:'warscore battle war',להתחתן:'marriage',מתחתן:'marriage',התחתן:'marriage',ניצחון:'warscore battle peace',לכבוש:'war siege occupation conquest',כיבוש:'occupation siege conquest war',לתקוף:'war battle',טירה:'siege fort garrison',חומה:'siege fort assault',חומות:'siege fort assault',עיר:'siege',
+  חבר:'opinion alliance',חברים:'opinion alliance',שונא:'opinion',שונאים:'opinion bad coalition',להתחתן:'marriage',חתונה:'marriage',אישה:'marriage',ילד:'education heir',ילדים:'education heir',מת:'succession heir wounds',מוות:'succession heir',ימות:'succession heir',זקן:'succession',פצוע:'wounds',
+  כלא:'captivity prisoners',שבוי:'captivity prisoners',לרצוח:'murder',להרוג:'murder',הורגים:'murder',הורג:'murder',לחסל:'murder',רצח:'murder',להתנקש:'murder',מתנקש:'murder',רעל:'murder',מרגל:'spymaster spynet',לרגל:'spynet',סוד:'secrets blackmail',לסחוט:'blackmail',לשכנע:'sway',
+  אלוהים:'faith',כנסייה:'faith',קודש:'holywar',מלך:'kingdom',כתר:'kingdom',קיסר:'kingdom',מהר:'time',מהירות:'time',לעצור:'time',זמן:'time',הודעה:'inbox events',מכתב:'inbox',קשה:'difficulty',קל:'difficulty',
+  אדמה:'provinces',שטח:'provinces',לבנות:'buildings fort dev',בנייה:'buildings',כבוד:'prestige',מוניטין:'prestige',אויבים:'bad coalition opinion',ויקינגים:'raid',לבזוז:'raid',שלל:'raid assault'};
+function hNorm(s){return String(s||'').replace(/[֑-ׇ]/g,'').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c])).replace(/["'״׳`]/g,'').replace(/[^א-תa-z0-9]+/gi,' ').toLowerCase().trim();}
+const H_PRE2=['וה','שה','וב','ול','ומ','וש','מה','לה','בה','כש','שב','של','שמ'],H_PRE1='והבלמשכ',H_SUF=['ימ','ות','ה','י','ת'];
+function hVariants(w){const out=new Set([w]);const add=x=>{if(x.length>=2)out.add(x);};
+  for(const p of H_PRE2)if(w.startsWith(p)&&w.length-2>=2)add(w.slice(2));if(H_PRE1.includes(w[0])&&w.length-1>=2)add(w.slice(1));
+  for(const v of [...out])for(const s of H_SUF)if(v.endsWith(s)&&v.length-s.length>=2)add(v.slice(0,-s.length));return [...out];}
+function hBuild(){if(hIdx)return hIdx;const syn={};for(const k in H_SYN)syn[hNorm(k)]=H_SYN[k].split(' ');
+  hIdx={syn,E:GLOSS.map(e=>{const title=hNorm(e.t);const kw=new Set(hNorm(e.k+' '+e.t+' '+(e.ui||[]).join(' ').replace(/\*/g,'')).split(' ').filter(Boolean));
+    return {e,title,tw:new Set(title.split(' ')),kw:[...kw],body:hNorm(glPlain(e.w+' '+e.y+' '+e.h))};})};return hIdx;}
+function hSearch(q){const I=hBuild();const toks=hNorm(q).split(' ').filter(t=>t&&!H_STOP.has(t));if(!toks.length)return [];const res=[];
+  for(const x of I.E){let sum=0,hit=0;
+    for(const t of toks){let best=0;for(const v of hVariants(t)){let s=0;
+        if(x.tw.has(v)||x.title===v)s=12;else if(v.length>=2&&x.title.includes(v))s=v.length>=4?8:5;
+        if(s<7&&x.kw.includes(v))s=7;else if(s<4&&v.length>=3&&x.kw.some(k=>k.length>=3&&(k.startsWith(v)||v.startsWith(k)||(v.length>=4&&k.includes(v)))))s=4;
+        const sy=I.syn[v];if(sy){const j=sy.indexOf(x.e.id);if(j>=0)s=Math.max(s,9-j*.5)+1.5;}
+        if(s<1.5&&v.length>=3&&x.body.includes(v))s=1.5;if(s>best)best=s;}
+      sum+=best;if(best>0)hit++;}
+    if(sum>0)res.push({e:x.e,s:sum*(.5+hit/toks.length)});}
+  return res.sort((a,b)=>b.s-a.s);}
+function helpEl(){let h=document.getElementById('help');if(h)return h;h=document.createElement('div');h.id='help';h.hidden=true;h.dir='rtl';h.lang='he';
+  h.innerHTML=`<div class="hcard" role="dialog" aria-modal="true" aria-labelledby="h-title"><header><button class="hback" hidden>→ חזרה</button><b id="h-title">ספר העזרה</b><span class="hkeys">F1 · Esc</span><button class="hclose" aria-label="סגור את ספר העזרה">✕</button></header>
+   <div class="hsearch"><input type="search" id="hq" placeholder="שאל שאלה, למשל: איך משיגים כסף? למה הצבא שלי בורח?" autocomplete="off" aria-label="חיפוש בספר העזרה"></div><div class="hbody" id="hbody"></div></div>`;
+  document.getElementById('app').appendChild(h);
+  h.addEventListener('mousedown',e=>{if(e.target===h)closeHelp();});
+  h.addEventListener('keydown',e=>{if(e.key!=='F1'&&e.key!=='Escape')e.stopPropagation();});
+  h.querySelector('.hclose').addEventListener('click',closeHelp);
+  h.querySelector('.hback').addEventListener('click',()=>{const s=hHist.pop();if(s)hGo(s,false);});
+  const q=h.querySelector('#hq');q.addEventListener('input',()=>{hCur={v:'s',q:q.value};hHist=[];hRender();});
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=h.querySelector('.hres');if(b)b.click();}});
+  h.addEventListener('click',e=>{const b=e.target.closest('[data-hid]');if(b){hGo({v:'e',id:b.dataset.hid},true);}});
+  return h;}
+function openHelp(id){const h=helpEl();if(!helpOpen){hHist=[];hCur={v:'s',q:''};const bp=document.getElementById('b3pause');if(bp&&bp.offsetParent&&bp.textContent.trim()==='עצור'){bp.click();hBP=true;}}hideTip();h.hidden=false;helpOpen=true;
+  if(id&&GL[id])hGo({v:'e',id},true);else{hCur={v:'s',q:h.querySelector('#hq').value};hRender();h.querySelector('#hq').focus();}}
+function closeHelp(){const h=document.getElementById('help');if(h)h.hidden=true;helpOpen=false;hideTip();if(hBP){hBP=false;const bp=document.getElementById('b3pause');if(bp&&bp.textContent.trim()==='המשך')bp.click();}}
+function hGo(st,push){if(push&&hCur&&!(hCur.v==='e'&&st.v==='e'&&hCur.id===st.id))hHist.push(hCur);hCur=st;if(st.v==='s')document.getElementById('hq').value=st.q||'';hRender();}
+function hRender(){const h=helpEl(),body=h.querySelector('#hbody'),st=hCur||{v:'s',q:''};h.querySelector('.hback').hidden=!hHist.length;
+  if(st.v==='e'){const e=GL[st.id];if(!e)return;const see=[];for(const m of (e.w+e.y+e.h).matchAll(GL_RE))if(GL[m[1]]&&m[1]!==e.id&&!see.includes(m[1]))see.push(m[1]);
+    body.innerHTML=`<article class="hentry"><p class="htopic">${GTN[e.g]}</p><h2>${e.t}</h2><section><h4>מה זה</h4><p>${glLinks(e.w)}</p></section><section><h4>למה זה חשוב</h4><p>${glLinks(e.y)}</p></section><section><h4>איך משפרים / משיגים</h4><p>${glLinks(e.h)}</p></section>${see.length?`<section class="hsee"><h4>ראה גם</h4><div>${see.map(id=>`<button class="hchip" data-hid="${id}">${GL[id].t}</button>`).join('')}</div></section>`:''}</article>`;
+    body.scrollTop=0;return;}
+  const q=(st.q||'').trim();
+  if(!q){body.innerHTML=`<p class="hhint">כתוב שאלה בשפה חופשית, או עיין לפי נושא. מעל כל מילה מודגשת במשחק אפשר לרחף כדי לקבל הסבר, ולחיצה עליה פותחת אותה כאן.</p>`+GTOP.map(([g,n])=>`<section class="htop"><h3>${n}</h3><div>${GLOSS.filter(e=>e.g===g).map(e=>`<button class="hchip" data-hid="${e.id}" data-tk="g|${e.id}">${e.t}</button>`).join('')}</div></section>`).join('');return;}
+  const res=hSearch(q);if(!res.length){body.innerHTML=`<p class="hhint">לא מצאתי תשובה ל"${esc(q)}". נסה מילה אחרת, למשל: זהב, צבא, יציבות, מרד, מלחמה.</p>`;return;}
+  const top=res.slice(0,24),best=top[0].s,groups=[];for(const r of top){if(r.s<best*.2)continue;let g=groups.find(x=>x.g===r.e.g);if(!g){g={g:r.e.g,s:r.s,items:[]};groups.push(g);}g.items.push(r);}
+  body.innerHTML=groups.map((g,gi)=>`<section class="hgroup"><h3>${GTN[g.g]}</h3>${g.items.map((r,j)=>`<button class="hres${gi===0&&j===0?' best':''}" data-hid="${r.e.id}"><b>${r.e.t}</b><span>${esc(glPlain(r.e.w))}</span>${gi===0&&j===0?`<span class="hhow"><b>איך:</b> ${esc(glPlain(r.e.h))}</span>`:''}</button>`).join('')}</section>`).join('');body.scrollTop=0;}
+document.getElementById('help-btn').addEventListener('click',()=>{helpOpen?closeHelp():openHelp();});
+// keys: F1 opens the help book; Escape closes tooltips, then the help book, then the open window or menu
+addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();e.stopPropagation();helpOpen?closeHelp():openHelp();return;}
+  if(helpOpen&&e.key!=='Escape'&&!(e.target.closest&&e.target.closest('#help'))){e.stopPropagation();return;}
+  if(e.key!=='Escape')return;
+  if(TIPS.length){hideTip();e.preventDefault();e.stopPropagation();return;}
+  if(helpOpen){closeHelp();e.preventDefault();e.stopPropagation();return;}
+  if((typeof B!=='undefined'&&B)||(typeof U!=='undefined'&&U))return;
+  if(modalOpen){const ok=document.querySelectorAll('#modal-card [data-m="ok"]');if(ok.length===1){ok[0].click();e.preventDefault();}return;}
+  if(asOpen){document.getElementById('as-close').click();e.preventDefault();return;}
+  const pc=document.getElementById('pcard');if(pc&&!pc.hidden&&G&&!startMode){G.sel=null;closeProvCard();needDraw=true;e.preventDefault();}},true);
 </script>
 
 </body></html>
