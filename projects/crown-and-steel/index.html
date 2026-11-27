@@ -114,6 +114,31 @@ button{font:inherit;color:inherit}
 .odds{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:#5a4224}.odds .bar{background:#a3523f;border-color:#6a3a20;flex:none}
 .loss{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0}.loss div{background:rgba(90,58,24,.12);border-radius:5px;padding:8px;text-align:center}
 .loss b{display:block;font-size:13px;color:#6a4a20}.loss span{font-family:var(--display);font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+/* big moments: illustrated announcement window */
+.mcard.big{width:min(720px,100%);padding:0;overflow-x:hidden;animation:bmIn .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes bmIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mcard.big{animation:none}}
+.bm-art{position:relative;line-height:0;border-bottom:2px solid #8a6630;box-shadow:0 2px 0 #f3e3b8}
+.bm-art svg{display:block;width:100%;height:auto;aspect-ratio:720/260}
+.bm-body{padding:14px 28px 20px;text-align:center}
+.mcard.big h2{font-size:38px;margin:2px 0 2px;letter-spacing:.01em;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.mcard.big .bm-sub{font-size:13.5px;color:#7a5a2c;margin:0 0 12px;letter-spacing:.04em}
+.bm-who{display:flex;justify-content:center;align-items:center;gap:22px;margin:4px 0 12px}
+.bm-p{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:120px;max-width:220px}
+.bm-p b{font-family:var(--display);font-size:17px;line-height:1.15;color:#3a1c08;text-wrap:balance}
+.bm-p small{font-size:12.5px;color:#6a4a20;line-height:1.3}
+.bm-p .shield{filter:drop-shadow(0 3px 3px rgba(60,30,5,.45))}
+.bm-bust{filter:drop-shadow(0 3px 4px rgba(60,30,5,.45))}.bm-bust.dead{filter:grayscale(1) brightness(.9) drop-shadow(0 3px 4px rgba(60,30,5,.45))}
+.bm-x{font-family:var(--display);font-weight:900;font-size:18px;color:#7d1f16;align-self:center;margin-top:-26px}
+.bm-orn{align-self:center;margin-top:-26px}
+.mcard.big .bm-text{font-size:16px;line-height:1.65;max-width:58ch;margin:0 auto 12px;text-wrap:pretty}
+.bm-fx{list-style:none;margin:0 auto 4px;padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;border-top:1px solid rgba(138,102,48,.45);border-bottom:1px solid rgba(138,102,48,.45);max-width:600px}
+.bm-fx li{font-size:14px;background:rgba(90,58,24,.1);border:1px solid rgba(138,102,48,.4);border-radius:999px;padding:3px 11px;color:#3a2510;font-variant-numeric:tabular-nums}
+.bm-fx li.up{color:#2f4f10;border-color:rgba(70,110,30,.5);background:rgba(90,130,40,.1)}.bm-fx li.dn{color:#7d1f16;border-color:rgba(140,40,30,.45);background:rgba(160,50,40,.08)}
+.bm-fx .gl{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.mcard.big .mact{justify-content:center}.mcard.big .mact .btn.gold{min-width:200px;font-size:16px;font-family:var(--display);font-weight:700;letter-spacing:.03em}
+.mcard.big .mact.col{align-items:stretch;max-width:380px;margin-inline:auto}
+.mcard.big .loss{max-width:420px;margin:4px auto}
 /* battle */
 #battle{position:fixed;inset:0;z-index:30;background:#1e2816}
 #bcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -1473,12 +1498,19 @@ function findPath(from,to,who){if(from===to)return [];const prev=new Int16Array(
   for(let h=0;h<q.length;h++){const c=q[h];for(const n of neighborsOf(c,who)){if(prev[n]!==-2)continue;if(!canEnter(n,who))continue;prev[n]=c;if(n===to){const p=[n];let k=c;while(k!==from){p.unshift(k);k=prev[k];}return p;}q.push(n);}}
   return null;}
 const kindName=k=>({coalition:'מלחמת קואליציה',revolt:'מרד',claim:'מלחמת תביעה',holy:'מלחמת קודש',conquest:'מלחמת כיבוש',invasion:'פלישה',indep:'מלחמת עצמאות',revenge:'מלחמת נקמה'}[k]||k);
+let bmWarX=null;
 function declareWar(att,def,goal,kind){
   const w={att,def,goal,kind,score:0,bscore:0,start:G.t};G.wars.push(w);
   const A=R(att),D=R(def);spawnArmy(att);spawnArmy(def);
-  if(att===G.player){logMsg(`הכרזת ${kindName(kind)} על ${rname(D)} (מטרה: ${PROV[goal].n}).`,'war');D.op-=40;
+  if(att===G.player){logMsg(`הכרזת ${kindName(kind)} על ${rname(D)} (מטרה: ${PROV[goal].n}).`,'war');D.op-=40;const me=R(att),hw=kind==='holy';
+    bigMoment({kind:hw?'holy':'war',title:hw?'מלחמת קודש!':'מלחמה!',sub:`${dateStr(G.t)} · ${kindName(kind)} על ${PROV[goal].n}`,who:[att,def],
+      text:hw?`${me.ruler.n} הניף את דגלי האמונה. הכוהנים מברכים את החרבות, והצבא יוצא למסע נגד ${rname(D)}, שדתה זרה לו.`:`השליחים של ${me.ruler.n} השליכו את הכפפה לרגלי כס ${rname(D)}. הדגלים מונפים, הפרסות רועמות, וכל העיניים נשואות אל ${PROV[goal].n}.`,
+      effects:[`מטרה: ${PROV[goal].n}`,`[[warscore|ניקוד המלחמה]] מתחיל ב-0`,`-40 [[opinion|יחס]] של ${D.ruler.n}`,...(bmWarX||[])],btn:'יוצאים למלחמה'});bmWarX=null;
     if(G.coal&&G.coal.m.includes(def)){w.aD=G.coal.m.filter(x=>x!==def&&R(x).alive);for(const x of w.aD)spawnArmy(x);if(w.aD.length)queue({type:'msg',title:'הקואליציה נחלצה',text:`תקפת חברה בקואליציה. ${w.aD.map(x=>rname(R(x))).join(', ')} נכנסות למלחמה.`,tone:'war'});}}
-  else if(def===G.player){logMsg(`${rname(A)} הכריזה עלייך מלחמה!`,'war');
+  else if(def===G.player){logMsg(`${rname(A)} הכריזה עלייך מלחמה!`,'war');const hw=kind==='holy';
+    if(!bigMoment({kind:hw?'holy':'war',title:hw?'מלחמת קודש נגדך!':'מלחמה!',sub:`${dateStr(G.t)} · ${kindName(kind)} של ${rname(A)}`,who:[att,def],
+      text:`${A.ruler.n}, שליט ${rname(A)}, הכריז עלייך ${kindName(kind)} ושם עין על ${PROV[goal].n}. צבאו מתאסף ב${PROV[A.cap].n}, והאיכרים כבר בורחים אל החומות.`,
+      effects:[`האויב רוצה את ${PROV[goal].n}`,`[[warscore|ניקוד המלחמה]] מתחיל ב-0`,G.army.raised?'הצבא שלך כבר בשטח':'[[raise|גייס את צבאך]] בלשונית הצבא'],btn:'אל הנשק!'}))
     queue({type:'msg',title:'מלחמה!',text:`${A.ruler.n}, שליט ${rname(A)}, הכריז עלייך ${kindName(kind)} ושם עין על ${PROV[goal].n}. צבאו מתאסף ב${PROV[A.cap].n}. גייס את צבאך!`,tone:'war'});}
   else if(provsOf(att).length>3||provsOf(def).length>3)logMsg(`${rname(A)} הכריזה מלחמה על ${rname(D)}.`,'');
   return w;}
@@ -1487,10 +1519,10 @@ function spawnArmy(e,loc){if(e===G.player)return null;const r=R(e);if(!r.alive||
   const a={loc:loc!=null?loc:r.cap,lev,...maa,rest:0,path:[],next:-1,prog:0,leg:0,sg:0,plan:0,mus:rint(8,24)};G.armies[e]=a;return a;}
 function endWar(w,res){
   G.wars=G.wars.filter(x=>x!==w);G.truce[truceKey(w.att,w.def)]=G.t+60;
-  const A=R(w.att),D=R(w.def),pa=w.att===G.player,pd=w.def===G.player;let text='';
+  const A=R(w.att),D=R(w.def),pa=w.att===G.player,pd=w.def===G.player;let text='',bmTake=null;const g0=G.gold,p0=G.prestige,s0=G.stab;
   if(w.kind==='indep'){if(res==='att'){A.liege=null;text=`${rname(A)} השיגה את עצמאותה מ${rname(D)}.`;}else{text=`המרד של ${rname(A)} דוכא.`;A.op=-10;}}
   else if(res==='att'){const take=new Set([w.goal]);for(let i=0;i<NP;i++)if(G.occ[i]===w.att&&G.own[i]===w.def&&take.size<5&&(pa||pd||rnd()<0.6))take.add(i);
-    for(const i of take){G.own[i]=w.att;G.siege[i]=0;if(pa){G.conq[i]={t:G.t,a:35,f:fam(D.rel)};G.un[i]=Math.max(G.un[i]||0,30);}}addBad(w.att,take.size);
+    for(const i of take){G.own[i]=w.att;G.siege[i]=0;if(pa){G.conq[i]={t:G.t,a:35,f:fam(D.rel)};G.un[i]=Math.max(G.un[i]||0,30);}}addBad(w.att,take.size);bmTake=[...take];
     text=`${rname(A)} ניצחה את ${rname(D)} וקיבלה את ${[...take].map(i=>PROV[i].n).join(', ')}.`;
     if(pa)G.prestige+=80+take.size*15;if(pd){G.prestige=Math.max(0,G.prestige-50);G.stab=clamp(G.stab-10,0,100);}}
   else if(res==='gold'){const g=Math.round(devTotal(w.def)*8+30);text=`${rname(D)} שילמה ל${rname(A)} ${g} זהב כפיצויים.`;if(pa){G.gold+=g;G.prestige+=40;}if(pd){G.gold-=Math.min(Math.max(0,G.gold),g);G.prestige-=20;}}
@@ -1501,7 +1533,15 @@ function endWar(w,res){
   for(let i=0;i<NP;i++){if(!G.occ[i])continue;const so=sideIn(w,G.occ[i]),sw=sideIn(w,G.own[i]);if(so&&sw&&so!==sw){G.occ[i]=null;G.siege[i]=0;}}if(w.kind==='revolt'&&res==='def'){G.own[w.goal]=w.def;}
   for(const e of [w.att,w.def,...(w.aA||[]),...(w.aD||[])])if(e!==G.player&&!warsOf(e).length)delete G.armies[e];
   logMsg(text,(pa||pd)?(res==='white'?'':'war'):'');refreshOwn();
-  if(pa||pd){const won=(res==='att'||res==='gold')?pa:(res==='def'?pd:null);queue({type:'msg',title:won===null?'שלום':won?'ניצחון!':'תבוסה',text,tone:won===false?'dark':'win'});}
+  if(pa||pd){const won=(res==='att'||res==='gold')?pa:(res==='def'?pd:null);const foe=pa?w.def:w.att;
+    const dg=Math.round(G.gold-g0),dp=Math.round(G.prestige-p0),ds=Math.round(G.stab-s0),fx=[];
+    if(bmTake&&bmTake.length)fx.push((pa?'+':'-')+`${bmTake.length} ${bmTake.length===1?'מחוז':'מחוזות'}: ${bmTake.map(i=>PROV[i].n).join(', ')}`);
+    if(dp)fx.push(`${dp>0?'+':''}${dp} [[prestige|יוקרה]]`);if(dg)fx.push(`${dg>0?'+':''}${dg} [[gold|זהב]]`);if(ds)fx.push(`${ds>0?'+':''}${ds} [[stab|יציבות]]`);
+    fx.push(`[[truce|הפסקת אש]] עם ${rname(R(foe))} ל-5 שנים`);
+    const vic=won===true||(won===null&&!!w.tx&&dp>0);
+    const lead=vic?'הפעמונים מצלצלים בכל הממלכה. האויב חתם, והחיילים חוזרים הביתה עם שלל ותהילה.':won===false?'הדיו על המגילה עוד לא יבש, וכבר לוחשים בחצר על המחיר. השלום נקנה ביוקר.':'החרבות חוזרות אל הנדן. אף צד לא ניצח, אבל השדות יחזרו להניב.';
+    if(!bigMoment({kind:'peace',title:vic?'ניצחון ושלום':won===false?'שלום של מפסידים':'שלום',sub:`${dateStr(G.t)} · קץ ל${kindName(w.kind)}`,who:[G.player,foe],sep:'dia',text:`${lead} ${text}`,effects:fx}))
+      queue({type:'msg',title:won===null?'שלום':won?'ניצחון!':'תבוסה',text,tone:won===false?'dark':'win'});}
   checkPlayerAlive();}
 function computeScore(w){let occ=0;
   for(let i=0;i<NP;i++){const o=G.occ[i];if(!o)continue;const so=sideIn(w,o),sw=sideIn(w,G.own[i]);if(so==='a'&&sw==='d')occ+=i===w.goal?40:12;if(so==='d'&&sw==='a')occ-=i===R(w.att).cap?25:12;}
@@ -1616,7 +1656,8 @@ function dailySieges(){const sg=(a,who)=>{if(a.next>=0)return;const i=a.loc,o=G.
     if(o===who&&G.occ[i]&&atWar(who,G.occ[i])){if(!armyAt(i,G.occ[i])){a.sg++;if(a.sg>=10){G.occ[i]=null;a.sg=0;if(who===G.player)logMsg(`${PROV[i].n} שוחררה.`,'good');}}return;}
     if(o===who||G.occ[i]===who||!atWar(who,o))return;if(armyAt(i,o))return;if(menOf(who===G.player?playerArmy():a)<250)return;
     a.sg+=siegeRate(a,who,i);G.siege[i]=a.sg;if(a.sg>=siegeNeed(i)){G.occ[i]=who;G.siege[i]=0;a.sg=0;
-      if(who===G.player){logMsg(`כבשת את ${PROV[i].n}!`,'good');G.prestige+=5;}else if(o===G.player)logMsg(`האויב כבש את ${PROV[i].n}!`,'war');}};
+      if(who===G.player){logMsg(`כבשת את ${PROV[i].n}!`,'good');G.prestige+=5;const w=warBetween(G.player,o);if(w){const b0=w.bscore;computeScore(w);w.bscore=b0;}
+        bigMoment({kind:'capture',title:`${PROV[i].n} נפלה!`,sub:`${dateStr(G.t)} · המצור הסתיים`,who:[G.player,o],text:`אחרי שבועות של רעב וחפירות, השער נפתח. הדגל שלך מתנופף על החומות של ${PROV[i].n}, ואנשי חיל המצב מניחים את נשקם.`,effects:['+5 [[prestige|יוקרה]]',`[[occupation|כיבוש]]: ${PROV[i].n} בידיך עד השלום`,w?`[[warscore|ניקוד המלחמה]]: ${Math.round(w.att===G.player?w.score:-w.score)}`:'',w&&i===w.goal?'זו מטרת המלחמה!':'']});}else if(o===G.player)logMsg(`האויב כבש את ${PROV[i].n}!`,'war');}};
   if(G.army.raised)sg(G.army,G.player);for(const e in G.armies){const a=G.armies[e];if(a.rest===0)sg(a,e);}}
 function armyAt(i,who){if(who===G.player)return G.army.raised&&G.army.loc===i&&G.army.next<0;const a=G.armies[who];return a&&a.rest===0&&a.loc===i&&a.next<0;}
 
@@ -1643,8 +1684,7 @@ function monthTick(){
   aiDeclare();aiRaids();vassalTick();
   if(m===0)for(const id in G.realms){const r=G.realms[id];r.ruler.age++;if(r.ruler.spouse)r.ruler.spouse.age++;for(const k of r.ruler.kids)k.age++;if(r.bro)r.bro.age++;}
   for(const id in G.realms){const r=G.realms[id];if(!r.alive)continue;if(rnd()<deathChance(r))rulerDies(id,'natural');
-    if(r.ruler.spouse&&r.ruler.spouse.age<46&&r.ruler.age<62&&r.ruler.kids.filter(k=>!k.dead).length<7&&rnd()<0.011){const sex=rnd()<0.5?'m':'f';const k={n:sex==='m'?mname(r.cul):fname(r.cul),age:0,sex,sp:null};r.ruler.kids.push(k);
-      if(id===G.player){kidStats(k,r);logMsg(`נולד${sex==='f'?'ה בת':' בן'} לשליט: ${k.n}.`,'good');G.prestige+=5;}}}
+    if(r.ruler.spouse&&r.ruler.spouse.age<46&&r.ruler.age<62&&r.ruler.kids.filter(k=>!k.dead).length<7&&rnd()<0.011)childBorn(id);}
   const opTm=mod('opT'),vopM=mod('vop');for(const id in G.realms){const r=G.realms[id];const base=r.rel===me.rel?10:fam(r.rel)===fam(me.rel)?0:-15;const tgt=base+(r.mar?20:0)+(r.ally?15:0)+(r.liege===G.player?vopM:0)+opTm;r.op+=Math.sign(tgt-r.op)*Math.min(1,Math.abs(tgt-r.op));}
   if(hasT(me,'wounded')&&rnd()<0.12){me.ruler.tr=me.ruler.tr.filter(t=>t!=='wounded');logMsg(`${me.ruler.n} החלים מפצעיו.`,'good');}
   if(G.focus&&rnd()<0.015){const t={m:'strategist',s:'administrator',p:'diplomat',i:'schemer'}[G.focus];if(!hasT(me,t)){me.ruler.tr.push(t);queue({type:'msg',title:'לימוד הושלם',text:`אחרי שנים של עיסוק, ${me.ruler.n} רכש את התכונה "${TRAITS[t].n}".`});}}
@@ -1654,6 +1694,11 @@ function monthTick(){
   b1Month();refreshOwn();checkPlayerAlive();
   for(const k in G.cd)if(G.cd[k]<=G.t)delete G.cd[k];}
 
+function childBorn(id){const r=R(id);const sex=rnd()<0.5?'m':'f';const k={n:sex==='m'?mname(r.cul):fname(r.cul),age:0,sex,sp:null};r.ruler.kids.push(k);
+  if(id===G.player){kidStats(k,r);logMsg(`נולד${sex==='f'?'ה בת':' בן'} לשליט: ${k.n}.`,'good');G.prestige+=5;const isH=heirOf(r)===k,f=sex==='f';
+        bigMoment({kind:'birth',title:f?'נולדה בת!':'נולד בן!',sub:`${dateStr(G.t)} · ${PROV[r.cap].n}`,who:[{n:r.ruler.n,rid:id,crown:true,sub:'השליט'},{n:k.n,rid:id,sex,child:true,sub:f?'בת השליט':'בן השליט'}],sep:'dia',
+          text:`${r.ruler.spouse?r.ruler.spouse.n:'אשת השליט'} ילדה ${f?'בת בריאה':'בן בריא'}, והמיילדות מספרות על בכי חזק ועל אחיזה איתנה. בחצר כבר מרימים כוסות לכבוד ${k.n}.`,
+          effects:['+5 [[prestige|יוקרה]]',isH?`[[heir|יורש]] חדש לכס: ${k.n}`:(n=>n===1?`ילד ראשון לבית ${r.dyn}`:`${n} ילדים בבית ${r.dyn}`)(r.ruler.kids.filter(x=>!x.dead).length),'מגיל 6 אפשר להתחיל [[education|חינוך]]'],btn:'ברוכים הבאים לעולם'});}}
 function deathChance(r){const a=r.ruler.age;let c=a<40?0.0004:a<60?0.0004+(a-40)*0.0005:0.011+(a-60)*0.0025;if(hasT(r,'wounded'))c*=2;if(hasT(r,'sickly'))c*=1.6;if(hasT(r,'hale'))c*=.7;if(r.ruler.wounds&&r.ruler.wounds.some(w=>w.k==='gut'))c*=3;return c;}
 function genStats(){return [rint(3,10),rint(3,10),rint(3,10),rint(2,9)];}
 function genTraits(){const pool=['brave','craven','just','ambitious','deceitful','zealous','gregarious','greedy','wrathful','patient','kind','cruel','scholar'];pool.push('pious','frugal','spendthrift','sickly','hale','drunkard');const a=[pick(pool)];if(rnd()<0.6){const b=pick(pool);if(!a.includes(b))a.push(b);}if(rnd()<0.12)a.push(pick(['strategist','administrator','diplomat','schemer']));return a;}
@@ -1668,9 +1713,13 @@ function rulerDies(id,cause){const r=R(id);const old=r.ruler.n,age=r.ruler.age;
   // dynastic claims: if the new ruler's spouse comes from the player's court
   if(id!==G.player&&r.ruler.spouse&&r.ruler.spouse.from===G.player){addClaim(G.player,r.cap);logMsg(`נכדיך יירשו את ${rname(r)}. קיבלת תביעה שושלתית על ${PROV[r.cap].n}.`,'good');}
   const why=cause==='murder'?' (נרצח)':cause==='battle'?' (נפל בקרב)':'';
-  if(id===G.player){afterSuccession(r,kids);G.prestige=Math.round(G.prestige*0.65);G.stab=clamp(G.stab-12,0,100);G.schemes=[];
-    for(const k in G.realms)if(G.realms[k].ally&&!G.realms[k].mar&&rnd()<0.4){G.realms[k].ally=false;}
-    queue({type:'msg',title:'המלך מת, יחי המלך',text:`${old} מת בגיל ${age}${why}. ${h.n} (בן ${h.age}) עולה לכס ${rname(r)}.${h.age<16?' הוא עדיין קטין, ומועצת עוצרים תשלוט עד שיתבגר.':''}`,tone:'dark'});
+  if(id===G.player){const p0=G.prestige,s0=G.stab,sch=G.schemes.length;afterSuccession(r,kids);G.prestige=Math.round(G.prestige*0.65);G.stab=clamp(G.stab-12,0,100);G.schemes=[];const lostA=[];
+    for(const k in G.realms)if(G.realms[k].ally&&!G.realms[k].mar&&rnd()<0.4){G.realms[k].ally=false;lostA.push(rname(G.realms[k]));}
+    const dtx=`${old} מת בגיל ${age}${why}. ${h.n} (בן ${h.age}) עולה לכס ${rname(r)}.${h.age<16?' הוא עדיין קטין, ומועצת עוצרים תשלוט עד שיתבגר.':''}`;
+    if(!bigMoment({kind:'death',title:'המלך מת, יחי המלך',sub:`${dateStr(G.t)} · ${rname(r)}`,who:[{n:old,rid:id,dead:true,sub:`מת בגיל ${age}${why}`},{n:h.n,rid:id,crown:true,sex:h.sex,sub:h.sex==='f'?`השליטה החדשה, בת ${h.age}`:`השליט החדש, בן ${h.age}`}],
+      text:`הפעמונים מצלצלים לאט, והדגלים מורדים לחצי התורן. ${dtx}`,
+      effects:[Math.round(G.prestige-p0)?`${Math.round(G.prestige-p0)} [[prestige|יוקרה]]`:'',Math.round(G.stab-s0)?`${Math.round(G.stab-s0)} [[stab|יציבות]]`:'',lostA.length?`בריתות שהתפרקו: ${lostA.join(', ')}`:'',sch?'המזימות שלך בוטלו':'',h.age<16?'מועצת עוצרים עד גיל 16':''],btn:'יחי המלך!'}))
+    queue({type:'msg',title:'המלך מת, יחי המלך',text:dtx,tone:'dark'});
     logMsg(`${old} מת${why}. ${h.n} הוא השליט החדש.`,'dark');}
   else if(r.alive&&(provsOf(id).length>=4||cause==='murder'||r.mar||r.ally))logMsg(`${old}, שליט ${rname(r)}, מת${why}. ${h.n} עלה במקומו.`,'');}
 function checkPlayerAlive(){if(G.started&&!provsOf(G.player).length&&!G.flags.over){G.flags.over=true;
@@ -1788,23 +1837,34 @@ const ACT={
     if(!hasT(me,'pilgrim'))me.ruler.tr.push('pilgrim');return 'חזרת ממסע קודש.';},
   convert(rel){const me=R(G.player);if(G.prestige<150)return 'נדרשות 150 יוקרה.';G.prestige-=150;const old=me.rel;me.rel=rel;me.sea=me.sea&&rel==='nrs'?true:me.sea;
     for(const id in G.realms){const r=G.realms[id];if(r.rel===rel)r.op+=25;if(r.rel===old)r.op-=20;}G.stab=clamp(G.stab-10,0,100);return `${me.ruler.n} המיר את דתו ל${RELS[rel]}. רבים בחצר לא שמחים.`;},
-  formKingdom(){const me=R(G.player);if(G.prestige<250)return 'נדרשות 250 יוקרה.';G.prestige-=250;me.t='ממלכת';G.prestige+=0;queue({type:'msg',title:'נולדה ממלכה',text:`${me.ruler.n} הוכתר למלך. מעתה זו ${rname(me)}.`,tone:'win'});return null;},
-  formEmpire(){const me=R(G.player);if(G.prestige<600)return 'נדרשות 600 יוקרה.';G.prestige-=600;me.t='קיסרות';queue({type:'msg',title:'קיסרות!',text:`${me.ruler.n} הכריז על עצמו קיסר. מעתה זו ${rname(me)}.`,tone:'win'});return null;},
+  formKingdom(){const me=R(G.player);if(G.prestige<250)return 'נדרשות 250 יוקרה.';G.prestige-=250;me.t='ממלכת';G.prestige+=0;logMsg(`${me.ruler.n} הוכתר למלך.`,'good');
+    if(!bigMoment({kind:'title',title:'נולדה ממלכה',sub:`${dateStr(G.t)} · הכתרה ב${PROV[me.cap].n}`,who:[{n:me.ruler.n,rid:G.player,crown:true,sub:`מלך ${rname(me)}`}],text:`הכתר מורם מעל ראשו, והאצילים קמים על רגליהם כאיש אחד. ${me.ruler.n} הוכתר למלך, ומעתה זו ${rname(me)}.`,effects:['-250 [[prestige|יוקרה]]',`תואר חדש: ${rname(me)}`,'[[kingdom|ממלכה]]: הדרך לקיסרות פתוחה'],btn:'יחי המלך!'}))
+      queue({type:'msg',title:'נולדה ממלכה',text:`${me.ruler.n} הוכתר למלך. מעתה זו ${rname(me)}.`,tone:'win'});return null;},
+  formEmpire(){const me=R(G.player);if(G.prestige<600)return 'נדרשות 600 יוקרה.';G.prestige-=600;me.t='קיסרות';logMsg(`${me.ruler.n} הכריז על עצמו קיסר.`,'good');
+    if(!bigMoment({kind:'title',title:'קיסרות!',sub:`${dateStr(G.t)} · הכתרה ב${PROV[me.cap].n}`,who:[{n:me.ruler.n,rid:G.player,crown:true,sub:`קיסר ${rname(me)}`}],text:`מלכים כורעים ברך לפני הכס, והכרוזים רוכבים לכל קצוות הארץ. ${me.ruler.n} הכריז על עצמו קיסר, ומעתה זו ${rname(me)}.`,effects:['-600 [[prestige|יוקרה]]',`תואר חדש: ${rname(me)}`],btn:'יחי הקיסר!'}))
+      queue({type:'msg',title:'קיסרות!',text:`${me.ruler.n} הכריז על עצמו קיסר. מעתה זו ${rname(me)}.`,tone:'win'});return null;},
   gift(id){if(G.gold<25)return 'אין מספיק זהב.';G.gold-=25;R(id).op+=15;return `${R(id).ruler.n} קיבל את המתנה.`;},
   marryOpen(id){openMarriage(id);return null;},
   marry(id,mi,ti){const o=R(id),me=R(G.player);const mine=marriageCands(me)[mi],theirs=marriageCands(o)[ti];if(!mine||!theirs)return null;
     const ch=marriageChance(o,mine,theirs);if(rnd()*100>ch){o.op-=5;return `${o.ruler.n} דחה את ההצעה.`;}
     if(mine.who==='ruler')me.ruler.spouse={n:theirs.n,age:theirs.age,from:id};else mine.ref.sp={n:theirs.n,from:id};
     if(theirs.who==='ruler')o.ruler.spouse={n:mine.n,age:mine.age,from:G.player};else theirs.ref.sp={n:mine.n,from:G.player};
-    o.mar=true;o.op+=25;G.prestige+=10;
-    if(theirs.heir||theirs.who==='ruler'){/* our blood will inherit */ if(mine.sex==='f'){if(theirs.who==='ruler')addClaim(G.player,o.cap);G.flags['blood_'+id]=1;}}
+    const wasMar=o.mar;o.mar=true;o.op+=25;G.prestige+=10;let bmBlood='';
+    if(theirs.heir||theirs.who==='ruler'){/* our blood will inherit */ if(mine.sex==='f'){if(theirs.who==='ruler'){addClaim(G.player,o.cap);bmBlood=`[[claim|תביעה]] על ${PROV[o.cap].n}`;}else bmBlood=`נכדיך עשויים לרשת את ${rname(o)}`;G.flags['blood_'+id]=1;}}
+    {const rl=x=>x.who==='ruler'?'השליט':x.heir?'היורש':x.sex==='f'?'בת הבית':'בן הבית';
+     bigMoment({kind:'wedding',title:'חתונה!',sub:`${dateStr(G.t)} · בית ${me.dyn} ובית ${o.dyn||o.n}`,who:[{n:mine.n,rid:G.player,sex:mine.sex,crown:mine.who==='ruler',sub:`${rl(mine)} · ${rname(me)}`},{n:theirs.n,rid:id,sex:theirs.sex,crown:theirs.who==='ruler',sub:`${rl(theirs)} · ${rname(o)}`}],
+      text:`הפעמונים מצלצלים, השולחנות כורעים תחת הצלי, והמנגנים לא נחים עד עלות השחר. ${mine.n} ו${theirs.n} נשבעו אמונים זה לזה, ובית ${me.dyn} קשור כעת בדם ל${rname(o)}.`,
+      effects:['+10 [[prestige|יוקרה]]',`+25 [[opinion|יחס]] של ${o.ruler.n}`,wasMar?'':`[[alliance|ברית]] קלה יותר: נדרש יחס 10 במקום 40`,bmBlood],btn:'לחיי הזוג!'});}
     return `${mine.n} ו${theirs.n} נישאו. ${rname(o)} קשורה כעת בדם לבית ${me.dyn}.`;},
-  ally(id){const r=R(id);const need=r.mar?10:40;if(r.op<need)return `${r.ruler.n} מסרב (יחס ${Math.round(r.op)}, נדרש ${need}).`;r.ally=true;r.op+=10;return `${rname(r)} היא כעת בעלת ברית שלך.`;},
+  ally(id){const r=R(id);const need=r.mar?10:40;if(r.op<need)return `${r.ruler.n} מסרב (יחס ${Math.round(r.op)}, נדרש ${need}).`;r.ally=true;r.op+=10;logMsg(`נכרתה ברית עם ${rname(r)}.`,'good');
+    bigMoment({kind:'alliance',title:'ברית נכרתה',sub:`${dateStr(G.t)} · ${rname(R(G.player))} ו${rname(r)}`,who:[G.player,id],text:`החותמות הוטבעו בשעווה, והשליחים לחצו ידיים מעל השולחן. מעתה ${r.ruler.n} ישלח את חייליו כשתקרא לו, ואויביך יחשבו פעמיים.`,effects:['+10 [[opinion|יחס]]',`[[callally|קריאה לנשק]]: ${rname(r)} תצטרף למלחמותיך`,'תקיפת בעל ברית תעלה 60 [[prestige|יוקרה]]']});
+    return `${rname(r)} היא כעת בעלת ברית שלך.`;},
   breakAlly(id){R(id).ally=false;R(id).op-=30;G.prestige-=20;return 'הברית בוטלה.';},
   nap(id){const r=R(id);if(r.op<5)return `${r.ruler.n} לא סומך עליך (נדרש יחס 5).`;r.nap=G.t+120;r.op+=5;return `נחתם הסכם אי-תוקפנות עם ${rname(r)} לעשר שנים.`;},
   vassalize(id){const r=R(id);const ratio=playerStrength()/Math.max(1,aiStrength(id));const sameF=fam(r.rel)===fam(R(G.player).rel);
     const ch=clamp((ratio-1.6)*35+r.op*0.6+(sameF?10:-20)-provsOf(id).length*2,0,90);if(G.cd['vs'+id])return 'כבר דרשת זאת לאחרונה.';G.cd['vs'+id]=G.t+24;
-    if(rnd()*100<ch){r.liege=G.player;r.ally=false;r.op+=5;G.prestige+=40;logMsg(`${rname(r)} נכנעה והפכה לוואסל שלך.`,'good');return `${r.ruler.n} כורע ברך ונשבע לך אמונים.`;}r.op-=20;return `${r.ruler.n} מסרב להיות הוואסל שלך.`;},
+    if(rnd()*100<ch){r.liege=G.player;r.ally=false;r.op+=5;G.prestige+=40;logMsg(`${rname(r)} נכנעה והפכה לוואסל שלך.`,'good');
+      bigMoment({kind:'vassal',title:'שבועת אמונים',sub:`${dateStr(G.t)} · ${rname(r)} כורעת ברך`,who:[{n:R(G.player).ruler.n,rid:G.player,crown:true,sub:'האדון'},{n:r.ruler.n,rid:id,sub:`הוואסל · ${rname(r)}`}],sep:'dia',text:`${r.ruler.n} כרע ברך באולם, הניח את חרבו לרגלי הכס ונשבע לשרת אותך. אדמותיו נשארות בידיו, אבל המס והחיילים שלו שלך.`,effects:['+40 [[prestige|יוקרה]]',`[[vassal|וואסל]] חדש: ${provsOf(id).length} ${provsOf(id).length===1?'מחוז':'מחוזות'}`,'חלק מהמס ומהמגויסים שלו עוברים אליך'],btn:'קום, נאמן שלי'});return `${r.ruler.n} כורע ברך ונשבע לך אמונים.`;}r.op-=20;return `${r.ruler.n} מסרב להיות הוואסל שלך.`;},
   annex(id){const r=R(id);if(r.op<30&&G.prestige<300)return 'נדרש יחס 30 או 300 יוקרה.';if(r.op<30)G.prestige-=300;for(const i of provsOf(id))G.own[i]=G.player;r.liege=null;refreshOwn();return `${rname(r)} סופחה ישירות לממלכתך.`;},
   release(id){R(id).liege=null;R(id).op+=30;G.prestige-=20;return 'הוואסל שוחרר.';},
   vgold(id){const r=R(id);if(G.cd['vg'+id])return 'כבר דרשת זהב השנה.';G.cd['vg'+id]=G.t+12;const g=Math.round(devTotal(id)*4);G.gold+=g;r.op-=20;return `${r.ruler.n} שילם ${g} זהב. הוא לא שמח.`;},
@@ -1816,7 +1876,7 @@ const ACT={
     const months=Math.max(2,10-Math.floor((stat(me,'p')+stat(me,'i')+councilSkill('chan')*.6)/4));G.fab={p:i,left:months};return `הקנצלר מתחיל לחפש מסמכים על ${PROV[i].n} (${months} חודשים).`;},
   warOpen(id){openWarDialog(id);return null;},
   war(i,kind){const o=G.own[i];if(atWar(G.player,o))return 'כבר במלחמה.';if(inTruce(G.player,o))return 'יש ביניכם הפסקת אש.';
-    const r=R(o);if(r.ally){r.ally=false;G.prestige-=60;if(hasT(R(G.player),'oathkeeper'))R(G.player).ruler.tr=R(G.player).ruler.tr.filter(t=>t!=='oathkeeper');}if(r.nap>G.t){r.nap=0;G.prestige-=80;}if(r.liege===G.player)r.liege=null;declareWar(G.player,o,i,kind);closeModal();return null;},
+    const r=R(o);bmWarX=[];if(r.ally){r.ally=false;G.prestige-=60;bmWarX.push('-60 [[prestige|יוקרה]]: הפרת ברית');if(hasT(R(G.player),'oathkeeper'))R(G.player).ruler.tr=R(G.player).ruler.tr.filter(t=>t!=='oathkeeper');}if(r.nap>G.t){r.nap=0;G.prestige-=80;bmWarX.push('-80 [[prestige|יוקרה]]: הפרת הסכם');}if(r.liege===G.player)r.liege=null;declareWar(G.player,o,i,kind);closeModal();return null;},
   peace(o,kind){const w=warBetween(G.player,o);if(!w)return;const s=w.att===G.player?w.score:-w.score;const att=w.att===G.player;
     if(kind==='win'){if(s<60)return 'ניקוד המלחמה נמוך מדי (נדרש 60).';endWar(w,att?'att':'def');return null;}
     if(kind==='gold'){if(s<40)return 'נדרש ניקוד 40.';if(att)endWar(w,'gold');else{const g=Math.round(devTotal(o)*6);G.gold+=g;endWar(w,'white');return `קיבלת ${g} זהב.`;}return null;}
@@ -3898,11 +3958,13 @@ function processQueue(){if(modalOpen||B||!G||asOpen)return;const it=G.queue.shif
   if(it.type==='msg'||it.type==='over'){showModal(`<h2>${esc(it.title)}</h2>${it.text.split('\n\n').map(t=>`<p>${esc(t)}</p>`).join('')}<div class="mact">${it.type==='over'?'<button class="btn gold" data-m="restart">התחל מחדש</button>':'<button class="btn gold" data-m="ok">המשך</button>'}</div>`,it.tone);}
   else if(it.type==='event'){const ev=it.key?buildEv(it):it.ev;if(!ev){processQueue();return;}curEvent=ev;G.pending=it.key?it:null;
     showModal(`<p class="eyebrow">${dateStr(G.t,G.d)}</p><h2>${esc(ev.title)}</h2><p>${esc(ev.text)}</p><div class="mact col">${ev.opts.map((o,j)=>`<button class="btn ${j===0?'gold':''}" data-ev="${j}">${esc(o.t)}</button>`).join('')}</div>`,'event');}
+  else if(it.type==='big')showBig(it);
   else if(it.type==='battle'){curBattle=it;if(it.kind==='war'&&(!G.armies[it.enemy]||menOf(G.armies[it.enemy])<1||!G.army.raised)){processQueue();return;}
     const ctx=battleContext(it);curCtx=ctx;showBattleModal(it,ctx);}}
 $('#modal-card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.post){postClick(b.dataset.post);return;}
   if(b.dataset.m==='ok'){closeModal();processQueue();renderAll();return;}
+  if(b.dataset.m==='big'){closeModal();if(G.queue.some(q=>q.type!=='big')){paused=true;renderClock();}processQueue();renderAll();save();return;}
   if(b.dataset.m==='restart'){closeModal();try{localStorage.removeItem(slotKey(curSlot));if(curSlot===1)localStorage.removeItem(SAVE_KEY);}catch(e){}enterStart();return;}
   if(b.dataset.ev!=null){const o=curEvent.opts[+b.dataset.ev];closeModal();G.pending=null;const r=o.fx();if(r){toast(r);logMsg(curEvent.title+': '+r,'');}refreshOwn();renderAll();save();processQueue();return;}
   if(b.dataset.b==='scout'){const c=scoutCost();if(G.gold<c){toast('אין מספיק זהב.');return;}G.gold-=c;doScout(curCtx);showBattleModal(curBattle,curCtx);renderTop();return;}
@@ -3910,6 +3972,191 @@ $('#modal-card').addEventListener('click',e=>{const b=e.target.closest('button')
     if(b.dataset.b==='flee'){G.army.loc=G.army.prev;G.army.path=[];G.army.next=-1;G.levy*=0.9;logMsg('הצבא נסוג לפני הקרב.','');renderAll();processQueue();return;}
     const done=res=>{const m=applyBattle(it,res,ctx);refreshOwn();renderAll();save();postBattle(it,res,ctx,m);};
     if(b.dataset.b==='auto')done(autoResolve(ctx));else startBattle(ctx,done);}});
+
+// ---------- big moments: illustrated announcement windows ----------
+// bigMoment({kind,title,sub,text,who,effects,btn}) queues one window; processQueue shows them one at a time.
+// who: realm ids (shield + name) or {n,sub,rid,sex,crown,child,dead} (a stylised bust in the realm's colours).
+// effects: short strings; a leading + or - colours them, [[gloss|text]] becomes a glossary link.
+const BM_MINOR={birth:1,alliance:1,capture:1};
+const BM_DARK={war:1,holy:1,death:1,battle_lost:1};
+function bmLevel(){const v=devOpt().bigMo;return v==='imp'||v==='off'?v:'all';}
+function bmOn(kind){const l=bmLevel();return l==='all'||(l==='imp'&&!BM_MINOR[kind]);}
+function bigMoment(o){if(!G||!o||!bmOn(o.kind))return false;
+  G.queue.push({type:'big',kind:o.kind,title:o.title||'',sub:o.sub||dateStr(G.t),text:o.text||'',who:(o.who||[]).filter(Boolean).map(w=>typeof w==='string'?w:Object.assign({},w)),effects:(o.effects||[]).filter(Boolean).map(String),btn:o.btn||'המשך',sep:o.sep||''});
+  setTimeout(()=>{if(G&&!startMode&&!B&&!modalOpen&&G.queue.length&&G.queue[0].type==='big'){if(asOpen)closeAS();processQueue();}},0);return true;}
+let bmN=0;
+function bmBust(col,w){const id='bmb'+(++bmN),f=w.sex==='f',sil='#2a1b10';
+  const veil=f&&!w.child?`<path d="M25 36 Q23 13 38 12 Q53 13 51 36 L56 58 L20 58Z" fill="${col}"/><path d="M25 36 Q23 13 38 12 Q53 13 51 36 L56 58 L20 58Z" fill="rgba(0,0,0,.38)"/>`:'';
+  const body=w.child?`<ellipse cx="38" cy="62" rx="21" ry="19" fill="${col}"/><ellipse cx="38" cy="62" rx="21" ry="19" fill="url(#${id}s)"/><path d="M24 52 Q38 60 52 52" stroke="#e8cf8a" stroke-width="1.6" fill="none"/><circle cx="38" cy="40" r="9" fill="${sil}"/>`
+    :`<path d="M6 80 Q8 56 25 51 Q32 49 38 49 Q44 49 51 51 Q68 56 70 80Z" fill="${col}"/><path d="M6 80 Q8 56 25 51 Q32 49 38 49 Q44 49 51 51 Q68 56 70 80Z" fill="url(#${id}s)"/><path d="M27 51 Q38 60 49 51" stroke="#e8cf8a" stroke-width="1.8" fill="none"/><path d="M33 42h10v9h-10z" fill="${sil}"/><ellipse cx="38" cy="33" rx="10" ry="12" fill="${sil}"/>`;
+  const crown=w.crown&&!w.child?`<path d="M27.5 24 L28.5 13 L33 18 L38 10.5 L43 18 L47.5 13 L48.5 24Z" fill="#e2b94c" stroke="#6a4a12" stroke-width="1"/><circle cx="38" cy="20" r="1.6" fill="#b8302a"/>`:'';
+  const rib=w.dead?`<path d="M50 3 L73 26 L67 32 L44 9Z" fill="#111"/>`:'';
+  return `<svg class="bm-bust${w.dead?' dead':''}" width="78" height="78" viewBox="0 0 76 76" aria-hidden="true"><defs><clipPath id="${id}c"><circle cx="38" cy="38" r="34"/></clipPath><radialGradient id="${id}g" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#d9bd85"/><stop offset="1" stop-color="#8a6a3c"/></radialGradient><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs><circle cx="38" cy="38" r="34" fill="url(#${id}g)"/><g clip-path="url(#${id}c)">${veil}${body}${crown}</g><circle cx="38" cy="38" r="34" fill="none" stroke="#8a6630" stroke-width="3"/><circle cx="38" cy="38" r="36" fill="none" stroke="#e8cf8a" stroke-width="1"/>${rib}</svg>`;}
+function bmPerson(w){if(typeof w==='string'){const r=G.realms[w];if(!r)return '';return `<div class="bm-p">${shieldOf(r,54)}<b>${esc(rname(r))}</b><small>${esc(r.ruler.n)}</small></div>`;}
+  const r=w.rid&&G.realms[w.rid];const col=w.col||(r?r.c:'#7a5a2c');return `<div class="bm-p">${bmBust(col,w)}<b>${esc(w.n||'')}</b><small>${esc(w.sub!=null?w.sub:(r?rname(r):''))}</small></div>`;}
+const BM_ORN={rings:`<svg class="bm-orn" width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><circle cx="15" cy="13" r="8.5" fill="none" stroke="#a5781e" stroke-width="2.6"/><circle cx="25" cy="13" r="8.5" fill="none" stroke="#c99a35" stroke-width="2.6"/></svg>`,
+  dia:`<svg class="bm-orn" width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M0 7h11M23 7h11" stroke="#8a6630" stroke-width="1.4"/><path d="M17 1l6 6-6 6-6-6z" fill="#a5781e"/></svg>`,
+  arrow:`<svg class="bm-orn" width="38" height="18" viewBox="0 0 38 18" aria-hidden="true"><path d="M36 9H6m8-7L4 9l10 7" stroke="#8a6630" stroke-width="2.4" fill="none"/></svg>`};
+function bmWho(kind,who,sep){if(!who||!who.length)return '';const s=sep==='vs'||(!sep&&(kind==='war'||kind==='holy'||kind==='battle_won'||kind==='battle_lost'||kind==='capture'))?'<span class="bm-x">נגד</span>':BM_ORN[sep||(kind==='wedding'?'rings':kind==='death'?'arrow':'dia')]||BM_ORN.dia;
+  return `<div class="bm-who">${who.map(bmPerson).join(s)}</div>`;}
+function bmCols(who){const c=w=>{if(!w)return null;if(typeof w==='string')return G.realms[w]&&G.realms[w].c;return w.col||(w.rid&&G.realms[w.rid]?G.realms[w.rid].c:null);};const me=G.realms[G.player];
+  const a=c(who[0])||(me&&me.c)||'#8a2a20',b=c(who[1])||'#3a4a6a';return [a,b===a?'#3a4a6a':b];}
+function bmTop(kind,who){const [a,b]=bmCols(who||[]);return `<div class="bm-art">${bmArt(kind,a,b)}</div>`;}
+function showBig(it){const fx=(it.effects||[]).map(e=>{const s=String(e);const c=/^\+/.test(s)?'up':/^[-−]/.test(s)?'dn':'';return `<li class="${c}">${glLinks(esc(s).replace(/^([+\-−]\d[\d,.]*)/,'<bdi dir="ltr">$1</bdi>'))}</li>`;}).join('');
+  showModal(`${bmTop(it.kind,it.who)}<div class="bm-body"><h2>${esc(it.title)}</h2><p class="bm-sub">${esc(it.sub||'')}</p>${bmWho(it.kind,it.who,it.sep)}${it.text?`<p class="bm-text">${esc(it.text)}</p>`:''}${fx?`<ul class="bm-fx">${fx}</ul>`:''}<div class="mact"><button class="btn gold" data-m="big">${esc(it.btn||'המשך')}</button></div></div>`,'big '+(BM_DARK[it.kind]?'dark':'win'));}
+addEventListener('keydown',e=>{if(!modalOpen)return;const c=$('#modal-card');if(!c.classList.contains('big'))return;if(e.key!=='Escape'&&e.key!=='Enter')return;const b=c.querySelector('[data-m="big"]');if(!b)return;e.preventDefault();e.stopPropagation();b.click();},true);
+
+// ---------- big-moment illustrations: original SVG scenes, 720x260 ----------
+function bmArt(kind,cA,cB){
+  const f1=v=>Math.round(v*10)/10;
+  const flag=(x,y,h,col,d=1,w=52,emb='')=>{const X=v=>f1(x+d*v);return `<g><line x1="${x}" y1="${y-8}" x2="${x}" y2="${y+h}" stroke="#1c1108" stroke-width="3.2"/><path d="M${x-3} ${y-7}L${x} ${y-18}L${x+3} ${y-7}Z" fill="#cdb47c"/><path d="M${X(0)} ${y}C${X(w*.35)} ${y-7} ${X(w*.65)} ${y+6} ${X(w)} ${y}L${X(w-11)} ${y+16}L${X(w)} ${y+32}C${X(w*.65)} ${y+38} ${X(w*.35)} ${y+25} ${X(0)} ${y+32}Z" fill="${col}" stroke="#1a0f06" stroke-width="1.5"/><path d="M${X(0)} ${y}C${X(w*.35)} ${y-7} ${X(w*.65)} ${y+6} ${X(w)} ${y}L${X(w-3)} ${y+5}C${X(w*.6)} ${y+11} ${X(w*.3)} ${y+1} ${X(0)} ${y+8}Z" fill="rgba(255,255,255,.2)"/><path d="M${X(0)} ${y+24}C${X(w*.35)} ${y+17} ${X(w*.65)} ${y+30} ${X(w-6)} ${y+28}L${X(w)} ${y+32}C${X(w*.65)} ${y+38} ${X(w*.35)} ${y+25} ${X(0)} ${y+32}Z" fill="rgba(0,0,0,.25)"/>${emb?emb(X(w*.42),y+16):''}</g>`;};
+  const star=(x,y,r,col)=>{let p='';for(let i=0;i<16;i++){const a=Math.PI*i/8-Math.PI/2,rr=i%2?r*.45:r;p+=(i?'L':'M')+f1(x+Math.cos(a)*rr)+' '+f1(y+Math.sin(a)*rr);}return `<path d="${p}Z" fill="${col}"/>`;};
+  const spears=(x0,x1,base,n,h,lean=0,col='#160d07')=>{let s='';for(let i=0;i<n;i++){const x=f1(x0+(x1-x0)*i/Math.max(1,n-1)),hh=h*(.82+.36*((i*37)%10)/10),tx=f1(x+lean),ty=f1(base-hh);s+=`<line x1="${x}" y1="${base}" x2="${tx}" y2="${ty}" stroke="${col}" stroke-width="2"/><path d="M${f1(tx-2.6)} ${f1(ty+3)}L${tx} ${f1(ty-9)}L${f1(tx+2.6)} ${f1(ty+3)}Z" fill="#b59f70"/>`;}return s;};
+  const crowd=(x0,x1,base,r,col)=>{let d=`M${x0} ${base+40}L${x0} ${base}`;for(let x=x0;x<x1;x+=r*1.6){const yy=base-((Math.round(x)*13)%7);d+=`L${f1(x)} ${yy}A${r} ${r} 0 0 1 ${f1(x+r*1.6)} ${yy}`;}return `<path d="${d}L${x1} ${base+40}Z" fill="${col}"/>`;};
+  const castle=(cx,base,s,col='#1d140c',lit='#f2b45a')=>{const W=v=>f1(cx+v*s),Y=v=>f1(base-v*s);
+    const blk=(x0,x1,h)=>{const n=Math.max(2,Math.round((x1-x0)/7));const st=(x1-x0)/n;let p=`M${W(x0)} ${Y(0)}L${W(x0)} ${Y(h+5)}`;for(let i=0;i<n;i++){const t=i%2===0?h+5:h;p+=`L${W(x0+i*st)} ${Y(t)}L${W(x0+(i+1)*st)} ${Y(t)}`;}return `<path d="${p}L${W(x1)} ${Y(h+5)}L${W(x1)} ${Y(0)}Z" fill="${col}"/>`;};
+    const win=(x,y)=>`<rect x="${W(x)}" y="${Y(y)}" width="${f1(3*s)}" height="${f1(6*s)}" rx="${f1(1.5*s)}" fill="${lit}"/>`;
+    return blk(-52,52,38)+blk(-66,-38,66)+blk(38,66,66)+blk(-17,17,92)+`<path d="M${W(-9)} ${Y(0)}L${W(-9)} ${Y(14)}A${f1(9*s)} ${f1(9*s)} 0 0 1 ${W(9)} ${Y(14)}L${W(9)} ${Y(0)}Z" fill="#090503"/>`+win(-54,48)+win(50,50)+win(-2,70)+win(-30,26)+win(26,24);};
+  const crows=(pts,col='#140a06')=>pts.map(([x,y,s])=>`<path d="M${x} ${y}q${5*s} ${-5*s} ${10*s} 0q${5*s} ${-5*s} ${10*s} 0" stroke="${col}" stroke-width="${f1(1.8*s)}" fill="none" stroke-linecap="round"/>`).join('');
+  const candle=(x,y,h=30)=>`<circle cx="${x}" cy="${y-6}" r="34" fill="url(#bmCand)"/><rect x="${x-4}" y="${y}" width="8" height="${h}" rx="1.5" fill="#efe2c0"/><rect x="${x-4}" y="${y}" width="3" height="${h}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y-14}Q${x+5} ${y-5} ${x} ${y-1}Q${x-5} ${y-5} ${x} ${y-14}Z" fill="#ffd27a"/><path d="M${x} ${y-9}Q${x+2} ${y-4} ${x} ${y-2}Q${x-2} ${y-4} ${x} ${y-9}Z" fill="#fff6d8"/>`;
+  const rays=(x,y,n,len,op,w=.06)=>{let s='';for(let i=0;i<n;i++){const a=Math.PI*2*i/n;s+=`<path d="M${x} ${y}L${f1(x+Math.cos(a-w)*len)} ${f1(y+Math.sin(a-w)*len)}L${f1(x+Math.cos(a+w)*len)} ${f1(y+Math.sin(a+w)*len)}Z"/>`;}return `<g fill="#fff4c8" opacity="${op}">${s}</g>`;};
+  const laurel=(x,y,d)=>{const P=t=>[(1-t)*(1-t)*x+2*t*(1-t)*(x+d*80)+t*t*(x+d*70),(1-t)*(1-t)*y+2*t*(1-t)*(y-14)+t*t*(y-110)];let s=`<path d="M${x} ${y}Q${x+d*80} ${y-14} ${x+d*70} ${y-110}" stroke="#4a5a22" stroke-width="3.5" fill="none"/>`;
+    for(let i=1;i<=10;i++){const t=i/10.5,[px,py]=P(t),[qx,qy]=P(t+.01),ang=Math.atan2(qy-py,qx-px)*180/Math.PI,sz=11-i*.45;for(const sd of [-1,1]){const a=ang+sd*42;const cx=px+Math.cos(a*Math.PI/180)*sz*.9,cy=py+Math.sin(a*Math.PI/180)*sz*.9;s+=`<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(sz)}" ry="${f1(sz*.4)}" transform="rotate(${f1(a)} ${f1(cx)} ${f1(cy)})" fill="${sd>0?'#7d9a3a':'#5f7a2a'}"/>`;}}return s;};
+  const shieldP=(x,y,s,col)=>`<path d="M${x-22*s} ${y-26*s}h${44*s}v${20*s}c0 ${18*s} ${-10*s} ${26*s} ${-22*s} ${32*s}c${-12*s} ${-6*s} ${-22*s} ${-14*s} ${-22*s} ${-32*s}z" fill="${col}" stroke="#1a0f06" stroke-width="2.5"/><path d="M${x-22*s} ${y-26*s}h${44*s}v${9*s}h${-44*s}z" fill="rgba(0,0,0,.2)"/><path d="M${x-22*s} ${y-26*s}h${44*s}v${20*s}c0 ${18*s} ${-10*s} ${26*s} ${-22*s} ${32*s}c${-12*s} ${-6*s} ${-22*s} ${-14*s} ${-22*s} ${-32*s}z" fill="none" stroke="#d8b25a" stroke-width="1.6" transform="translate(0 0)"/>`;
+  const sword=(x1,y1,x2,y2,w=5)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,gx=x1+ux*L*.22,gy=y1+uy*L*.22;
+    return `<path d="M${f1(gx+nx*w/2)} ${f1(gy+ny*w/2)}L${f1(x2+nx*.5)} ${f1(y2+ny*.5)}L${f1(x2-nx*.5)} ${f1(y2-ny*.5)}L${f1(gx-nx*w/2)} ${f1(gy-ny*w/2)}Z" fill="#cfd3d6" stroke="#4a4f55" stroke-width="1"/><line x1="${f1(gx+nx*16)}" y1="${f1(gy+ny*16)}" x2="${f1(gx-nx*16)}" y2="${f1(gy-ny*16)}" stroke="#a5781e" stroke-width="4.5" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${f1(gx)}" y2="${f1(gy)}" stroke="#4a2a12" stroke-width="4"/><circle cx="${x1}" cy="${y1}" r="4.5" fill="#c99a35"/>`;};
+  const stars=(n,seed,y1=150)=>{let s='',a=seed;for(let i=0;i<n;i++){a=(a*9301+49297)%233280;const x=a/233280*720;a=(a*9301+49297)%233280;const y=a/233280*y1;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${i%5?0.9:1.6}" fill="#f6edd0" opacity="${i%3?.55:.9}"/>`;}return s;};
+  const sky=(...st)=>`<linearGradient id="bmSky" x1="0" y1="0" x2="0" y2="1">${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const ground=(col)=>`<path d="M0 238Q180 226 360 232T720 236L720 260L0 260Z" fill="${col}"/>`;
+  let defs='',body='';
+  switch(kind){
+  case 'war':
+    defs=sky([0,'#2a0e0b'],[.5,'#7a2a1a'],[.78,'#cf7a40'],[1,'#f0c070']);
+    body=`<circle cx="360" cy="132" r="160" fill="url(#bmSun)"/><circle cx="360" cy="134" r="44" fill="#f8d792" opacity=".95"/>
+    <path d="M0 168Q80 122 160 150T320 140T480 152T640 128L720 146L720 260L0 260Z" fill="#4c1f16" opacity=".85"/>
+    <path d="M0 202Q120 172 250 196Q360 214 470 190Q600 166 720 196L720 260L0 260Z" fill="#2a110b"/>
+    ${spears(30,300,214,18,74,-7)}${crowd(10,310,214,7,'#150a05')}${flag(70,112,102,cA,1)}${flag(205,96,118,cA,1,58)}${flag(140,132,82,cA,1,44)}
+    ${spears(420,690,214,18,74,7)}${crowd(410,712,214,7,'#150a05')}${flag(650,112,102,cB,-1)}${flag(515,96,118,cB,-1,58)}${flag(580,132,82,cB,-1,44)}
+    ${crows([[330,62,1],[372,48,.8],[402,76,.7]])}${ground('#110703')}`;break;
+  case 'holy':
+    defs=sky([0,'#241a0a'],[.5,'#8a6a2a'],[.85,'#e8cf86'],[1,'#f4e0a0']);
+    body=`${rays(360,40,28,520,.09,.035)}<circle cx="360" cy="40" r="160" fill="url(#bmSun)"/>${star(360,44,24,'#fff1bf')}${star(360,44,12,'#e2b94c')}
+    <path d="M0 176Q120 140 260 168T520 150T720 160L720 260L0 260Z" fill="#7a5a2a" opacity=".7"/>${castle(610,176,.55,'#5a4022','#f6d88a')}
+    <path d="M0 206Q160 184 330 204T720 200L720 260L0 260Z" fill="#3a2610"/>
+    ${spears(10,540,220,26,84,9)}${crowd(0,560,220,6.5,'#1e1208')}${flag(70,108,112,cA,1,54,(x,y)=>star(x,y,8,'#f6dd8a'))}${flag(230,98,122,cA,1,58,(x,y)=>star(x,y,8,'#f6dd8a'))}${flag(400,116,104,cA,1,50,(x,y)=>star(x,y,8,'#f6dd8a'))}
+    ${ground('#1c1006')}`;break;
+  case 'peace':
+    defs=sky([0,'#2a3848'],[.55,'#9a8a78'],[.85,'#ecc98e'],[1,'#f6dca4']);
+    body=`<circle cx="360" cy="206" r="190" fill="url(#bmSun)"/><circle cx="360" cy="206" r="62" fill="#fbe2a6" opacity=".9"/>
+    <path d="M0 178Q140 150 280 176T560 170T720 168L720 260L0 260Z" fill="#5a5a3a" opacity=".85"/>
+    <path d="M0 210Q150 192 300 214Q420 230 540 206Q640 190 720 208L720 260L0 260Z" fill="#2f2e18"/>
+    ${crows([[200,70,.9],[228,58,.7],[500,80,.8]],'#f4ead0')}
+    ${flag(150,104,118,cA,1,56)}${flag(570,104,118,cB,-1,56)}
+    ${sword(360,72,360,222,9)}<g>${(()=>{let s='';for(let i=0;i<18;i++){const a=Math.PI*2*i/18,x=360+Math.cos(a)*24,y=132+Math.sin(a)*24;s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="8" ry="3.4" transform="rotate(${f1(a*180/Math.PI+90+(i%2?25:-25))} ${f1(x)} ${f1(y)})" fill="${i%2?'#7d9a3a':'#5f7a2a'}"/>`;}return s;})()}</g>
+    ${ground('#1c1a0c')}`;break;
+  case 'wedding':
+    defs=sky([0,'#1e0f07'],[1,'#3e2414']);
+    body=`${[120,360,600].map(x=>`<path d="M${x-46} 176L${x-46} 70A46 46 0 0 1 ${x+46} 70L${x+46} 176Z" fill="url(#bmWin)"/><path d="M${x} 24L${x} 176M${x-46} 112H${x+46}" stroke="#2a160a" stroke-width="4"/>`).join('')}
+    ${[[200,cA],[520,cB]].map(([x,c])=>`<path d="M${x-26} 18H${x+26}V160L${x} 144L${x-26} 160Z" fill="${c}" stroke="#1a0f06" stroke-width="2"/><path d="M${x-26} 18H${x+26}V160L${x} 144L${x-26} 160Z" fill="url(#bmShade)"/><rect x="${x-30}" y="14" width="60" height="6" rx="3" fill="#a5781e"/><path d="M${x} 52l13 18-13 18-13-18z" fill="none" stroke="#e8cf8a" stroke-width="3"/><circle cx="${x}" cy="70" r="3.5" fill="#e8cf8a"/>`).join('')}
+    <path d="M230 30Q360 104 490 30" stroke="#4e6a24" stroke-width="7" fill="none"/>${[[262,52],[300,70],[340,80],[380,80],[420,70],[458,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#c8604a"/><circle cx="${x}" cy="${y}" r="2.4" fill="#f3d27a"/>`).join('')}
+    <circle cx="360" cy="140" r="90" fill="url(#bmSun)"/><circle cx="340" cy="140" r="34" fill="none" stroke="url(#bmGold)" stroke-width="10"/><circle cx="382" cy="140" r="34" fill="none" stroke="url(#bmGold)" stroke-width="10"/><path d="M352 110A34 34 0 0 1 374 116" stroke="url(#bmGold)" stroke-width="10" fill="none"/><path d="M318 122A30 30 0 0 1 330 110" stroke="#fff3c0" stroke-width="2.5" fill="none" opacity=".8"/>
+    <rect x="0" y="214" width="720" height="46" fill="#170a04"/>${candle(60,182)}${candle(104,192,22)}${candle(616,192,22)}${candle(660,182)}
+    ${[[150,236],[230,246],[300,230],[420,240],[480,228],[560,246],[640,234]].map(([x,y],j)=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="2.6" transform="rotate(${j*40} ${x} ${y})" fill="#d87a6a"/>`).join('')}`;break;
+  case 'birth':
+    defs=sky([0,'#0a1020'],[.6,'#1e2a48'],[1,'#3b3f5a']);
+    body=`${stars(70,7,160)}<circle cx="470" cy="56" r="120" fill="url(#bmCold)"/><path d="M470 6L476 50L520 56L476 62L470 112L464 62L420 56L464 50Z" fill="#fff6d6"/><circle cx="470" cy="56" r="6" fill="#fff"/>
+    <path d="M0 196Q120 160 260 186T520 178T720 190L720 260L0 260Z" fill="#141c30"/>${castle(190,196,.85,'#0b101c','#f4c46a')}
+    <path d="M0 230Q200 214 400 226T720 222L720 260L0 260Z" fill="#090d18"/>
+    <circle cx="560" cy="212" r="70" fill="url(#bmCand)"/><path d="M500 232A60 22 0 0 0 620 232" stroke="#6a4520" stroke-width="5" fill="none"/>
+    <path d="M512 198Q560 186 608 198L600 224Q560 232 520 224Z" fill="#6a4524" stroke="#2a1808" stroke-width="2"/><path d="M522 202Q560 192 598 202L594 214Q560 222 526 214Z" fill="${cA}"/><path d="M522 202Q560 192 598 202L594 214Q560 222 526 214Z" fill="url(#bmShade)"/><circle cx="536" cy="200" r="7" fill="#2a1b10"/>
+    ${candle(640,214,16)}`;break;
+  case 'death':
+    defs=sky([0,'#0e1118'],[1,'#2c3240']);
+    body=`<path d="M290 182L290 74A70 70 0 0 1 430 74L430 182Z" fill="url(#bmMoon)"/><path d="M360 6V182M290 110H430M325 30V182M395 30V182" stroke="#151820" stroke-width="5"/>
+    <path d="M290 182L430 182L540 260L180 260Z" fill="#dfe6f0" opacity=".07"/><circle cx="360" cy="64" r="60" fill="url(#bmSun)" opacity=".75"/>
+    <path d="M335 76L338 54L348 64L360 48L372 64L382 54L385 76Z" fill="#e2b94c" stroke="#6a4a12" stroke-width="1.5"/>
+    <rect x="0" y="200" width="720" height="60" fill="#0c0e14"/>
+    <rect x="190" y="186" width="340" height="30" fill="#3a3c44"/><rect x="180" y="210" width="360" height="12" fill="#2a2c32"/>
+    <path d="M200 186Q205 168 230 166H490Q515 168 520 186L528 214H192Z" fill="${cA}"/><path d="M200 186Q205 168 230 166H490Q515 168 520 186L528 214H192Z" fill="url(#bmShade)"/><path d="M196 204H524" stroke="#d8b25a" stroke-width="2"/>
+    ${sword(270,162,470,162,6)}<path d="M214 166L216 150L224 157L232 146L240 157L248 150L250 166Z" fill="#c9a040" stroke="#5a3a0a" stroke-width="1.2"/>
+    ${candle(130,150,56)}${candle(590,150,56)}`;break;
+  case 'alliance':
+    defs=sky([0,'#22344a'],[.55,'#7a98a8'],[.9,'#e4d2a2'],[1,'#efdcae']);
+    body=`<circle cx="360" cy="120" r="170" fill="url(#bmSun)" opacity=".7"/>
+    <path d="M0 190Q90 128 200 150Q260 166 300 196L300 260L0 260Z" fill="#4a4a32"/><path d="M720 190Q630 128 520 150Q460 166 420 196L420 260L720 260Z" fill="#4a4a32"/>
+    ${castle(150,156,.7,'#2a2416','#f2c060')}${flag(150,58,34,cA,1,40)}${castle(570,156,.7,'#2a2416','#f2c060')}${flag(570,58,34,cB,-1,40)}
+    <path d="M0 214Q360 196 720 214L720 260L0 260Z" fill="#2c2a18"/>
+    ${sword(300,70,430,190,6)}${sword(420,70,290,190,6)}${shieldP(330,138,1.25,cA)}${shieldP(390,138,1.25,cB)}
+    <path d="M296 176Q360 196 424 176L428 190Q360 210 292 190Z" fill="#c99a35" stroke="#6a4a12" stroke-width="1.5"/>
+    ${ground('#1a180c')}`;break;
+  case 'title':
+    defs=`<radialGradient id="bmSky" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#f2cf78"/><stop offset=".45" stop-color="#8a5a1e"/><stop offset="1" stop-color="#1c1007"/></radialGradient>`;
+    body=`${rays(360,120,32,500,.12,.04)}<circle cx="360" cy="124" r="150" fill="url(#bmSun)"/>
+    ${flag(70,60,170,cA,1,58)}${flag(650,60,170,cA,-1,58)}${laurel(250,222,-1)}${laurel(470,222,1)}
+    <ellipse cx="360" cy="200" rx="118" ry="28" fill="${cA}"/><ellipse cx="360" cy="200" rx="118" ry="28" fill="url(#bmShade)"/><path d="M246 204Q244 222 252 230M474 204Q476 222 468 230" stroke="#d8b25a" stroke-width="3" fill="none"/>
+    <path d="M282 178L272 86L312 128L336 66L360 112L384 66L408 128L448 86L438 178Z" fill="url(#bmGold)" stroke="#6a4a12" stroke-width="2.5"/>
+    ${[[272,86],[336,66],[384,66],[448,86]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#f3d27a" stroke="#6a4a12" stroke-width="1.5"/>`).join('')}<circle cx="360" cy="104" r="9" fill="#f3d27a" stroke="#6a4a12" stroke-width="1.5"/>
+    <rect x="280" y="156" width="160" height="24" rx="3" fill="#b88a2a" stroke="#6a4a12" stroke-width="2"/><circle cx="320" cy="168" r="6" fill="#a8242a"/><circle cx="360" cy="168" r="7" fill="#2a4a9a"/><circle cx="400" cy="168" r="6" fill="#2a7a4a"/>`;break;
+  case 'battle_won':
+    defs=sky([0,'#3a180c'],[.5,'#b8642a'],[.85,'#f0c27a'],[1,'#f6dca0']);
+    body=`${rays(360,86,26,500,.1,.04)}<circle cx="360" cy="86" r="160" fill="url(#bmSun)"/>
+    <path d="M0 190Q120 160 240 180L240 260L0 260Z" fill="#5a3216" opacity=".7"/><path d="M720 190Q600 160 480 180L480 260L720 260Z" fill="#5a3216" opacity=".7"/>
+    <path d="M90 260Q240 160 360 152Q480 160 630 260Z" fill="#26150a"/>
+    ${(()=>{let o='';for(let x=200;x<=520;x+=13){if(Math.abs(x-360)<26)continue;const y=f1((()=>{const L=x<360,X0=L?90:630,X1=L?240:480;let bt=0,bd=1e9;for(let t=0;t<=1;t+=.005){const xx=(1-t)*(1-t)*X0+2*t*(1-t)*X1+t*t*360;if(Math.abs(xx-x)<bd){bd=Math.abs(xx-x);bt=t;}}return (1-bt)*(1-bt)*260+2*bt*(1-bt)*160+bt*bt*152;})()+7),l=(x<360?-3:3);o+=`<line x1="${x}" y1="${y+6}" x2="${x+l}" y2="${f1(y-56-(x%3)*5)}" stroke="#120904" stroke-width="2"/><path d="M${f1(x+l-2.6)} ${f1(y-53-(x%3)*5)}L${x+l} ${f1(y-65-(x%3)*5)}L${f1(x+l+2.6)} ${f1(y-53-(x%3)*5)}Z" fill="#b59f70"/><circle cx="${x}" cy="${f1(y-3)}" r="6" fill="#120904"/><path d="M${x-8} ${f1(y+8)}Q${x} ${f1(y-6)} ${x+8} ${f1(y+8)}Z" fill="#120904"/>`;}return o;})()}
+    ${flag(360,40,114,cA,1,66)}
+    <line x1="520" y1="236" x2="652" y2="206" stroke="#2a1a0c" stroke-width="4"/><path d="M552 228Q580 206 612 214L606 234L618 246Q586 250 560 248Z" fill="${cB}" stroke="#1a0f06" stroke-width="1.5"/><path d="M552 228Q580 206 612 214L606 234L618 246Q586 250 560 248Z" fill="rgba(0,0,0,.3)"/><path d="M546 252l26 -22" stroke="#cdb47c" stroke-width="2"/>
+    ${ground('#160b04')}`;break;
+  case 'battle_lost':
+    defs=sky([0,'#110909'],[.55,'#4a1a14'],[1,'#7e3220']);
+    body=`<circle cx="560" cy="170" r="140" fill="url(#bmFire)" opacity=".7"/>
+    <g filter="url(#bmBlur)" fill="#3a2e2c" opacity=".6"><ellipse cx="140" cy="120" rx="120" ry="34"/><ellipse cx="330" cy="90" rx="150" ry="30"/><ellipse cx="560" cy="110" rx="140" ry="36"/><ellipse cx="250" cy="170" rx="160" ry="26"/></g>
+    <path d="M380 196Q520 150 720 172L720 260L380 260Z" fill="#2a100b"/>${crowd(470,712,190,5,'#1a0a06')}${spears(480,700,190,14,50,0)}${flag(560,118,72,cB,-1,46)}${flag(660,126,64,cB,-1,40)}
+    <path d="M0 214Q200 196 420 222T720 228L720 260L0 260Z" fill="#160806"/>
+    <path d="M196 240L214 108L222 110L206 240Z" fill="#2a180c"/><path d="M214 108L208 96L224 100Z" fill="#2a180c"/>
+    <path d="M222 120C248 112 262 136 286 128L280 150L300 176C276 186 262 162 226 172Z" fill="${cA}" stroke="#1a0f06" stroke-width="1.5"/><path d="M222 120C248 112 262 136 286 128L280 150L300 176C276 186 262 162 226 172Z" fill="rgba(0,0,0,.35)"/><path d="M250 132l10 22M270 140l-6 18" stroke="#160806" stroke-width="2"/>
+    <line x1="240" y1="238" x2="340" y2="228" stroke="#2a180c" stroke-width="5"/><path d="M340 228L352 220L350 232Z" fill="#9a8a6a"/>
+    ${shieldP(120,222,.9,cA)}<path d="M100 200L140 236" stroke="#160806" stroke-width="3"/>
+    ${crows([[260,56,1.1],[300,40,.9],[330,66,.8],[220,80,.7],[380,52,.6]],'#0a0504')}
+    ${[[120,200],[200,186],[350,206],[430,190],[600,210]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#ffae50"/>`).join('')}`;break;
+  case 'capture':
+    defs=sky([0,'#150b10'],[.55,'#5a2016'],[1,'#c85a24']);
+    body=`<circle cx="360" cy="180" r="230" fill="url(#bmFire)"/>
+    <g filter="url(#bmBlur)" fill="#2a1a18" opacity=".7"><ellipse cx="260" cy="70" rx="60" ry="40"/><ellipse cx="300" cy="30" rx="80" ry="30"/><ellipse cx="470" cy="60" rx="70" ry="36"/><ellipse cx="520" cy="20" rx="90" ry="26"/></g>
+    <path d="M0 214Q180 196 360 210T720 206L720 260L0 260Z" fill="#1c0c08"/>
+    ${castle(360,216,1.35,'#140b08','#ffb85a')}${flag(360,44,50,cA,1,56)}
+    <g stroke="#3a2412" stroke-width="3"><line x1="262" y1="216" x2="282" y2="160"/><line x1="276" y1="216" x2="296" y2="160"/>${[0,1,2,3,4].map(i=>`<line x1="${f1(265+i*4)}" y1="${f1(206-i*11)}" x2="${f1(279+i*4)}" y2="${f1(206-i*11)}"/>`).join('')}</g>
+    ${spears(20,230,226,12,64,4)}${crowd(0,240,226,6,'#120604')}${spears(500,700,226,12,64,-4)}${crowd(490,720,226,6,'#120604')}
+    ${[[300,120],[420,96],[460,150],[250,180]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#ffc060"/>`).join('')}`;break;
+  case 'vassal':
+    defs=sky([0,'#1c1008'],[1,'#3a2414']);
+    body=`${[80,200,520,640].map(x=>`<rect x="${x-17}" y="0" width="34" height="214" fill="#2e1d10"/><rect x="${x-17}" y="0" width="7" height="214" fill="#4a3220"/><rect x="${x-24}" y="22" width="48" height="10" fill="#4a3220"/>`).join('')}
+    ${[80,640].map(x=>`<circle cx="${x}" cy="96" r="44" fill="url(#bmCand)"/><path d="M${x-6} 104h12l-3 14h-6z" fill="#3a2412"/><path d="M${x} 80Q${x+9} 94 ${x} 104Q${x-9} 94 ${x} 80Z" fill="#ffc35a"/>`).join('')}
+    <circle cx="360" cy="110" r="120" fill="url(#bmSun)" opacity=".55"/>
+    <path d="M312 10H408V150L360 128L312 150Z" fill="${cA}" stroke="#1a0f06" stroke-width="2"/><path d="M312 10H408V150L360 128L312 150Z" fill="url(#bmShade)"/><rect x="306" y="6" width="108" height="7" rx="3" fill="#a5781e"/>
+    <rect x="270" y="186" width="180" height="14" fill="#4a3020"/><rect x="250" y="198" width="220" height="16" fill="#3a2416"/>
+    <path d="M328 186V108Q328 92 344 92H376Q392 92 392 108V186Z" fill="#160c06" stroke="#a5781e" stroke-width="2.5"/><path d="M318 186V140H336V186ZM384 186V140H402V186Z" fill="#160c06" stroke="#a5781e" stroke-width="2"/>
+    <path d="M330 214L390 214L440 260L280 260Z" fill="#7a1e16"/><path d="M336 214L384 214L428 260L292 260Z" fill="none" stroke="#c99a35" stroke-width="1.5" opacity=".7"/>
+    <rect x="0" y="214" width="280" height="46" fill="#170c05"/><rect x="440" y="214" width="280" height="46" fill="#170c05"/>
+    <g transform="translate(360 214) scale(1.5) translate(-370 -226)"><circle cx="372" cy="203" r="8" fill="#140a05"/><path d="M361 212Q350 226 354 240L342 250H394L386 238Q392 224 383 212Z" fill="${cB}"/><path d="M361 212Q350 226 354 240L342 250H394L386 238Q392 224 383 212Z" fill="rgba(0,0,0,.18)"/><path d="M364 214Q372 210 381 214" stroke="#e8cf8a" stroke-width="1.5" fill="none"/></g>
+    ${sword(318,222,408,222,5)}`;break;
+  default: defs=sky([0,'#2a1c10'],[1,'#6a4a28']);body=ground('#1a1008');}
+  return `<svg viewBox="0 0 720 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}
+  <radialGradient id="bmSun"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".75"/><stop offset=".5" stop-color="#f3b860" stop-opacity=".22"/><stop offset="1" stop-color="#f3b860" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bmCand"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb040" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bmCold"><stop offset="0" stop-color="#e8f0ff" stop-opacity=".5"/><stop offset="1" stop-color="#9ab0e0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bmFire"><stop offset="0" stop-color="#ffb24a" stop-opacity=".85"/><stop offset=".5" stop-color="#e0602a" stop-opacity=".35"/><stop offset="1" stop-color="#a02a14" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bmMoon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8d2e0"/><stop offset="1" stop-color="#4a5468"/></linearGradient>
+  <linearGradient id="bmWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d08a"/><stop offset="1" stop-color="#9a5226"/></linearGradient>
+  <linearGradient id="bmGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe39a"/><stop offset=".5" stop-color="#d4a23a"/><stop offset="1" stop-color="#8a5f12"/></linearGradient>
+  <linearGradient id="bmShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+  <radialGradient id="bmVig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+  <linearGradient id="bmFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#ead7a8" stop-opacity="0"/><stop offset="1" stop-color="#ead7a8" stop-opacity=".35"/></linearGradient>
+  <filter id="bmBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="bmTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .08  0 0 0 .55 0"/></filter>
+  <filter id="bmBrush" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .7  0 0 0 .22 -.04"/></filter>
+  </defs><rect width="720" height="260" fill="url(#bmSky)"/><rect width="720" height="260" filter="url(#bmBrush)" opacity=".55"/>${body}
+  <rect width="720" height="260" filter="url(#bmTex)" opacity=".38" style="mix-blend-mode:multiply"/><rect width="720" height="260" fill="url(#bmVig)"/><rect width="720" height="260" fill="url(#bmFade)"/>
+  <rect x="5" y="5" width="710" height="250" fill="none" stroke="#d8b25a" stroke-width="1.2" opacity=".55"/></svg>`;}
 
 // ---------- toasts ----------
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').appendChild(d);while($('#toasts').children.length>4)$('#toasts').firstChild.remove();setTimeout(()=>d.classList.add('out'),2800);setTimeout(()=>d.remove(),3400);}
@@ -3921,7 +4168,7 @@ let lastT=performance.now(),acc=0,lastMonth=-1,uiTimer=0;
 function setPaused(p){paused=p;renderClock();}
 function setSpeed(s){speed=s;if(paused)paused=false;renderClock();}
 function frame(now){const dt=Math.min(0.25,(now-lastT)/1000);lastT=now;
-  if(G&&!startMode&&!paused&&!modalOpen&&!B&&!asOpen&&!helpOpen){acc+=dt*SPEEDS[speed];let n=0;while(acc>=1&&n<40){acc-=1;n++;const t0=G.t;dayTick();if(G.t!==t0){renderTop();renderPanel();renderProvCard();save();}if(G.queue.length){acc=0;paused=true;renderClock();processQueue();break;}}
+  if(G&&!startMode&&!paused&&!modalOpen&&!B&&!asOpen&&!helpOpen){acc+=dt*SPEEDS[speed];let n=0;while(acc>=1&&n<40){acc-=1;n++;const t0=G.t;dayTick();if(G.t!==t0){renderTop();renderPanel();renderProvCard();save();}if(G.queue.length){acc=0;if(G.queue.some(q=>q.type!=='big')){paused=true;renderClock();}processQueue();break;}}
     if(n){renderClock();needDraw=true;uiTimer+=n;if(uiTimer>=10){uiTimer=0;if(tab==='army')renderPanel();}}}
   panKeys(dt);
   if(!B){if(R3.ok&&use3D)R3.render(now);else if(needDraw)drawMap();}requestAnimationFrame(frame);}
@@ -4271,7 +4518,7 @@ function afterLoad(){if(G.ui&&G.ui.sub){Object.assign(sub,G.ui.sub);}tab=(G.ui&&
 // ---------- slots, guard, device options ----------
 let curSlot=1,saveWarned=false;try{curSlot=+localStorage.getItem('cs-slot')||1;}catch(e){}
 const slotKey=n=>'crown-steel-save-3-'+n;
-function devOpt(){if(devOpt.v)return devOpt.v;let o={};try{o=JSON.parse(localStorage.getItem('cs-opt')||'{}');}catch(e){}devOpt.v=Object.assign({q:'auto',cap:30,low:false},o);return devOpt.v;}
+function devOpt(){if(devOpt.v)return devOpt.v;let o={};try{o=JSON.parse(localStorage.getItem('cs-opt')||'{}');}catch(e){}devOpt.v=Object.assign({q:'auto',cap:30,low:false,bigMo:'all'},o);return devOpt.v;}
 function saveSlot(n){if(!G||!G.started||G.flags.over)return;try{const s=JSON.stringify(G);localStorage.setItem(slotKey(n),s);if(n===curSlot&&!save.logged){save.logged=1;console.log('save size',s.length);}return true;}catch(e){if(!saveWarned){saveWarned=true;toast('האחסון במכשיר מלא. פתח תפריט > ייצוא כדי לשמור את המשחק.');}return false;}}
 function save(){saveSlot(curSlot);}
 function loadSave(n){let slot=n||curSlot;if(!n&&!slotInfo(slot)){for(const k of [1,2,3])if(slotInfo(k)){slot=k;break;}}try{let s=localStorage.getItem(slotKey(slot));if(!s&&slot===1)s=localStorage.getItem(SAVE_KEY);if(!s)return false;const old=G;G=JSON.parse(s);try{G.queue=G.queue||[];migrate();refreshOwn();curSlot=slot;localStorage.setItem('cs-slot',slot);return true;}catch(e){console.error(e);G=old;return false;}}catch(e){return false;}}
@@ -4376,7 +4623,7 @@ function provSheet(i){const p=PROV[i],o=R(G.own[i]),mine=o.id===G.player;const o
   return {title:p.n,body:b};}
 // ---------- settings menu ----------
 ACT.menuOpen=()=>{openAS(menuSheet,{});return null;};
-function menuSheet(){const G0=G;const d=devOpt();const slots=[1,2,3].map(slotInfo);const seg=(act,k,opts,cur)=>`<div class="sseg">${opts.map(([v,l,sb])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-args='${JSON.stringify([k,v])}'>${l}${sb?`<small>${sb}</small>`:''}</button>`).join('')}</div>`;const inGame=G0&&G0.started&&!startMode;return {title:'תפריט',body:`${inGame?`<section class="card"><h3>רמת קושי</h3>${seg('optSet','diff',DIFF.map((x,j)=>[j,x.n]),G.opt.diff)}<p class="hint">${DIFF[G.opt.diff].d}</p></section><section class="card"><h3>קרב</h3><div class="sfield"><h4>סיוע למפקד</h4>${seg('optSet','assist',[['full','מלא'],['mixed','חלקי'],['none','ללא']],G.opt.assist)}<p class="hint">מלא: המגן עולה לבד והמכות מכוונות. ללא: הכול בידיים שלך.</p></div><div class="sfield"><h4>הילוך איטי במבט פיקוד</h4>${seg('optSet','bSlow',[[true,'כן'],[false,'לא']],G.opt.bSlow)}</div><div class="sfield"><h4>קטלניות</h4>${seg('optSet','cas',[[.7,'מעטה'],[1,'רגילה'],[1.4,'גבוהה']],G.opt.cas)}<p class="hint">מכפילה את האבדות בקרבות.</p></div><div class="sfield"><h4>אש ידידותית</h4>${seg('optSet','ff',[[true,'פעילה'],[false,'כבויה']],G.opt.ff)}</div></section>`:''}<section class="card"><h3>איכות וסוללה</h3><div class="sfield"><h4>איכות תמונה בקרב</h4>${seg('devSet','q',[['auto','אוטומטי'],[0,'נמוכה'],[1,'בינונית'],[2,'גבוהה']],d.q)}</div><div class="sfield"><h4>קצב תמונות מרבי</h4>${seg('devSet','cap',[[30,'30'],[60,'60']],d.cap)}</div><div class="sfield"><h4>חיסכון בסוללה</h4>${seg('devSet','low',[[false,'כבוי'],[true,'פעיל']],d.low)}<p class="hint">מפחית עשן, גופות ועצים בקרב.</p></div></section><section class="card"><h3>שמירות</h3>${slots.map((s,j)=>{const n=j+1;return `<div class="crow2"><b>משבצת ${n}${curSlot===n?' · פעילה':''}</b><small>${s?esc(s.ruler)+' · '+s.date:'ריקה'}</small>${inGame?`<button class="link" data-act="saveTo" data-args="[${n}]">שמור</button>`:''}${s?`<button class="link" data-act="loadFrom" data-args="[${n}]">טען</button><button class="link" data-act="delSlot" data-args="[${n}]">מחק</button>`:''}</div>`;}).join('')}<div class="grid2">${inGame?btn('ייצוא לקוד','exportSave',[]):''}${btn('ייבוא מקוד','importSave',[])}</div></section>`};}
+function menuSheet(){const G0=G;const d=devOpt();const slots=[1,2,3].map(slotInfo);const seg=(act,k,opts,cur)=>`<div class="sseg">${opts.map(([v,l,sb])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-args='${JSON.stringify([k,v])}'>${l}${sb?`<small>${sb}</small>`:''}</button>`).join('')}</div>`;const inGame=G0&&G0.started&&!startMode;return {title:'תפריט',body:`${inGame?`<section class="card"><h3>רמת קושי</h3>${seg('optSet','diff',DIFF.map((x,j)=>[j,x.n]),G.opt.diff)}<p class="hint">${DIFF[G.opt.diff].d}</p></section><section class="card"><h3>קרב</h3><div class="sfield"><h4>סיוע למפקד</h4>${seg('optSet','assist',[['full','מלא'],['mixed','חלקי'],['none','ללא']],G.opt.assist)}<p class="hint">מלא: המגן עולה לבד והמכות מכוונות. ללא: הכול בידיים שלך.</p></div><div class="sfield"><h4>הילוך איטי במבט פיקוד</h4>${seg('optSet','bSlow',[[true,'כן'],[false,'לא']],G.opt.bSlow)}</div><div class="sfield"><h4>קטלניות</h4>${seg('optSet','cas',[[.7,'מעטה'],[1,'רגילה'],[1.4,'גבוהה']],G.opt.cas)}<p class="hint">מכפילה את האבדות בקרבות.</p></div><div class="sfield"><h4>אש ידידותית</h4>${seg('optSet','ff',[[true,'פעילה'],[false,'כבויה']],G.opt.ff)}</div></section>`:''}<section class="card"><h3>תצוגה</h3><div class="sfield"><h4>חלונות לרגעים גדולים</h4>${seg('devSet','bigMo',[['all','הכול'],['imp','רק חשובים'],['off','כבוי']],d.bigMo)}<p class="hint">חלון מאויר למלחמה, שלום, חתונה, לידה, מות השליט ותואר חדש. "רק חשובים" מדלג על לידות, בריתות וכיבוש מחוזות.</p></div></section><section class="card"><h3>איכות וסוללה</h3><div class="sfield"><h4>איכות תמונה בקרב</h4>${seg('devSet','q',[['auto','אוטומטי'],[0,'נמוכה'],[1,'בינונית'],[2,'גבוהה']],d.q)}</div><div class="sfield"><h4>קצב תמונות מרבי</h4>${seg('devSet','cap',[[30,'30'],[60,'60']],d.cap)}</div><div class="sfield"><h4>חיסכון בסוללה</h4>${seg('devSet','low',[[false,'כבוי'],[true,'פעיל']],d.low)}<p class="hint">מפחית עשן, גופות ועצים בקרב.</p></div></section><section class="card"><h3>שמירות</h3>${slots.map((s,j)=>{const n=j+1;return `<div class="crow2"><b>משבצת ${n}${curSlot===n?' · פעילה':''}</b><small>${s?esc(s.ruler)+' · '+s.date:'ריקה'}</small>${inGame?`<button class="link" data-act="saveTo" data-args="[${n}]">שמור</button>`:''}${s?`<button class="link" data-act="loadFrom" data-args="[${n}]">טען</button><button class="link" data-act="delSlot" data-args="[${n}]">מחק</button>`:''}</div>`;}).join('')}<div class="grid2">${inGame?btn('ייצוא לקוד','exportSave',[]):''}${btn('ייבוא מקוד','importSave',[])}</div></section>`};}
 
 for(const nm of ['warOpen','marryOpen']){const f0=ACT[nm];ACT[nm]=(...a)=>{closeAS();return f0(...a);};}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chip,.lock,.trait.wound');if(c){const r=c.getBoundingClientRect();showTip(tipFor(c),r.left,r.bottom+4,c);}});
@@ -4400,8 +4647,11 @@ function postBattle(it,res,ctx,m){const nobles=res.won?battleNobles(it,res,ctx,0
 function renderPost(){const P=POST,res=P.res,ctx=P.ctx,it=P.it;let rt=0;for(const k in (res.routedE||{}))rt+=res.routedE[k];const canChase=res.won&&rt>0&&!P.chased&&!ctx.duel&&!ctx.skirmish;const total=P.nobles.reduce((s,p)=>s+prisonerVal(p),0);
   const table=P.nobles.length?`<div><b>שבויים לכופר</b>${P.nobles.map(p=>`<div class="ransom"><span>${esc(p.n)}</span><b>${prisonerVal(p)} זהב</b></div>`).join('')}</div>`:'';
   const sum=(L)=>{let t=0;for(const k of TK)t+=L[k]||0;return t;};
-  showModal(`<h2>${res.won?'ניצחון!':'תבוסה'}</h2><p>${esc(P.m||'')}</p>${P.extra?`<p>${esc(P.extra)}</p>`:''}${ctx.duel?'':`<div class="loss"><div><b>אבדותיך</b><span>${fmt(sum(res.lossP))}</span></div><div><b>אבדות האויב</b><span>${fmt(sum(res.lossE))}</span></div></div>`}${table}
-   <div class="mact col">${canChase?`<button class="btn gold" data-post="chase" data-tip="${esc(Tp('מרדף','הורגים עוד רבים ולוכדים שבויים. יש סיכון למארב.'))}">רדוף אחריהם</button><button class="btn" data-post="spare" data-tip="${esc(Tp('חסד','+10 יוקרה, והאויב זוכר לך את זה.'))}">הנח להם לברוח</button>`:''}${P.nobles.length?`<button class="btn" data-post="ransom">גבה כופר על כולם (+${total} זהב)</button>`:''}${!canChase?`<button class="btn ${P.nobles.length?'':'gold'}" data-post="close">${P.nobles.length?'שלח אותם לצינוק':'המשך'}</button>`:''}</div>`,res.won?'win':'dark');void it;}
+  const foe=it.kind==='war'?it.enemy:it.kind==='assault'?G.own[it.prov]:null;
+  const bk=bmLevel()!=='off'&&!ctx.duel&&foe&&G.realms[foe]?(it.kind==='assault'&&res.won?'capture':res.won?'battle_won':'battle_lost'):null;
+  const bmH=bk?`${bmTop(bk,[G.player,foe])}<div class="bm-body">`:'',bmE=bk?'</div>':'';
+  showModal(`${bmH}<h2>${res.won?'ניצחון!':'תבוסה'}</h2>${bk?`<p class="bm-sub">${esc(dateStr(G.t))} · ${esc(ctx.title||'')}</p>${bmWho(bk,[G.player,foe])}`:''}<p${bk?' class="bm-text"':''}>${esc(P.m||'')}</p>${P.extra?`<p>${esc(P.extra)}</p>`:''}${ctx.duel?'':`<div class="loss"><div><b>אבדותיך</b><span>${fmt(sum(res.lossP))}</span></div><div><b>אבדות האויב</b><span>${fmt(sum(res.lossE))}</span></div></div>`}${table}
+   <div class="mact col">${canChase?`<button class="btn gold" data-post="chase" data-tip="${esc(Tp('מרדף','הורגים עוד רבים ולוכדים שבויים. יש סיכון למארב.'))}">רדוף אחריהם</button><button class="btn" data-post="spare" data-tip="${esc(Tp('חסד','+10 יוקרה, והאויב זוכר לך את זה.'))}">הנח להם לברוח</button>`:''}${P.nobles.length?`<button class="btn" data-post="ransom">גבה כופר על כולם (+${total} זהב)</button>`:''}${!canChase?`<button class="btn ${P.nobles.length?'':'gold'}" data-post="close">${P.nobles.length?'שלח אותם לצינוק':'המשך'}</button>`:''}</div>${bmE}`,(res.won?'win':'dark')+(bk?' big':''));void it;}
 function postClick(k){const P=POST;if(!P)return;if(k==='chase'||k==='spare'){const r=k==='chase'?pursue(P.it,P.res,P.ctx):spare(P.it,P.ctx);P.extra=r.msg;P.nobles=P.nobles.concat(r.pr);P.chased=true;refreshOwn();renderAll();save();renderPost();return;}
   if(k==='ransom'){let g=0;for(const p of P.nobles){g+=prisonerVal(p);G.prisoners=G.prisoners.filter(x=>x!==p);}G.gold+=g;toast(`נגבו ${g} זהב כופר.`);P.nobles=[];renderPost();save();renderAll();return;}
   if(k==='close'){POST=null;closeModal();processQueue();renderAll();save();}}
