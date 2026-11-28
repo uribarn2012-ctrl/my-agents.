@@ -1,0 +1,85 @@
+namespace = kings_book
+
+# 1 - the table of contents
+kings_book.1 = {
+	type = character_event
+	title = kings_book.1.t
+	desc = kings_book.1.desc
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = root
+	option = { name = kings_book.1.a trigger_event = kings_book.10 }
+	option = { name = kings_book.1.b trigger_event = kings_book.20 }
+	option = { name = kings_book.1.c trigger_event = kings_book.30 }
+	option = { name = kings_book.1.d trigger_event = kings_book.40 }
+	option = { name = kings_book.1.e trigger_event = kings_book.50 }
+	option = { name = kings_book.1.f trigger_event = kings_book.60 }
+	option = { name = kings_book.close }
+}
+
+kings_book.10 = {
+	type = character_event
+	title = kings_book.10.t
+	desc = kings_book.10.desc
+	theme = stewardship
+	override_background = { reference = market }
+	left_portrait = root
+	option = { name = kings_book.back trigger_event = kings_book.1 }
+	option = { name = kings_book.close }
+}
+
+kings_book.20 = {
+	type = character_event
+	title = kings_book.20.t
+	desc = kings_book.20.desc
+	theme = realm
+	override_background = { reference = throne_room }
+	left_portrait = root
+	option = { name = kings_book.back trigger_event = kings_book.1 }
+	option = { name = kings_book.close }
+}
+
+kings_book.30 = {
+	type = character_event
+	title = kings_book.30.t
+	desc = kings_book.30.desc
+	theme = martial
+	override_background = { reference = armory }
+	left_portrait = root
+	option = { name = kings_book.back trigger_event = kings_book.1 }
+	option = { name = kings_book.close }
+}
+
+kings_book.40 = {
+	type = character_event
+	title = kings_book.40.t
+	desc = kings_book.40.desc
+	theme = diplomacy
+	override_background = { reference = council_chamber }
+	left_portrait = root
+	option = { name = kings_book.back trigger_event = kings_book.1 }
+	option = { name = kings_book.close }
+}
+
+kings_book.50 = {
+	type = character_event
+	title = kings_book.50.t
+	desc = kings_book.50.desc
+	theme = intrigue
+	override_background = { reference = council_chamber }
+	left_portrait = root
+	option = { name = kings_book.back trigger_event = kings_book.1 }
+	option = { name = kings_book.close }
+}
+
+kings_book.60 = {
+	type = character_event
+	title = kings_book.60.t
+	desc = kings_book.60.desc
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = root
+	option = { name = kings_book.back trigger_event = kings_book.1 }
+	option = { name = kings_book.close }
+}
+

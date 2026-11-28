@@ -1,0 +1,16 @@
+# The King's Book - a guide you can open at any time
+kings_book_open_decision = {
+	decision_group_type = decisions
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_realm.dds"
+	}
+	is_shown = {
+		is_ai = no
+	}
+	effect = {
+		trigger_event = kings_book.1
+	}
+	ai_check_interval = 0
+	ai_potential = { always = no }
+	ai_will_do = { base = 0 }
+}
