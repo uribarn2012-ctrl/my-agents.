@@ -1,0 +1,193 @@
+# Builds the King's Book mod (Hebrew) - run: python build.py
+# CK3 can't do right-to-left text, so every Hebrew line is stored reversed
+# ("visual order") and wrapped by hand, so the game never wraps it itself.
+import re, os, sys
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kings_book')
+W = 46  # max characters per line
+BS = chr(92) + 'n'  # the two characters \n that CK3 reads as a new line
+
+def vis(t):
+    # bidi: Latin runs keep their order, everything else is right-to-left
+    toks = re.findall(r"[A-Za-z0-9](?:[A-Za-z0-9 .'+-]*[A-Za-z0-9])?|.", t)
+    mirror = str.maketrans('()[]', ')(][')
+    out = [x if re.match(r'[A-Za-z0-9]', x) else x.translate(mirror) for x in toks]
+    return ''.join(reversed(out))
+
+def wrap(t, width=None):
+    width = width or W
+    lines, cur = [], ''
+    # never break a line inside an English name like "Crown Authority"
+    for w in re.split(r"(?<![A-Za-z0-9(]) | (?![A-Za-z0-9(])", t):
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur); cur = w
+        else:
+            cur = (cur + ' ' + w).strip()
+    if cur: lines.append(cur)
+    return lines
+
+def para(t, fmt=None, width=None):
+    """one paragraph -> visual lines joined with \\n; fmt e.g. 'N' (red) 'P' (green) 'bold'"""
+    ls = [vis(l) for l in wrap(t, width)]
+    if fmt:
+        ls = ['#' + fmt + ' ' + l + '#!' for l in ls]
+    return BS.join(ls)
+
+def text(*paras):
+    out = []
+    for p in paras:
+        if isinstance(p, tuple): out.append(para(p[1], p[0]))
+        else: out.append(para(p))
+    return (BS + BS).join(out)
+
+LOC = {}
+def L(k, v): LOC[k] = v
+
+# ---------- decision ----------
+L('kings_book_open_decision', vis('פתח את ספר המלך'))
+# the decision panel is narrow, so these two wrap shorter
+L('kings_book_open_decision_desc', para('מדריך שבודק את הממלכה שלך עכשיו ואומר לך מה לתקן.', width=30))
+L('kings_book_open_decision_tooltip', para('פותח את הספר. לא עולה כלום ולא משנה כלום.', width=30))
+L('kings_book_open_decision_confirm', vis('פתח'))
+L('kings_book.close', vis('סגור את הספר'))
+L('kings_book.back', vis('חזרה לתוכן העניינים'))
+
+# ---------- contents ----------
+L('kings_book.1.t', vis('ספר המלך'))
+L('kings_book.1.desc', text(
+    'כל מלך גדול היה צריך מורה. הספר הזה בודק את הממלכה שלך כמו שהיא עכשיו, ומראה לך מה לא בסדר, איפה ללחוץ ולמה.',
+    'בחר פרק. אדום = צריך לתקן. ירוק = הכול טוב.'))
+for k, t in [('a', 'איך משיגים יותר זהב?'), ('b', 'איך הופכים לממלכה הכי חזקה?'), ('c', 'איך בונים צבא חזק?'),
+             ('d', 'נישואים ושושלת'), ('e', 'איך שומרים על נאמנות הווסלים?'), ('f', 'איך מחזקים את הדמות שלי?')]:
+    L('kings_book.1.' + k, vis(t))
+
+# ---------- live checks: (key, trigger, red text, green text or None) ----------
+GOLD = [
+ ('debt', 'gold < 0',
+  'יש לך חוב! כשאתה בחוב הווסלים והחצר פחות אוהבים אותך, ויש לך פחות חיילים. פזר צבאות שלא צריך, ואל תבנה עד שתצא מהחוב.', None),
+ ('steward', 'exists = cp:councillor_steward cp:councillor_steward = { NOT = { is_performing_council_task = task_collect_taxes } NOT = { is_performing_council_task = task_develop_county } }',
+  'ה-Steward שלך לא אוסף מסים. פתח את Council, לחץ על ה-Steward ובחר Collect Taxes.',
+  'ה-Steward שלך עובד. טוב.'),
+ ('nosteward', 'NOT = { exists = cp:councillor_steward }',
+  'אין לך Steward! פתח את Council ומנה מישהו עם Stewardship גבוה.', None),
+ ('domain', 'domain_limit_available < 0',
+  'אתה מחזיק בעצמך יותר אחוזות ממה שמותר לך (Domain Limit). זה מוריד את ההכנסה שלך, והווסלים כועסים. תן חלק מהאדמות לווסלים - הם ישלמו לך מס.',
+  'מספר האחוזות שאתה מחזיק בעצמך בסדר.'),
+ ('build', 'exists = capital_county capital_county.title_province = { free_building_slots > 0 }',
+  'יש מקום ריק לבניין בבירה שלך. לחץ על הבירה במפה ובחר מקום ריק לבניין. בניינים מחזירים את עצמם עם הזמן.',
+  'אין מקום ריק לבניין בבירה. טוב.'),
+ ('army', 'is_at_war = no any_army = { always = yes }',
+  'יש לך צבא מגויס בזמן שלום! צבא מגויס עולה הרבה כסף כל חודש. פתח את Military ופזר אותו.', None),
+ ('poor', 'gold >= 0 gold < 100',
+  'יש לך מעט זהב. אל תבזבז על חגיגות עד שתתחזק.', None),
+]
+REALM = [
+ ('claim', 'exists = cp:councillor_court_chaplain cp:councillor_court_chaplain = { NOT = { is_performing_council_task = task_fabricate_claim } }',
+  'הכומר שלך (Court Chaplain) לא מייצר תביעות. בלי תביעה אין סיבה למלחמה. ב-Council תן לו Fabricate Claim on County ובחר מחוז שכן.',
+  'הכומר מייצר תביעה. כשהיא מוכנה - הכרז מלחמה.'),
+ ('partition', 'OR = { has_realm_law = partition_succession_law has_realm_law = high_partition_succession_law }',
+  'חוק הירושה שלך מחלק את הממלכה בין הבנים כשאתה מת. ב-Realm בדוק את Succession Law ושנה כשאפשר.', None),
+ ('crown', 'has_realm_law = crown_authority_0',
+  'השליטה שלך בווסלים חלשה מאוד (Crown Authority). ב-Realm העלה אותה כשיש לך מספיק יוקרה.', None),
+ ('allies', 'NOT = { any_ally = { always = yes } }',
+  'אין לך אף בעל ברית. חתן בן משפחה עם שליט אחר, ואז בקש ממנו ברית.',
+  'יש לך בעלי ברית. טוב.'),
+ ('heir', 'NOT = { exists = player_heir }',
+  'אין לך יורש! אם תמות בלי יורש מהשושלת - המשחק נגמר. התחתן ותביא ילדים.', None),
+ ('domain2', 'domain_limit_available > 1',
+  'יש לך מקום לעוד אחוזות משלך (Domain Limit). כבוש אדמות והחזק אותן בעצמך.', None),
+]
+VASSALS = [
+ ('angry', 'any_vassal = { opinion = { target = root value < 0 } }',
+  'יש ווסלים שלא אוהבים אותך. העבר את העכבר על כל ווסל כדי לראות למה. מושב ב-Council, תואר או מתנה משפרים דעה.',
+  'כל הווסלים שלך מרוצים. טוב.'),
+ ('faction', 'any_targeting_faction = { always = yes }',
+  'יש פלג (Faction) נגדך! פתח את חלון Factions. אם הוא יתחזק מדי הוא ישלח לך דרישה, ואם תסרב - מלחמה.',
+  'אין פלגים נגדך. טוב.'),
+ ('spy', 'exists = cp:councillor_spymaster cp:councillor_spymaster = { NOT = { is_performing_council_task = task_find_secrets } }',
+  'המרגל שלך (Spymaster) לא מחפש סודות. סוד על ווסל מסוכן נותן לך כוח עליו. ב-Council תן לו Find Secrets.', None),
+]
+CHAR = [
+ ('nolife', 'NOT = { has_lifestyle = diplomacy_lifestyle } NOT = { has_lifestyle = martial_lifestyle } NOT = { has_lifestyle = stewardship_lifestyle } NOT = { has_lifestyle = intrigue_lifestyle } NOT = { has_lifestyle = learning_lifestyle } NOT = { has_lifestyle = wanderer_lifestyle }',
+  'לא בחרת סגנון חיים (Lifestyle)! פתח את חלון Lifestyle ובחר אחד. בלי זה אתה מפסיד בונוסים לכל החיים.',
+  'יש לך סגנון חיים. טוב.'),
+ ('stress', 'stress >= 100',
+  'הלחץ (Stress) שלך גבוה! עוד לחץ ישבור את הדמות. בחר אפשרויות שמתאימות לתכונות שלך.',
+  'הלחץ שלך בשליטה. טוב.'),
+]
+
+OK = {  # "all good" conditions that need more than NAND of the bad one
+ 'steward': 'exists = cp:councillor_steward cp:councillor_steward = { OR = { is_performing_council_task = task_collect_taxes is_performing_council_task = task_develop_county } }',
+ 'claim': 'exists = cp:councillor_court_chaplain cp:councillor_court_chaplain = { is_performing_council_task = task_fabricate_claim }',
+}
+
+def checks(prefix, items):
+    blocks = []
+    for k, trig, red, green in items:
+        L(f'{prefix}.{k}.bad', para(red, 'N') + BS + BS)
+        blocks.append(f'\t\ttriggered_desc = {{ trigger = {{ {trig} }} desc = {prefix}.{k}.bad }}')
+        if green:
+            L(f'{prefix}.{k}.ok', para(green, 'P') + BS + BS)
+            okt = OK.get(k, f'NAND = {{ {trig} }}')
+            blocks.append(f'\t\ttriggered_desc = {{ trigger = {{ {okt} }} desc = {prefix}.{k}.ok }}')
+    return '\n'.join(blocks)
+
+CH = [
+ (10, 'stewardship', 'market', 'פרק 1: זהב', GOLD, [
+   'הזהב מגיע מהמחוזות שאתה מחזיק בעצמך ומהמסים של הווסלים.',
+   'עוד דרכים: שבויים במלחמה - בקש עליהם כופר. סגנון החיים Stewardship עם Wealth נותן יותר כסף לכל החיים.']),
+ (20, 'realm', 'throne_room', 'פרק 2: הממלכה החזקה', REALM, [
+   'ממלכה חזקה צריכה שלושה דברים: עוד אדמות, חוק ירושה שלא מפרק אותה כשאתה מת, ושליט חזק.',
+   'כשיותר מחצי מהמחוזות של דוכסות או ממלכה נמצאים בממלכה שלך (שלך או של הווסלים שלך), אפשר ליצור אותה: לחץ על התואר ואז Create Title. דוכסות עולה 250 זהב, ממלכה 500.',
+   'לפני מלחמה תסתכל במסך המלחמה: הוא מראה את הצבא שלך מול שלהם.']),
+ (30, 'martial', 'armory', 'פרק 3: צבא חזק', [], [
+   'לצבא יש שלושה חלקים: איכרים (Levies) - זולים וחלשים. חיילים מקצועיים (Men-at-Arms) - הם מנצחים קרבות. אבירים (Knights) - הלוחמים הכי טובים שלך.',
+   'גייס Men-at-Arms במסך Military. כל סוג חזק נגד סוגים מסוימים וחלש נגד אחרים - קרא את ההסבר לפני שאתה בוחר.',
+   'בחר מפקד עם Martial גבוה. הזמן לחצר שלך לוחמים עם Prowess גבוה - הם יהיו האבירים שלך.',
+   'אל תתקוף דרך נהר או מהים - זה חיסרון גדול. הרים ויערות עוזרים למגן.',
+   'אסוף את כל הצבא למקום אחד ותילחם עם הצבא הגדול. הרבה צבאות קטנים מפסידים אחד אחד.',
+   'ב-Council תן ל-Marshal את Train Commanders או Organize Army.']),
+ (40, 'diplomacy', 'council_chamber', 'פרק 4: נישואים ושושלת', [], [
+   'נישואים הם הכלי הכי חזק לשלום. כשבן משפחה שלך מתחתן עם משפחה של שליט אחר, אפשר לבקש ממנו ברית.',
+   'בחר בן או בת זוג עם כישורים ותכונות טובים - חלק מהתכונות עוברות לילדים.',
+   'קליק ימני על דמות ואז Arrange Marriage, או Find Spouse במסך המשפחה. בן זוג בדרגה גבוהה נותן יוקרה, אבל המשפחה שלו יכולה לסרב אם אתה חלש.',
+   'חנך את היורש: קליק ימני על הילד ואז Educate Child, ובחר מורה עם כישור גבוה.',
+   'תמיד תדאג שיהיה לפחות יורש אחד מהשושלת, ועדיף שניים.']),
+ (50, 'intrigue', 'council_chamber', 'פרק 5: ווסלים נאמנים', VASSALS, [
+   'ווסלים הם האצילים שמתחתיך. הם נותנים לך מסים וחיילים. ווסלים כועסים מצטרפים לפלגים ומורדים.',
+   'פחד (Dread) וצבא חזק גורמים לווסלים לחשוב פעמיים לפני מרד.']),
+ (60, 'learning', 'study', 'פרק 6: הדמות שלך', CHAR, [
+   'יוקרה (Prestige) היא כבוד. מקבלים אותה מניצחונות, תארים גדולים וחגיגות.',
+   'אדיקות (Piety) היא המעמד שלך מול הדת. מקבלים אותה ממעשים דתיים ועלייה לרגל.',
+   'כמעט לכל מילה במשחק יש הסבר. העבר את העכבר עליה וחכה.']),
+]
+
+ev = ['namespace = kings_book', '',
+      'kings_book.1 = {', '\ttype = character_event', '\ttitle = kings_book.1.t', '\tdesc = kings_book.1.desc',
+      '\ttheme = learning', '\toverride_background = { reference = study }', '\tleft_portrait = root']
+for i, k in enumerate('abcdef'):
+    ev.append(f'\toption = {{ name = kings_book.1.{k} trigger_event = kings_book.{(i+1)*10} }}')
+ev += ['\toption = { name = kings_book.close }', '}', '']
+for n, theme, bg, title, chk, tips in CH:
+    pre = f'kings_book.{n}'
+    L(pre + '.t', vis(title))
+    if chk:
+        L(pre + '.now', para('מה המצב שלך עכשיו:', 'bold') + BS + BS)
+        L(pre + '.tips', para('עוד עצות:', 'bold') + BS + BS + text(*tips))
+        desc = f'\tdesc = {{\n\t\tdesc = {pre}.now\n{checks(pre, chk)}\n\t\tdesc = {pre}.tips\n\t}}'
+    else:
+        L(pre + '.desc', text(*tips))
+        desc = f'\tdesc = {pre}.desc'
+    ev += [f'{pre} = {{', '\ttype = character_event', f'\ttitle = {pre}.t', desc, f'\ttheme = {theme}',
+           f'\toverride_background = {{ reference = {bg} }}', '\tleft_portrait = root',
+           '\toption = { name = kings_book.back trigger_event = kings_book.1 }',
+           '\toption = { name = kings_book.close }', '}', '']
+
+def w(rel, s):
+    p = os.path.join(OUT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf-8-sig', newline='\n').write(s)
+w('events/kings_book_events.txt', '\n'.join(ev))
+w('localization/english/kings_book_l_english.yml',
+  'l_english:\n' + ''.join(f' {k}:0 "{v}"\n' for k, v in LOC.items()))
+assert '"' not in ''.join(LOC.values())
+print('built', len(LOC), 'texts')

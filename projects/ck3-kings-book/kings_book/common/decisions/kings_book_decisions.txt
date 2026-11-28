@@ -1,4 +1,4 @@
-# The King's Book - a guide you can open at any time
+﻿# The King's Book - a guide you can open at any time
 kings_book_open_decision = {
 	decision_group_type = decisions
 	picture = {
