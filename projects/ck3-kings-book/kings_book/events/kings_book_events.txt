@@ -22,8 +22,9 @@ kings_book.10 = {
 	desc = {
 		desc = kings_book.10.now
 		triggered_desc = { trigger = { gold < 0 } desc = kings_book.10.debt.bad }
-		triggered_desc = { trigger = { monthly_character_income < 0 } desc = kings_book.10.income.bad }
-		triggered_desc = { trigger = { NAND = { monthly_character_income < 0 } } desc = kings_book.10.income.ok }
+		triggered_desc = { trigger = { monthly_character_income < monthly_character_expenses } desc = kings_book.10.income.bad }
+		triggered_desc = { trigger = { monthly_character_income < monthly_character_expenses } desc = kings_book.10.income2.bad }
+		triggered_desc = { trigger = { NAND = { monthly_character_income < monthly_character_expenses } } desc = kings_book.10.income2.ok }
 		triggered_desc = { trigger = { exists = cp:councillor_steward cp:councillor_steward = { NOT = { is_performing_council_task = task_collect_taxes } NOT = { is_performing_council_task = task_develop_county } } } desc = kings_book.10.steward.bad }
 		triggered_desc = { trigger = { exists = cp:councillor_steward cp:councillor_steward = { OR = { is_performing_council_task = task_collect_taxes is_performing_council_task = task_develop_county } } } desc = kings_book.10.steward.ok }
 		triggered_desc = { trigger = { NOT = { exists = cp:councillor_steward } } desc = kings_book.10.nosteward.bad }
