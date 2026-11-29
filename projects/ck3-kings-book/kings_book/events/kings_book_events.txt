@@ -22,6 +22,8 @@ kings_book.10 = {
 	desc = {
 		desc = kings_book.10.now
 		triggered_desc = { trigger = { gold < 0 } desc = kings_book.10.debt.bad }
+		triggered_desc = { trigger = { monthly_character_income < 0 } desc = kings_book.10.income.bad }
+		triggered_desc = { trigger = { NAND = { monthly_character_income < 0 } } desc = kings_book.10.income.ok }
 		triggered_desc = { trigger = { exists = cp:councillor_steward cp:councillor_steward = { NOT = { is_performing_council_task = task_collect_taxes } NOT = { is_performing_council_task = task_develop_county } } } desc = kings_book.10.steward.bad }
 		triggered_desc = { trigger = { exists = cp:councillor_steward cp:councillor_steward = { OR = { is_performing_council_task = task_collect_taxes is_performing_council_task = task_develop_county } } } desc = kings_book.10.steward.ok }
 		triggered_desc = { trigger = { NOT = { exists = cp:councillor_steward } } desc = kings_book.10.nosteward.bad }
@@ -36,6 +38,7 @@ kings_book.10 = {
 	theme = stewardship
 	override_background = { reference = market }
 	left_portrait = root
+	option = { name = kings_book.10.fix.steward trigger = { exists = cp:councillor_steward cp:councillor_steward = { NOT = { is_performing_council_task = task_collect_taxes } NOT = { is_performing_council_task = task_develop_county } } } cp:councillor_steward = { set_council_task = { task_type = task_collect_taxes target = root } } trigger_event = kings_book.10 }
 	option = { name = kings_book.back trigger_event = kings_book.1 }
 	option = { name = kings_book.close }
 }
@@ -58,6 +61,7 @@ kings_book.20 = {
 	theme = realm
 	override_background = { reference = throne_room }
 	left_portrait = root
+	option = { name = kings_book.20.fix.claim trigger = { exists = cp:councillor_court_chaplain cp:councillor_court_chaplain = { NOT = { is_performing_council_task = task_fabricate_claim } } exists = capital_county capital_county = { any_neighboring_county = { NOT = { holder.top_liege = root.top_liege } NOT = { root = { has_claim_on = prev } } } } } capital_county = { random_neighboring_county = { limit = { NOT = { holder.top_liege = root.top_liege } NOT = { root = { has_claim_on = prev } } } save_scope_as = kb_claim_target } } cp:councillor_court_chaplain = { set_council_task = { task_type = task_fabricate_claim target = scope:kb_claim_target.title_province } } trigger_event = kings_book.20 }
 	option = { name = kings_book.back trigger_event = kings_book.1 }
 	option = { name = kings_book.close }
 }

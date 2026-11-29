@@ -65,6 +65,9 @@ for k, t in [('a', 'איך משיגים יותר זהב?'), ('b', 'איך הופ
 GOLD = [
  ('debt', 'gold < 0',
   'יש לך חוב! כשאתה בחוב הווסלים והחצר פחות אוהבים אותך, ויש לך פחות חיילים. פזר צבאות שלא צריך, ואל תבנה עד שתצא מהחוב.', None),
+ ('income', 'monthly_character_income < 0',
+  'אתה מפסיד זהב כל חודש! הסיבה הכי נפוצה: חיילים מקצועיים (Men-at-Arms). הם עולים כסף גם כשהצבא לא מגויס (Unraised). פתח את Military, ומחק (Disband) יחידה אחת או שתיים עד שההכנסה חיובית.',
+  'ההכנסה החודשית שלך חיובית. טוב.'),
  ('steward', 'exists = cp:councillor_steward cp:councillor_steward = { NOT = { is_performing_council_task = task_collect_taxes } NOT = { is_performing_council_task = task_develop_county } }',
   'ה-Steward שלך לא אוסף מסים. פתח את Council, לחץ על ה-Steward ובחר Collect Taxes.',
   'ה-Steward שלך עובד. טוב.'),
@@ -162,6 +165,17 @@ CH = [
    'כמעט לכל מילה במשחק יש הסבר. העבר את העכבר עליה וחכה.']),
 ]
 
+
+# ---------- quick-fix buttons: chapter -> (key, trigger, effect, label) ----------
+FIX = {
+ 10: [('steward', 'exists = cp:councillor_steward cp:councillor_steward = { NOT = { is_performing_council_task = task_collect_taxes } NOT = { is_performing_council_task = task_develop_county } }',
+       'cp:councillor_steward = { set_council_task = { task_type = task_collect_taxes target = root } }',
+       'תקן: ה-Steward יאסוף מסים')],
+ 20: [('claim', 'exists = cp:councillor_court_chaplain cp:councillor_court_chaplain = { NOT = { is_performing_council_task = task_fabricate_claim } } exists = capital_county capital_county = { any_neighboring_county = { NOT = { holder.top_liege = root.top_liege } NOT = { root = { has_claim_on = prev } } } }',
+       'capital_county = { random_neighboring_county = { limit = { NOT = { holder.top_liege = root.top_liege } NOT = { root = { has_claim_on = prev } } } save_scope_as = kb_claim_target } } cp:councillor_court_chaplain = { set_council_task = { task_type = task_fabricate_claim target = scope:kb_claim_target.title_province } }',
+       'תקן: הכומר ייצר תביעה על מחוז שכן')],
+}
+
 ev = ['namespace = kings_book', '',
       'kings_book.1 = {', '\ttype = character_event', '\ttitle = kings_book.1.t', '\tdesc = kings_book.1.desc',
       '\ttheme = learning', '\toverride_background = { reference = study }', '\tleft_portrait = root']
@@ -178,8 +192,10 @@ for n, theme, bg, title, chk, tips in CH:
     else:
         L(pre + '.desc', text(*tips))
         desc = f'\tdesc = {pre}.desc'
+    for k, _, _, lab in FIX.get(n, []): L(f'{pre}.fix.{k}', vis(lab))
     ev += [f'{pre} = {{', '\ttype = character_event', f'\ttitle = {pre}.t', desc, f'\ttheme = {theme}',
            f'\toverride_background = {{ reference = {bg} }}', '\tleft_portrait = root',
+           *[f'\toption = {{ name = {pre}.fix.{k} trigger = {{ {t} }} {e} trigger_event = {pre} }}' for k, t, e, _ in FIX.get(n, [])],
            '\toption = { name = kings_book.back trigger_event = kings_book.1 }',
            '\toption = { name = kings_book.close }', '}', '']
 
