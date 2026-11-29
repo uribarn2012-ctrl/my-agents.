@@ -74,7 +74,7 @@ GOLD = [
   'ה-Steward שלך לא אוסף מסים. פתח את Council, לחץ על ה-Steward ובחר Collect Taxes.',
   'ה-Steward שלך עובד. טוב.'),
  ('nosteward', 'NOT = { exists = cp:councillor_steward }',
-  'אין לך Steward! פתח את Council ומנה מישהו עם Stewardship גבוה.', None),
+  'אין לך Steward ב-Council! בלעדיו אתה מפסיד מסים. לחץ על קיצור הדרך ל-Council ומנה מישהו עם Stewardship גבוה.', None),
  ('domain', 'domain_limit_available < 0',
   'אתה מחזיק בעצמך יותר אחוזות ממה שמותר לך (Domain Limit). זה מוריד את ההכנסה שלך, והווסלים כועסים. תן חלק מהאדמות לווסלים - הם ישלמו לך מס.',
   'מספר האחוזות שאתה מחזיק בעצמך בסדר.'),
@@ -90,6 +90,8 @@ REALM = [
  ('claim', 'exists = cp:councillor_court_chaplain cp:councillor_court_chaplain = { NOT = { is_performing_council_task = task_fabricate_claim } }',
   'הכומר שלך (Court Chaplain) לא מייצר תביעות. בלי תביעה אין סיבה למלחמה. ב-Council תן לו Fabricate Claim on County ובחר מחוז שכן.',
   'הכומר מייצר תביעה. כשהיא מוכנה - הכרז מלחמה.'),
+ ('nochaplain', 'NOT = { exists = cp:councillor_court_chaplain }',
+  'אין לך כומר (Court Chaplain) ב-Council! בלעדיו אי אפשר לייצר תביעות. לחץ על קיצור הדרך ל-Council ומנה מישהו עם Learning גבוה.', None),
  ('partition', 'OR = { has_realm_law = partition_succession_law has_realm_law = high_partition_succession_law }',
   'חוק הירושה שלך מחלק את הממלכה בין הבנים כשאתה מת. ב-Realm בדוק את Succession Law ושנה כשאפשר.', None),
  ('crown', 'has_realm_law = crown_authority_0',
@@ -109,6 +111,8 @@ VASSALS = [
  ('faction', 'any_targeting_faction = { always = yes }',
   'יש פלג (Faction) נגדך! מה לעשות: לחץ על כפתור Factions למטה בצד, ותראה מי בפלג. לכל חבר תן מתנה, מושב ב-Council או תואר - מי שמרוצה עוזב את הפלג. ככה הפלג נחלש, ולא ישלח לך דרישה.',
   'אין פלגים נגדך. טוב.'),
+ ('nospy', 'NOT = { exists = cp:councillor_spymaster }',
+  'אין לך מרגל (Spymaster) ב-Council! לחץ על קיצור הדרך ל-Council ומנה מישהו עם Intrigue גבוה.', None),
  ('spy', 'exists = cp:councillor_spymaster cp:councillor_spymaster = { NOT = { is_performing_council_task = task_find_secrets } }',
   'המרגל שלך (Spymaster) לא מחפש סודות. סוד על ווסל מסוכן נותן לך כוח עליו. ב-Council תן לו Find Secrets.', None),
 ]
@@ -193,7 +197,9 @@ VIEWS = {
    'לחסוך כסף: לחץ על יחידה שלא צריך ומחק אותה (Disband).',
    'שים לב: כל סוג חזק נגד סוגים מסוימים. העבר עכבר על הסוג כדי לקרוא.']),
  'council_window': ('Council', [
-   'כאן היועצים שלך. לחץ על יועץ כדי לבחור לו משימה.',
+   'כאן היועצים שלך. יש 5 מקומות.',
+   'מקום ריק? לחץ עליו ובחר מהרשימה את מי שיש לו את הכישור הכי גבוה. זה בחינם ומיד עוזר.',
+   'יש יועץ? לחץ עליו כדי לבחור לו משימה:',
    'Steward: בחר Collect Taxes - יותר זהב.',
    'Court Chaplain: בחר Fabricate Claim on County ואז מחוז שכן - תביעה למלחמה.',
    'Spymaster: בחר Find Secrets - סודות על הווסלים.',
@@ -218,10 +224,12 @@ SHORT = {10: ['military', 'council_window'], 20: ['council_window', 'my_realm'],
 for v, (name, steps) in VIEWS.items():
     L(f'kings_book.go.{v}', vis(f'קיצור דרך: פתח את {name}'))
     L(f'kings_book.adv.{v}.t', vis(f'עצה: {name}'))
-    L(f'kings_book.adv.{v}', (BS + BS).join(para(x, width=34) for x in steps))
+    L(f'kings_book.adv.{v}', (BS + BS).join(para(x) for x in steps))
+ADV_ID = {v: 100 + i for i, v in enumerate(VIEWS)}
 def go(v):
+    # open the game window, then show the advice as a normal (big, readable) event window on top
     return (f'\toption = {{ name = kings_book.go.{v} open_view = {{ view = {v} player = root }} '
-            f'send_interface_message = {{ type = kings_book_advice title = kings_book.adv.{v}.t desc = kings_book.adv.{v} }} }}')
+            f'trigger_event = kings_book.{ADV_ID[v]} }}')
 
 MSG = """kings_book_advice = {
 	icon = "generic_neutral_effect"
@@ -256,6 +264,11 @@ for n, theme, bg, title, chk, tips in CH:
            *[go(v) for v in SHORT.get(n, [])],
            '\toption = { name = kings_book.back trigger_event = kings_book.1 }',
            '\toption = { name = kings_book.close }', '}', '']
+L('kings_book.ok', vis('הבנתי'))
+for v, n in ADV_ID.items():
+    ev += [f'kings_book.{n} = {{', '\ttype = character_event', f'\ttitle = kings_book.adv.{v}.t', f'\tdesc = kings_book.adv.{v}',
+           '\ttheme = learning', '\toverride_background = { reference = study }', '\tleft_portrait = root',
+           '\toption = { name = kings_book.ok }', '}', '']
 
 def w(rel, s):
     p = os.path.join(OUT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
