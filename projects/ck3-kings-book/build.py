@@ -182,6 +182,55 @@ FIX = {
        'תקן: המרגל יחפש סודות')],
 }
 
+# ---------- shortcut buttons: open the right game window + Hebrew advice popup ----------
+VIEWS = {
+ 'military': ('Military', [
+   'כאן רואים את הצבא שלך.',
+   'Men-at-Arms הם החיילים המקצועיים. הם עולים כסף כל חודש, גם כשהצבא לא מגויס.',
+   'לגייס: לחץ על מקום ריק ליחידה, בחר סוג, ולחץ לגייס.',
+   'לחסוך כסף: לחץ על יחידה שלא צריך ומחק אותה (Disband).',
+   'שים לב: כל סוג חזק נגד סוגים מסוימים. העבר עכבר על הסוג כדי לקרוא.']),
+ 'council_window': ('Council', [
+   'כאן היועצים שלך. לחץ על יועץ כדי לבחור לו משימה.',
+   'Steward: בחר Collect Taxes - יותר זהב.',
+   'Court Chaplain: בחר Fabricate Claim on County ואז מחוז שכן - תביעה למלחמה.',
+   'Spymaster: בחר Find Secrets - סודות על הווסלים.',
+   'Marshal: בחר Organize Army או Train Commanders.']),
+ 'my_realm': ('Realm', [
+   'כאן החוקים של הממלכה.',
+   'Crown Authority: כמה שליטה יש לך על הווסלים. ככל שגבוה יותר - יותר מסים ופחות מרידות.',
+   'Succession: מי יורש אותך כשאתה מת.',
+   'אם כפתור אפור, העבר עליו את העכבר - המשחק יכתוב מה חסר לך.']),
+ 'factions_window': ('Factions', [
+   'כאן כל הפלגים נגדך. לחץ על פלג כדי לראות מי בו.',
+   'המספר הגדול הוא הכוח שלו. כשהוא מגיע לסף - הם שולחים לך דרישה.',
+   'תן לחברים מתנה, מושב ב-Council או תואר - מי שמרוצה עוזב את הפלג.',
+   'אפשר גם להגדיל את הצבא שלך: פלג נגד צבא חזק נחלש.']),
+ 'lifestyle': ('Lifestyle', [
+   'כאן בוחרים סגנון חיים.',
+   'בחר סגנון שמתאים לכישור הכי גבוה שלך.',
+   'אחר כך בחר מוקד (Focus) ועץ. כל כמה זמן תקבל נקודה, ותבחר בעץ יכולת חדשה.']),
+}
+SHORT = {10: ['military', 'council_window'], 20: ['council_window', 'my_realm'], 30: ['military', 'council_window'],
+         50: ['factions_window', 'council_window'], 60: ['lifestyle']}
+for v, (name, steps) in VIEWS.items():
+    L(f'kings_book.go.{v}', vis(f'קיצור דרך: פתח את {name}'))
+    L(f'kings_book.adv.{v}.t', vis(f'עצה: {name}'))
+    L(f'kings_book.adv.{v}', (BS + BS).join(para(x, width=34) for x in steps))
+def go(v):
+    return (f'\toption = {{ name = kings_book.go.{v} open_view = {{ view = {v} player = root }} '
+            f'send_interface_message = {{ type = kings_book_advice title = kings_book.adv.{v}.t desc = kings_book.adv.{v} }} }}')
+
+MSG = """kings_book_advice = {
+	icon = "generic_neutral_effect"
+	title = event_message_title
+	desc = event_message_text
+	style = neutral
+	display = popup
+	message_filter_type = event_outcome
+}
+"""
+
 ev = ['namespace = kings_book', '',
       'kings_book.1 = {', '\ttype = character_event', '\ttitle = kings_book.1.t', '\tdesc = kings_book.1.desc',
       '\ttheme = learning', '\toverride_background = { reference = study }', '\tleft_portrait = root']
@@ -202,12 +251,14 @@ for n, theme, bg, title, chk, tips in CH:
     ev += [f'{pre} = {{', '\ttype = character_event', f'\ttitle = {pre}.t', desc, f'\ttheme = {theme}',
            f'\toverride_background = {{ reference = {bg} }}', '\tleft_portrait = root',
            *[f'\toption = {{ name = {pre}.fix.{k} trigger = {{ {t} }} {e} trigger_event = {pre} }}' for k, t, e, _ in FIX.get(n, [])],
+           *[go(v) for v in SHORT.get(n, [])],
            '\toption = { name = kings_book.back trigger_event = kings_book.1 }',
            '\toption = { name = kings_book.close }', '}', '']
 
 def w(rel, s):
     p = os.path.join(OUT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8-sig', newline='\n').write(s)
+w('common/messages/kings_book_messages.txt', MSG)
 w('events/kings_book_events.txt', '\n'.join(ev))
 w('localization/english/kings_book_l_english.yml',
   'l_english:\n' + ''.join(f' {k}:0 "{v}"\n' for k, v in LOC.items()))

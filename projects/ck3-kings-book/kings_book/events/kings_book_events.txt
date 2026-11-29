@@ -39,6 +39,8 @@ kings_book.10 = {
 	override_background = { reference = market }
 	left_portrait = root
 	option = { name = kings_book.10.fix.steward trigger = { exists = cp:councillor_steward cp:councillor_steward = { NOT = { is_performing_council_task = task_collect_taxes } NOT = { is_performing_council_task = task_develop_county } } } cp:councillor_steward = { set_council_task = { task_type = task_collect_taxes target = root } } trigger_event = kings_book.10 }
+	option = { name = kings_book.go.military open_view = { view = military player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.military.t desc = kings_book.adv.military } }
+	option = { name = kings_book.go.council_window open_view = { view = council_window player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.council_window.t desc = kings_book.adv.council_window } }
 	option = { name = kings_book.back trigger_event = kings_book.1 }
 	option = { name = kings_book.close }
 }
@@ -62,6 +64,8 @@ kings_book.20 = {
 	override_background = { reference = throne_room }
 	left_portrait = root
 	option = { name = kings_book.20.fix.claim trigger = { exists = cp:councillor_court_chaplain cp:councillor_court_chaplain = { NOT = { is_performing_council_task = task_fabricate_claim } } exists = capital_county capital_county = { any_neighboring_county = { NOT = { holder.top_liege = root.top_liege } NOT = { root = { has_claim_on = prev } } } } } capital_county = { random_neighboring_county = { limit = { NOT = { holder.top_liege = root.top_liege } NOT = { root = { has_claim_on = prev } } } save_scope_as = kb_claim_target } } cp:councillor_court_chaplain = { set_council_task = { task_type = task_fabricate_claim target = scope:kb_claim_target.title_province } } trigger_event = kings_book.20 }
+	option = { name = kings_book.go.council_window open_view = { view = council_window player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.council_window.t desc = kings_book.adv.council_window } }
+	option = { name = kings_book.go.my_realm open_view = { view = my_realm player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.my_realm.t desc = kings_book.adv.my_realm } }
 	option = { name = kings_book.back trigger_event = kings_book.1 }
 	option = { name = kings_book.close }
 }
@@ -73,6 +77,8 @@ kings_book.30 = {
 	theme = martial
 	override_background = { reference = armory }
 	left_portrait = root
+	option = { name = kings_book.go.military open_view = { view = military player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.military.t desc = kings_book.adv.military } }
+	option = { name = kings_book.go.council_window open_view = { view = council_window player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.council_window.t desc = kings_book.adv.council_window } }
 	option = { name = kings_book.back trigger_event = kings_book.1 }
 	option = { name = kings_book.close }
 }
@@ -105,6 +111,8 @@ kings_book.50 = {
 	left_portrait = root
 	option = { name = kings_book.50.fix.gift trigger = { gold >= medium_gold_value any_vassal = { opinion = { target = root value < 0 } NOT = { has_opinion_modifier = { target = root modifier = gift_opinion } } } } random_vassal = { limit = { opinion = { target = root value < 0 } NOT = { has_opinion_modifier = { target = root modifier = gift_opinion } } } save_scope_as = kb_v } pay_short_term_gold = { target = scope:kb_v gold = medium_gold_value } scope:kb_v = { add_opinion = { target = root modifier = gift_opinion } } trigger_event = kings_book.50 }
 	option = { name = kings_book.50.fix.spy trigger = { exists = cp:councillor_spymaster cp:councillor_spymaster = { NOT = { is_performing_council_task = task_find_secrets } } } cp:councillor_spymaster = { set_council_task = { task_type = task_find_secrets target = root } } trigger_event = kings_book.50 }
+	option = { name = kings_book.go.factions_window open_view = { view = factions_window player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.factions_window.t desc = kings_book.adv.factions_window } }
+	option = { name = kings_book.go.council_window open_view = { view = council_window player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.council_window.t desc = kings_book.adv.council_window } }
 	option = { name = kings_book.back trigger_event = kings_book.1 }
 	option = { name = kings_book.close }
 }
@@ -123,6 +131,7 @@ kings_book.60 = {
 	theme = learning
 	override_background = { reference = study }
 	left_portrait = root
+	option = { name = kings_book.go.lifestyle open_view = { view = lifestyle player = root } send_interface_message = { type = kings_book_advice title = kings_book.adv.lifestyle.t desc = kings_book.adv.lifestyle } }
 	option = { name = kings_book.back trigger_event = kings_book.1 }
 	option = { name = kings_book.close }
 }
