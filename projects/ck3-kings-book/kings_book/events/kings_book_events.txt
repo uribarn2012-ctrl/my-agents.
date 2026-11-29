@@ -103,6 +103,8 @@ kings_book.50 = {
 	theme = intrigue
 	override_background = { reference = council_chamber }
 	left_portrait = root
+	option = { name = kings_book.50.fix.gift trigger = { gold >= medium_gold_value any_vassal = { opinion = { target = root value < 0 } NOT = { has_opinion_modifier = { target = root modifier = gift_opinion } } } } random_vassal = { limit = { opinion = { target = root value < 0 } NOT = { has_opinion_modifier = { target = root modifier = gift_opinion } } } save_scope_as = kb_v } pay_short_term_gold = { target = scope:kb_v gold = medium_gold_value } scope:kb_v = { add_opinion = { target = root modifier = gift_opinion } } trigger_event = kings_book.50 }
+	option = { name = kings_book.50.fix.spy trigger = { exists = cp:councillor_spymaster cp:councillor_spymaster = { NOT = { is_performing_council_task = task_find_secrets } } } cp:councillor_spymaster = { set_council_task = { task_type = task_find_secrets target = root } } trigger_event = kings_book.50 }
 	option = { name = kings_book.back trigger_event = kings_book.1 }
 	option = { name = kings_book.close }
 }

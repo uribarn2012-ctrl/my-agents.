@@ -102,10 +102,10 @@ REALM = [
 ]
 VASSALS = [
  ('angry', 'any_vassal = { opinion = { target = root value < 0 } }',
-  'יש ווסלים שלא אוהבים אותך. העבר את העכבר על כל ווסל כדי לראות למה. מושב ב-Council, תואר או מתנה משפרים דעה.',
+  'יש ווסלים שלא אוהבים אותך. הכפתור למטה שולח מתנה לאחד מהם. אפשר גם: קליק ימני על ווסל, ואז Send Gift, או מנה אותו ל-Council.',
   'כל הווסלים שלך מרוצים. טוב.'),
  ('faction', 'any_targeting_faction = { always = yes }',
-  'יש פלג (Faction) נגדך! פתח את חלון Factions. אם הוא יתחזק מדי הוא ישלח לך דרישה, ואם תסרב - מלחמה.',
+  'יש פלג (Faction) נגדך! מה לעשות: לחץ על כפתור Factions למטה בצד, ותראה מי בפלג. לכל חבר תן מתנה, מושב ב-Council או תואר - מי שמרוצה עוזב את הפלג. ככה הפלג נחלש, ולא ישלח לך דרישה.',
   'אין פלגים נגדך. טוב.'),
  ('spy', 'exists = cp:councillor_spymaster cp:councillor_spymaster = { NOT = { is_performing_council_task = task_find_secrets } }',
   'המרגל שלך (Spymaster) לא מחפש סודות. סוד על ווסל מסוכן נותן לך כוח עליו. ב-Council תן לו Find Secrets.', None),
@@ -174,6 +174,12 @@ FIX = {
  20: [('claim', 'exists = cp:councillor_court_chaplain cp:councillor_court_chaplain = { NOT = { is_performing_council_task = task_fabricate_claim } } exists = capital_county capital_county = { any_neighboring_county = { NOT = { holder.top_liege = root.top_liege } NOT = { root = { has_claim_on = prev } } } }',
        'capital_county = { random_neighboring_county = { limit = { NOT = { holder.top_liege = root.top_liege } NOT = { root = { has_claim_on = prev } } } save_scope_as = kb_claim_target } } cp:councillor_court_chaplain = { set_council_task = { task_type = task_fabricate_claim target = scope:kb_claim_target.title_province } }',
        'תקן: הכומר ייצר תביעה על מחוז שכן')],
+ 50: [('gift', 'gold >= medium_gold_value any_vassal = { opinion = { target = root value < 0 } NOT = { has_opinion_modifier = { target = root modifier = gift_opinion } } }',
+       'random_vassal = { limit = { opinion = { target = root value < 0 } NOT = { has_opinion_modifier = { target = root modifier = gift_opinion } } } save_scope_as = kb_v } pay_short_term_gold = { target = scope:kb_v gold = medium_gold_value } scope:kb_v = { add_opinion = { target = root modifier = gift_opinion } }',
+       'תקן: שלח מתנה לווסל כועס'),
+      ('spy', 'exists = cp:councillor_spymaster cp:councillor_spymaster = { NOT = { is_performing_council_task = task_find_secrets } }',
+       'cp:councillor_spymaster = { set_council_task = { task_type = task_find_secrets target = root } }',
+       'תקן: המרגל יחפש סודות')],
 }
 
 ev = ['namespace = kings_book', '',
