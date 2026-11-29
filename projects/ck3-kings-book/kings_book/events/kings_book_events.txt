@@ -23,17 +23,17 @@ kings_book.10 = {
 		desc = kings_book.10.now
 		triggered_desc = { trigger = { gold < 0 } desc = kings_book.10.debt.bad }
 		triggered_desc = { trigger = { monthly_character_income < monthly_character_expenses } desc = kings_book.10.income.bad }
-		triggered_desc = { trigger = { monthly_character_income < monthly_character_expenses } desc = kings_book.10.income2.bad }
-		triggered_desc = { trigger = { NAND = { monthly_character_income < monthly_character_expenses } } desc = kings_book.10.income2.ok }
+		triggered_desc = { trigger = { NAND = { monthly_character_income < monthly_character_expenses } } desc = kings_book.10.income.ok }
+		triggered_desc = { trigger = { monthly_character_income < monthly_character_expenses is_at_war = no any_maa_regiment = { always = yes } } desc = kings_book.10.maa.bad }
+		triggered_desc = { trigger = { is_at_war = no any_hired_mercenary = { always = yes } } desc = kings_book.10.merc.bad }
+		triggered_desc = { trigger = { is_at_war = no any_army = { always = yes } } desc = kings_book.10.army.bad }
 		triggered_desc = { trigger = { exists = cp:councillor_steward cp:councillor_steward = { NOT = { is_performing_council_task = task_collect_taxes } NOT = { is_performing_council_task = task_develop_county } } } desc = kings_book.10.steward.bad }
 		triggered_desc = { trigger = { exists = cp:councillor_steward cp:councillor_steward = { OR = { is_performing_council_task = task_collect_taxes is_performing_council_task = task_develop_county } } } desc = kings_book.10.steward.ok }
 		triggered_desc = { trigger = { NOT = { exists = cp:councillor_steward } } desc = kings_book.10.nosteward.bad }
 		triggered_desc = { trigger = { domain_limit_available < 0 } desc = kings_book.10.domain.bad }
 		triggered_desc = { trigger = { NAND = { domain_limit_available < 0 } } desc = kings_book.10.domain.ok }
-		triggered_desc = { trigger = { exists = capital_county capital_county.title_province = { free_building_slots > 0 } } desc = kings_book.10.build.bad }
-		triggered_desc = { trigger = { NAND = { exists = capital_county capital_county.title_province = { free_building_slots > 0 } } } desc = kings_book.10.build.ok }
-		triggered_desc = { trigger = { is_at_war = no any_army = { always = yes } } desc = kings_book.10.army.bad }
-		triggered_desc = { trigger = { gold >= 0 gold < 100 } desc = kings_book.10.poor.bad }
+		triggered_desc = { trigger = { gold >= 150 exists = capital_county capital_county.title_province = { free_building_slots > 0 } } desc = kings_book.10.build.bad }
+		triggered_desc = { trigger = { gold < 150 exists = capital_county capital_county.title_province = { free_building_slots > 0 } } desc = kings_book.10.build2.bad }
 		desc = kings_book.10.tips
 	}
 	theme = stewardship
@@ -56,9 +56,11 @@ kings_book.20 = {
 		triggered_desc = { trigger = { NOT = { exists = cp:councillor_court_chaplain } } desc = kings_book.20.nochaplain.bad }
 		triggered_desc = { trigger = { OR = { has_realm_law = partition_succession_law has_realm_law = high_partition_succession_law } } desc = kings_book.20.partition.bad }
 		triggered_desc = { trigger = { has_realm_law = crown_authority_0 } desc = kings_book.20.crown.bad }
-		triggered_desc = { trigger = { NOT = { any_ally = { always = yes } } } desc = kings_book.20.allies.bad }
-		triggered_desc = { trigger = { NAND = { NOT = { any_ally = { always = yes } } } } desc = kings_book.20.allies.ok }
-		triggered_desc = { trigger = { NOT = { exists = player_heir } } desc = kings_book.20.heir.bad }
+		triggered_desc = { trigger = { NOT = { any_ally = { always = yes } } any_close_family_member = { is_adult = yes is_married = no } } desc = kings_book.20.allies.bad }
+		triggered_desc = { trigger = { any_ally = { always = yes } } desc = kings_book.20.allies.ok }
+		triggered_desc = { trigger = { NOT = { any_ally = { always = yes } } NOT = { any_close_family_member = { is_adult = yes is_married = no } } } desc = kings_book.20.allies2.bad }
+		triggered_desc = { trigger = { NOT = { exists = player_heir } is_married = no } desc = kings_book.20.heir.bad }
+		triggered_desc = { trigger = { NOT = { exists = player_heir } is_married = yes } desc = kings_book.20.heir2.bad }
 		triggered_desc = { trigger = { domain_limit_available > 1 } desc = kings_book.20.domain2.bad }
 		desc = kings_book.20.tips
 	}
@@ -101,8 +103,9 @@ kings_book.50 = {
 	title = kings_book.50.t
 	desc = {
 		desc = kings_book.50.now
-		triggered_desc = { trigger = { any_vassal = { opinion = { target = root value < 0 } } } desc = kings_book.50.angry.bad }
-		triggered_desc = { trigger = { NAND = { any_vassal = { opinion = { target = root value < 0 } } } } desc = kings_book.50.angry.ok }
+		triggered_desc = { trigger = { gold >= medium_gold_value any_vassal = { opinion = { target = root value < 0 } } } desc = kings_book.50.angry.bad }
+		triggered_desc = { trigger = { NOT = { any_vassal = { opinion = { target = root value < 0 } } } } desc = kings_book.50.angry.ok }
+		triggered_desc = { trigger = { gold < medium_gold_value any_vassal = { opinion = { target = root value < 0 } } } desc = kings_book.50.angry2.bad }
 		triggered_desc = { trigger = { any_targeting_faction = { always = yes } } desc = kings_book.50.faction.bad }
 		triggered_desc = { trigger = { NAND = { any_targeting_faction = { always = yes } } } desc = kings_book.50.faction.ok }
 		triggered_desc = { trigger = { NOT = { exists = cp:councillor_spymaster } } desc = kings_book.50.nospy.bad }
