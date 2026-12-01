@@ -209,6 +209,7 @@ NAMED_DUCHIES = {
     "d_sevilla": ("pompey_minor", "k_andalusia", None),
     "d_barcelona": ("pompey", "k_castille", ["c_barcelona"]),   # held by Pompey himself: as a vassal duchy it came out independent
     "d_alexandria": ("cleopatra", "k_egypt", ["c_alexandria"]),
+    "d_delta": ("cleopatra", "k_egypt", ["c_damietta", "c_al-buhaira", "c_al-gharbiya", "c_sharkiya"]),
     "d_cairo": ("ptolemy13", "k_egypt", ["c_cairo", "c_giza"]),
     "d_auvergne": ("vercingetorix", None, ["c_clermont_sur_allier"]),
 }
