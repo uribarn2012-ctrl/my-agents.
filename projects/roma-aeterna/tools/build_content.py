@@ -331,10 +331,10 @@ kemetism = {{
     # ------------------------------------------------------------ bookmark
     BM = "bm_roma_caesaris"
     picks = [
-        ("caesar", "e_italy", "feudal_government", "roman", "roman_pagan", "roma_dyn_iulii", "BOOKMARK_CHARACTER_DIFFICULTY_MEDIUM", "{ 870 800 }", "war_over_win", "male"),
-        ("pompey", "k_castille", "feudal_government", "roman", "roman_pagan", "roma_dyn_pompeii", "BOOKMARK_CHARACTER_DIFFICULTY_HARD", "{ 190 860 }", "personality_bold", "male"),
-        ("vercingetorix", "d_auvergne", "tribal_government", "gallic", "druidism", "roma_dyn_arverni", "BOOKMARK_CHARACTER_DIFFICULTY_HARD", "{ 420 520 }", "war_attacker", "male"),
-        ("cleopatra", "k_egypt", "feudal_government", "macedonian", "kemetism", "roma_dyn_ptolemies", "BOOKMARK_CHARACTER_DIFFICULTY_HARD", "{ 1560 930 }", "personality_cynical", "female"),
+        ("caesar", "e_italy", "feudal_government", "roman", "roman_pagan", "roma_dyn_iulii", "BOOKMARK_CHARACTER_DIFFICULTY_MEDIUM", "{ 880 730 }", "war_over_win", "male"),
+        ("pompey", "k_castille", "feudal_government", "roman", "roman_pagan", "roma_dyn_pompeii", "BOOKMARK_CHARACTER_DIFFICULTY_HARD", "{ 300 690 }", "personality_bold", "male"),
+        ("vercingetorix", "d_auvergne", "tribal_government", "gallic", "druidism", "roma_dyn_arverni", "BOOKMARK_CHARACTER_DIFFICULTY_HARD", "{ 430 380 }", "war_attacker", "male"),
+        ("cleopatra", "k_egypt", "feudal_government", "macedonian", "kemetism", "roma_dyn_ptolemies", "BOOKMARK_CHARACTER_DIFFICULTY_HARD", "{ 1180 430 }", "personality_cynical", "female"),
     ]
     bm = f"""{BM} = {{
 	start_date = {D}
