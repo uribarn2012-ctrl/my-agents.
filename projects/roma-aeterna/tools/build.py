@@ -51,6 +51,10 @@ for d in GAUL_TRIBES:
 for d in duchies_of("k_egypt"):
     if d != "d_cyrenaica":
         region[d] = "egypt"
+for tag, r in WORLD.items():          # the world around Rome (data.WORLD)
+    for d in r["duchies"]:
+        region[d] = tag
+TRIBAL_TAGS = {"gaul"} | {t for t, r in WORLD.items() if r["tribal"]}
 
 REGION_COUNTIES = set(c for d in region for c in counties(d))
 kingdom_of = lambda t: titles.ancestor(tree, t, "k_")
@@ -58,6 +62,9 @@ kingdom_of = lambda t: titles.ancestor(tree, t, "k_")
 # county culture / rite inside the bookmark
 def county_culture_rite(c, vanilla_culture):
     tag = region[tree[c]["parent"]]
+    if tag in WORLD:
+        r = WORLD[tag]
+        return r.get("cult", {}).get(tree[c]["parent"], r["culture"]), r["rite"]
     if tag == "italy" or tag == "narbo":
         return "roman", "roman_pagan"
     if tag in ("greece", "cyrene"):
@@ -164,6 +171,23 @@ def gen_noble(tag, county=None):
     raise ValueError(tag)
 
 
+def world_noble(tag, d, duke):
+    r = WORLD[tag]
+    if r.get("roman") and duke:
+        return gen_noble("italy")          # a Roman governor
+    cul = r.get("cult", {}).get(d, r["culture"]) if tag in ("germania", "rome_east") else r["culture"]
+    names = r["names"] or {"gallic": GALLIC_MALE, "assyrian": SYRIAN_MALE}.get(cul, GREEK_MALE)
+    if "tribes" in r:
+        dyn = pool_dyn("the " + r["tribes"][d], "dynnp_of", cul)
+    elif r["fams"]:
+        dyn = pool_dyn(random.choice(r["fams"]), r["prefix"], cul)
+    elif cul == "assyrian":
+        dyn = pool_dyn(random.choice(SYRIA_PLACES), "dynnp_of", cul)
+    else:
+        dyn = pool_dyn(random.choice(GREEK_FAMILIES), None, cul)
+    return gen_char(cul, r["rite"], random.choice(names), dyn)
+
+
 def gallic(tribe_duchy):
     tribe = GAUL_TRIBES[tribe_duchy]
     key = "arverni" if tribe == "Arverni" else pool_dyn("the " + tribe, "dynnp_of", "gallic")
@@ -190,6 +214,9 @@ give("k_hellas", ID("metellus"), "e_italy")
 give("k_castille", ID("pompey"), "e_italy")
 give("k_andalusia", ID("pompey"), "e_italy")
 give("k_egypt", ID("cleopatra"))
+for t, (who, liege) in WORLD_TITLES.items():
+    tag = next(g for g, r in WORLD.items() if r["top"] == t)
+    give(t, ID(who), liege, ["government = tribal_government"] if tag in TRIBAL_TAGS else [])
 
 # named duchies: duchy -> (holder, liege, [counties held personally])
 NAMED_DUCHIES = {
@@ -213,6 +240,7 @@ NAMED_DUCHIES = {
     "d_cairo": ("ptolemy13", "k_egypt", ["c_cairo", "c_giza"]),
     "d_auvergne": ("vercingetorix", None, ["c_clermont_sur_allier"]),
 }
+NAMED_DUCHIES.update(WORLD_DUCHIES)
 NAMED_COUNTS = {"c_auvergne": "critognatus", "c_thiers": "gobannitio", "c_velay": "vercassivellaunus",
                 "c_sens": "drappes"}
 
@@ -245,6 +273,8 @@ def duchy_liege(d):
         return "k_egypt"
     if tag == "gaul":
         return None
+    if tag in WORLD:
+        return WORLD[tag]["top"]
     return "e_italy"
 
 
@@ -259,10 +289,10 @@ for d in sorted(region):
             liege = duchy_liege(d)
         held = held or [capital_county(d)]
     else:
-        duke = gallic(d) if tag == "gaul" else gen_noble(tag)
+        duke = gallic(d) if tag == "gaul" else world_noble(tag, d, True) if tag in WORLD else gen_noble(tag)
         liege = duchy_liege(d)
         held = [capital_county(d)]
-    extra = ["government = tribal_government"] if tag == "gaul" else []
+    extra = ["government = tribal_government"] if tag in TRIBAL_TAGS else []
     give(d, duke, liege, extra)
     for c in cs:
         if c in held:
@@ -272,10 +302,12 @@ for d in sorted(region):
                 who = ID(NAMED_COUNTS[c])
             elif tag == "gaul":
                 who = gallic(d)
+            elif tag in WORLD:
+                who = world_noble(tag, d, False)
             else:
                 who = gen_noble(tag, c)
             give(c, who, d, extra)
-        if tag == "gaul":
+        if tag in TRIBAL_TAGS:
             TRIBAL.append(c)
 
 # Titles fully inside the regions that nobody gets: emptied for the bookmark
@@ -593,5 +625,7 @@ print("warnings:", *warnings, sep="\n  ")
 import build_stage2, build_stage3, build_content
 extra = build_stage3.run(OUT, write, loc, build_content.block_span)
 build_stage2.run(OUT, write, loc, extra, build_stage3.WAR_ON_ACTION)
+import build_stage4
+build_stage4.run(OUT, write, loc)
 import build_content
 build_content.run(OUT, write, loc, CHARS)

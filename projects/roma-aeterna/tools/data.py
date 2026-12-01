@@ -333,3 +333,173 @@ EGYPT_GODS = dict(
     afterlife=["Aaru", "the Field of Reeds", "the Fields of Offerings"],
     neg_afterlife=["the Jaws of Ammit", "the Outer Darkness", "the Lake of Fire"],
 )
+
+
+# ---------------------------------------------------------------- the world around Rome in 52 BC
+# Realms outside the Roman world. tag -> settings. Only these duchies change; the rest of the
+# world stays as in 867. "top" = the title every duchy of the realm sits under (None = each duchy
+# is its own independent realm). "cult" = county culture per duchy (else "culture").
+PERSIAN_MALE = ["Mithridates", "Phraates", "Artabanus", "Vologases", "Osroes", "Tiridates", "Gotarzes",
+                "Vardanes", "Sinatruces", "Monaeses", "Silaces", "Ornodapates", "Bagadates", "Arsaces"]
+ARMENIAN_MALE = ["Artaxias", "Tigranes", "Artavasdes", "Arshak", "Zariadres", "Vahan", "Gnel", "Vardan", "Sanatruk"]
+HEBREW_MALE = ["Simon", "Judah", "Eleazar", "Jonathan", "Joseph", "Matthias", "Ananias", "Hezekiah",
+               "Aristobulus", "Alexander", "Phasael", "Joazar"]
+NABATAEAN_MALE = ["Obodas", "Aretas", "Rabbel", "Syllaeus", "Malichus", "Zaid", "Taim", "Wahb", "Hareth"]
+BERBER_MALE = ["Masinissa", "Micipsa", "Gulussa", "Hiempsal", "Adherbal", "Gauda", "Masgaba",
+               "Mastanabal", "Oxyntas", "Sosus", "Bogud", "Iarbas", "Tacfarinas"]
+GERMAN_MALE = ["Segestes", "Inguiomerus", "Boiorix", "Teutobod", "Nasua", "Adgandestrius", "Catumerus",
+               "Mallovendus", "Ucromirus", "Segimundus", "Actumerus", "Gannascus", "Hariomundus", "Theudobald"]
+BRITON_MALE = ["Imanuentius", "Mandubracius", "Tasciovanus", "Cingetorix", "Carvilius", "Taximagulus",
+               "Segovax", "Dubnovellaunus", "Addedomarus", "Antedios", "Volisios", "Dumnocoveros", "Esuprastus"]
+DACIAN_MALE = ["Comosicus", "Scorilo", "Duras", "Cotiso", "Dicomes", "Rholes", "Zyraxes", "Dapyx",
+               "Oroles", "Rubobostes", "Dromichaetes", "Zalmodegicus"]
+THRACIAN_MALE = ["Cotys", "Sadalas", "Rhescuporis", "Rhoemetalces", "Seuthes", "Teres", "Bithys",
+                 "Sitalces", "Amadocus", "Raskos", "Medosades"]
+SYRIAN_MALE = ["Abgar", "Sampsiceramus", "Iamblichus", "Azizus", "Manu", "Zenodorus", "Ptolemaeus", "Lysanias"]
+SYRIA_PLACES = ["Emesa", "Chalcis", "Arethusa", "Beroea", "Apamea", "Hierapolis"]
+
+_MESO = ["d_samarra", "d_wasit", "d_kufa", "d_basra", "d_baghdad", "d_diyarrabia", "d_diyarmudar", "d_edessa"]
+_SYRIA = ["d_antioch", "d_aleppo", "d_homs", "d_damascus", "d_lebanon"]
+WORLD = {
+    "parthia": dict(culture="persian", rite="mazdayasna", tribal=False, top="e_persia",
+                    names=PERSIAN_MALE, fams=["Karen", "Mihran", "Spahbed", "Zik", "Varaz", "Andegan", "Gew"],
+                    prefix=None,
+                    duchies=["d_isfahan", "d_kirman", "d_yazd", "d_rayy", "d_hamadan", "d_fars", "d_hormuz",
+                             "d_khuzestan", "d_kermanshah", "d_diyarbakr", "d_euphrates", "d_kurdistan",
+                             "d_daylam", "d_tabaristan", "d_gurgan", "d_azerbaijan",
+                             "d_nishapur", "d_merv", "d_herat", "d_nasa", "d_kohestan", "d_sistan"] + _MESO,
+                    cult={d: "assyrian" for d in _MESO}),
+    "armenia": dict(culture="armenian", rite="urartuism", tribal=False, top="k_armenia",
+                    names=ARMENIAN_MALE, fams=["Bagratuni", "Mamikonian", "Artsruni", "Rshtuni", "Kamsarakan", "Siuni"],
+                    prefix=None, duchies=["d_mesopotamia", "d_vaspurakan", "d_greater_armenia"]),
+    "judea": dict(culture="hebrew", rite="rabbinism", tribal=False, top="k_jerusalem",
+                  names=HEBREW_MALE, fams=["Boethus", "Phiabi", "Kamithos", "Hanan", "Bilgah"], prefix=None,
+                  duchies=["d_palestine", "d_urdunn"]),
+    "nabataea": dict(culture="bedouin", rite="pagan", tribal=False, top=None,
+                     names=NABATAEAN_MALE, fams=["Petra", "Hegra", "Bosra", "Dumah", "Dedan"], prefix="dynnp_of",
+                     duchies=["d_oultrejourdain", "d_amman", "d_sinai"]),
+    "numidia": dict(culture="baranis", rite="north_african_acham_pagan", tribal=False, top="k_tahert",
+                    names=BERBER_MALE, fams=["the Massyli", "the Musulamii", "the Gaetuli", "the Numidae"],
+                    prefix="dynnp_of", duchies=["d_alger", "d_bejaia", "d_zab", "d_kroumerie"]),
+    "mauretania": dict(culture="baranis", rite="north_african_acham_pagan", tribal=False, top="k_maghreb",
+                       names=BERBER_MALE, fams=["the Mauri", "the Masaesyli", "the Bavares", "the Baniures"],
+                       prefix="dynnp_of", duchies=["d_tlemcen", "d_tahert", "d_fes", "d_rif"]),
+    "germania": dict(culture="old_saxon", rite="norse_pagan", tribal=True, top=None, names=GERMAN_MALE,
+                     tribes={"d_angria": "Cherusci", "d_westfalen": "Bructeri", "d_ostfalen": "Langobardi",
+                             "d_holstein": "Saxones", "d_frisia": "Frisii", "d_hesse": "Chatti",
+                             "d_east_franconia": "Marcomanni", "d_thuringia": "Hermunduri",
+                             "d_anhalt": "Semnones", "d_swabia": "Suebi"},
+                     cult={"d_frisia": "frisian", "d_hesse": "frankish", "d_east_franconia": "suebi",
+                           "d_thuringia": "suebi", "d_anhalt": "suebi", "d_swabia": "suebi"}),
+    "britannia": dict(culture="welsh", rite="druidism", tribal=True, top=None, names=BRITON_MALE,
+                      tribes={"d_bedford": "Catuvellauni", "d_canterbury": "Cantiaci", "d_norfolk": "Iceni",
+                              "d_somerset": "Durotriges", "d_gloucester": "Dobunni", "d_cornwall": "Dumnonii",
+                              "d_hereford": "Silures", "d_lancaster": "Brigantes", "d_york": "Parisii",
+                              "d_northumberland": "Votadini", "d_gwynedd": "Ordovices", "d_powys": "Cornovii",
+                              "d_deheubarth": "Demetae"}),
+    "dacia": dict(culture="vlach", rite="pagan", tribal=True, top="k_dacia", names=DACIAN_MALE,
+                  tribes={"d_transylvanian_alps": "Daci", "d_muntenia": "Getae", "d_oltenia": "Buri",
+                          "d_transylvania": "Apuli", "d_moldova": "Carpi", "d_bukovina": "Costoboci"}),
+    "thrace": dict(culture="greek", rite="hellenic_pagan", tribal=False, top=None, names=THRACIAN_MALE,
+                   fams=["the Odrysae", "the Sapaei", "the Bessi", "the Astae", "the Caeni"], prefix="dynnp_of",
+                   duchies=["d_thrace", "d_philippopolis"]),
+    "galatia": dict(culture="gallic", rite="druidism", tribal=False, top=None, names=None,
+                    fams=["the Tolistobogii", "the Tectosages", "the Trocmi"], prefix="dynnp_of",
+                    duchies=["d_bucellaria", "d_anatolia", "d_armeniac"]),
+    "pontus": dict(culture="greek", rite="hellenic_pagan", tribal=False, top=None, names=None, fams=None,
+                   prefix=None, duchies=["d_chaldia", "d_sebasteia"]),
+    "cappadocia": dict(culture="greek", rite="hellenic_pagan", tribal=False, top=None, names=None, fams=None,
+                       prefix=None, duchies=["d_cappadocia", "d_charsianon"]),
+    # Roman provinces in the East: a Roman governor (duke) under Caesar, local lords below him
+    "rome_east": dict(culture="greek", rite="hellenic_pagan", tribal=False, top="e_italy", roman=True,
+                      names=None, fams=None, prefix=None,
+                      duchies=["d_optimatoi", "d_opsikion", "d_paphlagonia", "d_thracesia", "d_ephese",
+                               "d_cilicia", "d_cibyrrhaeot", "d_cyprus"] + _SYRIA,
+                      cult={d: "assyrian" for d in _SYRIA}),
+}
+for _r in WORLD.values():
+    if "tribes" in _r:
+        _r["duchies"] = list(_r["tribes"])
+
+DYNASTIES.update({
+    "arsacids": ("Arsacid", None, "persian"), "suren": ("Suren", None, "persian"),
+    "artaxiads": ("Artaxiad", None, "armenian"), "hasmoneans": ("Hasmonean", None, "hebrew"),
+    "herodians": ("Herodian", None, "hebrew"), "obodids": ("Obodid", None, "bedouin"),
+    "massyli": ("the Massyli", "dynnp_of", "baranis"), "bocchids": ("Bocchid", None, "baranis"),
+    "catuvellauni": ("the Catuvellauni", "dynnp_of", "welsh"), "getae": ("the Getae", "dynnp_of", "vlach"),
+    "odrysae": ("the Odrysae", "dynnp_of", "greek"), "tolistobogii": ("the Tolistobogii", "dynnp_of", "gallic"),
+    "mithridatids": ("Mithridatid", None, "greek"), "ariobarzanids": ("Ariobarzanid", None, "greek"),
+    "abgarids": ("Abgarid", None, "assyrian"), "suebi": ("the Suebi", "dynnp_of", "suebi"),
+})
+
+# Rulers (dates: 917 - BC; several birth years are estimates)
+ch("orodes", name="Orodes", dyn="arsacids", birth="837.1.1", culture="persian", rite="mazdayasna",
+   stats=dict(martial=10, diplomacy=12, intrigue=13, stewardship=10, learning=8),
+   traits=["education_intrigue_3", "ambitious", "paranoid", "callous"])
+ch("pacorus", name="Pacorus", dyn="arsacids", birth="854.1.1", culture="persian", rite="mazdayasna",
+   father="orodes", employer="orodes", traits=["education_martial_3", "brave", "ambitious", "just"])
+ch("surena", name="Surena", dyn="suren", birth="833.1.1", culture="persian", rite="mazdayasna",
+   stats=dict(martial=17, prowess=14), traits=["education_martial_4", "brave", "arrogant", "strategist"])
+ch("abgar", name="Abgar", dyn="abgarids", birth="830.1.1", culture="assyrian", rite="mazdayasna",
+   traits=["education_diplomacy_2", "deceitful", "greedy", "calm"])
+ch("artavasdes", name="Artavasdes", dyn="artaxiads", birth="840.1.1", culture="armenian", rite="urartuism",
+   traits=["education_learning_3", "lifestyle_poet", "fickle", "content"])
+ch("hyrcanus", name="Hyrcanus", dyn="hasmoneans", birth="807.1.1", culture="hebrew", rite="rabbinism",
+   traits=["education_learning_3", "craven", "content", "zealous"])
+ch("antipater", name="Antipater", dyn="herodians", birth="817.1.1", culture="hebrew", rite="rabbinism",
+   stats=dict(intrigue=14, stewardship=12), traits=["education_intrigue_4", "ambitious", "deceitful", "diligent"])
+ch("herod", name="Herod", dyn="herodians", birth="844.1.1", culture="hebrew", rite="rabbinism",
+   father="antipater", employer="antipater", traits=["education_martial_3", "ambitious", "paranoid", "wrathful"])
+ch("malichus", name="Malichus", dyn="obodids", birth="830.1.1", culture="bedouin", rite="pagan",
+   traits=["education_stewardship_3", "greedy", "patient", "deceitful"])
+ch("juba", name="Juba", dyn="massyli", birth="832.1.1", culture="baranis", rite="north_african_acham_pagan",
+   traits=["education_martial_3", "arrogant", "wrathful", "brave"])
+ch("bocchus", name="Bocchus", dyn="bocchids", birth="840.1.1", culture="baranis",
+   rite="north_african_acham_pagan", traits=["education_diplomacy_2", "fickle", "ambitious", "greedy"])
+ch("cimberius", name="Cimberius", dyn="suebi", birth="830.1.1", culture="suebi", rite="norse_pagan",
+   traits=["education_martial_3", "brave", "wrathful", "ambitious"])
+ch("cassivellaunus", name="Cassivellaunus", dyn="catuvellauni", birth="830.1.1", culture="welsh",
+   rite="druidism", traits=["education_martial_3", "brave", "patient", "stubborn"])
+ch("burebista", name="Burebista", dyn="getae", birth="817.1.1", culture="vlach", rite="pagan",
+   stats=dict(martial=14, diplomacy=12, stewardship=11),
+   traits=["education_martial_4", "ambitious", "temperate", "zealous"])
+ch("deceneus", name="Deceneus", dyn="getae", birth="825.1.1", culture="vlach", rite="pagan",
+   employer="burebista", traits=["education_learning_4", "zealous", "temperate", "chaste"])
+ch("cotys", name="Cotys", dyn="odrysae", birth="830.1.1", culture="greek", rite="hellenic_pagan",
+   traits=["education_martial_2", "gluttonous", "brave", "greedy"])
+ch("deiotarus", name="Deiotarus", dyn="tolistobogii", birth="812.1.1", culture="gallic", rite="druidism",
+   traits=["education_martial_3", "ambitious", "brave", "paranoid"])
+ch("pharnaces", name="Pharnaces", dyn="mithridatids", birth="820.1.1", culture="greek", rite="hellenic_pagan",
+   traits=["education_martial_3", "ambitious", "deceitful", "vengeful"])
+ch("ariobarzanes", name="Ariobarzanes", dyn="ariobarzanids", birth="840.1.1", culture="greek",
+   rite="hellenic_pagan", traits=["education_diplomacy_2", "content", "trusting", "honest"])
+
+# top titles: title -> (holder key, liege)
+WORLD_TITLES = {
+    "e_persia": ("orodes", None), "k_armenia": ("artavasdes", None), "k_jerusalem": ("hyrcanus", None),
+    "k_tahert": ("juba", None), "k_maghreb": ("bocchus", None), "k_dacia": ("burebista", None),
+}
+# named duchies: duchy -> (holder key, liege title, [own counties] or None = its capital)
+WORLD_DUCHIES = {
+    "d_baghdad": ("orodes", "e_persia", None), "d_hamadan": ("orodes", "e_persia", None),
+    "d_sistan": ("surena", "e_persia", None), "d_edessa": ("abgar", "e_persia", None),
+    "d_greater_armenia": ("artavasdes", "k_armenia", None),
+    "d_palestine": ("hyrcanus", "k_jerusalem", None), "d_urdunn": ("antipater", "k_jerusalem", None),
+    "d_oultrejourdain": ("malichus", None, None), "d_amman": ("malichus", None, None),
+    "d_sinai": ("malichus", None, None),
+    "d_bejaia": ("juba", "k_tahert", None), "d_fes": ("bocchus", "k_maghreb", None),
+    "d_swabia": ("cimberius", None, None), "d_bedford": ("cassivellaunus", None, None),
+    "d_transylvanian_alps": ("burebista", "k_dacia", None),
+    "d_philippopolis": ("cotys", None, None), "d_thrace": ("cotys", None, None),
+    "d_bucellaria": ("deiotarus", None, None), "d_anatolia": ("deiotarus", None, None),
+    "d_armeniac": ("deiotarus", None, None),
+    "d_chaldia": ("pharnaces", None, None), "d_sebasteia": ("pharnaces", None, None),
+    "d_cappadocia": ("ariobarzanes", None, None), "d_charsianon": ("ariobarzanes", None, None),
+}
+# names shown in the 52 BC start
+WORLD_NAMES = {
+    "e_persia": "Parthia", "k_jerusalem": "Iudaea", "k_tahert": "Numidia", "k_maghreb": "Mauretania",
+    "k_dacia": "Dacia", "d_oultrejourdain": "Nabataea", "d_bucellaria": "Galatia", "d_chaldia": "Pontus",
+    "d_cappadocia": "Cappadocia", "d_thrace": "Thracia", "d_optimatoi": "Bithynia", "d_ephese": "Asia",
+    "d_cilicia": "Cilicia", "d_antioch": "Syria", "c_byzantion": "Byzantium", "c_trebizond": "Trapezus",
+}

@@ -15,6 +15,8 @@ ROMAN_NAMES = {   # title -> Roman name (only renamed in the 52 BC start)
     "c_clermont_sur_allier": "Gergovia", "c_lyon": "Lugdunum", "c_ile_de_france": "Lutetia",
     "c_tunis": "Carthago", "c_cairo": "Memphis", "c_capua": "Capua",
 }
+from data import WORLD_NAMES
+ROMAN_NAMES.update(WORLD_NAMES)
 
 
 def run(OUT, write, loc, extra="", war=""):
