@@ -563,6 +563,24 @@ for k, (name, dyn) in sorted(HOUSE_USED.items()):
     loc[f"dynn_roma_house_{k}"] = name
 write("common/dynasty_houses/roma_aeterna_houses.txt", house_txt)
 
+# Every new dynasty and house gets a fixed coat of arms (court banners are made from them;
+# a banner from a family with no coat of arms crashed the game in the throne room).
+EMB = {"roman": "ce_eagle.dds", "gallic": "ce_wheel.dds", "macedonian": "ce_sun.dds",
+       "greek": "ce_tower.dds", "ancient_egyptian": "ce_sun.dds"}
+COLS = [("red", "yellow"), ("purple", "yellow"), ("blue", "white"), ("green", "yellow"),
+        ("black", "yellow"), ("red", "white"), ("blue", "yellow"), ("green", "white")]
+coa = ""
+for i, (k, (name, prefix, cul)) in enumerate(sorted(DYN_USED.items())):
+    c1, c2 = ("purple", "yellow") if k == "iulii" else COLS[i % len(COLS)]
+    block = (f'\tpattern = "pattern_solid.dds"\n\tcolor1 = "{c1}"\n\tcolor2 = "{c2}"\n'
+             f'\tcolored_emblem = {{\n\t\ttexture = "{EMB.get(cul, "ce_circle.dds")}"\n\t\tcolor1 = "{c2}"\n\t\tcolor2 = "{c2}"\n'
+             f'\t\tinstance = {{ position = {{ 0.5 0.5 }} scale = {{ 0.8 0.8 }} }}\n\t}}\n')
+    coa += f"roma_dyn_{k} = {{\n{block}}}\n"
+    for hk, (hn, hd) in HOUSE_USED.items():
+        if hd == k:
+            coa += f"roma_house_{hk} = {{\n{block}}}\n"
+write("common/coat_of_arms/coat_of_arms/roma_aeterna_coas.txt", coa)
+
 json.dump({"assign": {k: v[0] for k, v in ASSIGN.items()}, "warnings": warnings}, open(os.path.join(HERE, "_build_report.json"), "w"), indent=1)
 print("titles assigned:", len(ASSIGN), " characters:", len(CHARS), " generated:", gen_n)
 print("title files changed:", len(FILE_INSERTS), " province files changed:", len(PROV_INSERTS),
