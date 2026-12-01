@@ -196,14 +196,13 @@ ch("mucia", name="Mucia", female=True, dyn="mucii", birth="819.1.1", death="864.
 ch("pompey", name="Gnaeus", dyn="pompeii", birth="811.9.29", culture="roman", rite="roman_pagan",
    father="strabo", nickname="nick_the_great",
    stats=dict(martial=15, diplomacy=12, intrigue=8, stewardship=11, learning=8, prowess=9),
-   traits=["education_martial_4", "ambitious", "arrogant", "patient", "organizer"],
-   effects=[("865.1.1", "set_relation_rival = { target = character:roma_caesar reason = rival_historical }")])
+   traits=["education_martial_4", "ambitious", "arrogant", "patient", "organizer"])
 ch("pompey_minor", name="Gnaeus", dyn="pompeii", birth="842.1.1", culture="roman",
    rite="roman_pagan", father="pompey", mother="mucia",
    stats=dict(martial=10, prowess=12), traits=["education_martial_2", "wrathful", "brave", "arrogant"])
 ch("sextus", name="Sextus", dyn="pompeii", birth="850.1.1", culture="roman", rite="roman_pagan",
    father="pompey", mother="mucia", employer="pompey",
-   traits=["education_martial_2", "brave", "impatient", "callous"])
+   traits=["rowdy"])
 # Metellus Scipio and his daughter Cornelia
 ch("metellus", name="Quintus", house="metellus", birth="822.1.1", culture="roman",
    rite="roman_pagan", stats=dict(martial=9, diplomacy=8, intrigue=9, stewardship=9, learning=7),
@@ -233,7 +232,7 @@ ch("ptolemy13", name="Ptolemaios", dyn="ptolemies", birth="855.1.1", culture="ma
    effects=[("865.1.1", "add_pressed_claim = title:k_egypt")])
 ch("arsinoe", name="Arsinoe", female=True, dyn="ptolemies", birth="852.1.1", culture="macedonian",
    rite="kemetism", father="ptolemy12", employer="cleopatra",
-   traits=["education_intrigue_2", "ambitious", "arrogant", "brave"])
+   traits=["bossy"])
 ch("ptolemy14", name="Ptolemaios", dyn="ptolemies", birth="858.1.1", culture="macedonian",
    rite="kemetism", father="ptolemy12", employer="cleopatra", traits=["pensive"])
 ch("pothinus", name="Pothinos", birth="825.1.1", culture="macedonian", rite="kemetism",

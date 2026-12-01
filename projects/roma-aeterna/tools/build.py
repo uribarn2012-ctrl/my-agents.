@@ -590,7 +590,8 @@ print("title files changed:", len(FILE_INSERTS), " province files changed:", len
       " new title blocks:", len(NEW_TITLE_BLOCKS), " new province blocks:", len(NEW_PROV_BLOCKS))
 print("warnings:", *warnings, sep="\n  ")
 
-import build_stage2
-build_stage2.run(OUT, write, loc)
+import build_stage2, build_stage3, build_content
+extra = build_stage3.run(OUT, write, loc, build_content.block_span)
+build_stage2.run(OUT, write, loc, extra, build_stage3.WAR_ON_ACTION)
 import build_content
 build_content.run(OUT, write, loc, CHARS)

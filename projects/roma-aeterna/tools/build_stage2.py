@@ -17,7 +17,7 @@ ROMAN_NAMES = {   # title -> Roman name (only renamed in the 52 BC start)
 }
 
 
-def run(OUT, write, loc):
+def run(OUT, write, loc, extra="", war=""):
     # ---------------------------------------------------------- legions (Men-at-Arms)
     write("common/men_at_arms_types/roma_aeterna_maa.txt", """roma_legionaries = {
 	type = heavy_infantry
@@ -87,7 +87,7 @@ tradition_roma_cursus_honorum = {{
 	category = societal
 
 	layers = {{
-		0 = diplomacy
+		0 = diplo
 		1 = mediterranean
 		4 = laurel.dds
 	}}
@@ -129,14 +129,14 @@ roma_aeterna_game_start = {{
 				add_culture_tradition = tradition_roma_legions
 				add_culture_tradition = tradition_roma_cursus_honorum
 			}}
-			title:e_italy.holder = {{
+{extra}			title:e_italy.holder = {{
 				add_character_modifier = roma_imperium_romanum
 				add_gold = 300
 			}}
 		}}
 	}}
 }}
-""")
+{war}""")
     for t, n in ROMAN_NAMES.items():
         loc[f"roma_name_{t}"] = n
         loc[f"roma_name_{t}_adj"] = n
