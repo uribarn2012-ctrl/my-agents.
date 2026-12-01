@@ -194,6 +194,7 @@ give("k_egypt", ID("cleopatra"))
 # named duchies: duchy -> (holder, liege, [counties held personally])
 NAMED_DUCHIES = {
     "d_latium": ("caesar", "e_italy", ["c_roma", "c_viterbo", "c_tivoli"]),
+    "d_spoleto": ("caesar", "e_italy", ["c_spoleto", "c_orvieto", "c_teramo", "c_lanciano"]),
     "d_lombardia": ("antony", "k_italy", ["c_lombardia", "c_pavia"]),
     "d_sicily": ("cato", "k_sicily", ["c_palermo", "c_siracusa"]),
     "d_thessalonika": ("metellus", "k_thessalonika", ["c_thessalonika"]),
