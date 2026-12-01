@@ -1,0 +1,3 @@
+mod/
+tools/_*.json
+tools/__pycache__/
