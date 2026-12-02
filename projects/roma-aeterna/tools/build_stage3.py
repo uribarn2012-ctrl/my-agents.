@@ -65,6 +65,7 @@ def run(OUT, write, loc, block_span):
 		scope:attacker.primary_title.tier > scope:defender.primary_title.tier
 	}""" + vc[a2:]
     vc = vc.replace("multiply = vassalization_cb_prestige_cost_mulitiplier", "multiply = 0.4", 1)
+    vc = vc.replace('cb_name = "VASSALIZATION_CB_NAME"', 'cb_name = "roma_client_kingdom_cb"')
     cb += "\n" + vc
     write("common/casus_belli_types/roma_aeterna_cb.txt", cb + "\n")
     loc.update({"roma_client_kingdom_cb": "Roman Client Kingdom",
