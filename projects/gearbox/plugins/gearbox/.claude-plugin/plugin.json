@@ -1,6 +1,6 @@
 {
   "name": "gearbox",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Reads every message and picks the model and the effort it needs by itself. A bar above the prompt shows the model, the effort, the weekly quota left with a ring, and an Auto on/off button.",
   "author": { "name": "Alon" },
   "types": "./types/index.d.ts"

@@ -173,15 +173,14 @@ test('missing weekly limits: bar shows a dash, no crash', async ($, on) => {
   await ui.unmount()
 })
 
-test('the bar sits in its own tinted box with a rounded orange edge', async ($, on) => {
+test('the bar has a thin line above it, no tinted box', async ($, on) => {
   engine(on, () => v('opus', 'high'))
   await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
   await say($, 'build a landing page')
   const ui = await $.ui.mount(BAND)
   const text = JSON.stringify(await ui.drawn())
-  expect(text).toContain('"borderStyle":"round"')
-  expect(text).toContain('"marginTop":1')
-  expect(text).toContain('"borderColor":"#d9775799"')
-  expect(text).toContain('"backgroundColor":"#d9775933"')
+  expect(text).toContain('────────────')
+  expect(text).not.toContain('backgroundColor')
+  expect(text).not.toContain('"borderStyle":"round"')
   await ui.unmount()
 })
