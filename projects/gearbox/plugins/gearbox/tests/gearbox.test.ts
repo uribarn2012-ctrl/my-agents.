@@ -121,7 +121,7 @@ test('bar renders model, effort and quota; the Auto button toggles', async ($, o
   await say($, 'build a landing page')
   const ui = await $.ui.mount(BAND)
   const text = JSON.stringify(await ui.drawn())
-  expect(text).toContain('Opus · High · 72% left this week')
+  expect(text).toContain('Opus · High · 28% used this week')
   expect(text).toContain('Auto ✓')
   await ui.press({ key: 'auto' })
   expect(JSON.stringify(await ui.drawn())).toContain('Auto ✗')
@@ -169,7 +169,7 @@ test('missing weekly limits: bar shows a dash, no crash', async ($, on) => {
   await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
   await say($, 'what is a closure?')
   const ui = await $.ui.mount(BAND)
-  expect(JSON.stringify(await ui.drawn())).toContain('— left this week')
+  expect(JSON.stringify(await ui.drawn())).toContain('— used this week')
   await ui.unmount()
 })
 

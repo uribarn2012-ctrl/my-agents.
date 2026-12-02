@@ -22,7 +22,7 @@ hurting answer quality. It must be quick to make and not buggy.
 - When unsure, go one gear up (quality first).
 - A bar above the prompt, always visible (the owner liked Effortless's bar and wants the same feel):
   - the model and effort in use now ("Opus · High"), flashing briefly when the judge switches;
-  - the **weekly quota left**, in percent ("72% left this week"), from `$.session.usage().rateLimits`
+  - the **weekly quota left**, in percent ("28% used this week"), from `$.session.usage().rateLimits`
     (`kind: 'seven_day'`, `percentUsed`);
   - a **ring** next to it that fills slowly as the weekly use goes up (like Claude's own usage ring);
   - an **Auto** button: pressed, it turns automatic switching off (the chat stays on whatever is set);

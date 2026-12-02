@@ -21,8 +21,8 @@ export function weeklyUsed(limits: readonly { kind: string; percentUsed: number 
 export function barText(s: BarState): string {
   const model = s.model ? MODEL_LABELS[s.model] : '—'
   const effort = s.effort ? EFFORT_LABELS[s.effort] : '—'
-  const left = s.used === null ? '—' : `${Math.round(100 - s.used)}%`
-  return `${model} · ${effort} · ${left} left this week`
+  const used = s.used === null ? '—' : `${Math.round(s.used)}%`
+  return `${model} · ${effort} · ${used} used this week`
 }
 
 /** A ring that fills clockwise from the top as the weekly use goes up. */
