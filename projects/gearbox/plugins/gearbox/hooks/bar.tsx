@@ -33,14 +33,20 @@ export function ringSvg(used: number | null): string {
     `stroke-dasharray="${fill.toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 12 12)"/></svg>`
 }
 
-export function renderBar($: EngineInterface, e: RenderInput<'AbovePrompt'>, s: BarState, flash: boolean, onToggle: () => void) {
+export function renderBar($: EngineInterface, e: RenderInput<'AbovePrompt'>, s: BarState, flash: boolean) {
+  // Presses arrive through on('ui.press', { plugin: 'gearbox', element: 'auto' }).
+  const noop = () => undefined
   const { Box, Text, Svg, Button } = $.ui.resolve(e) as any
   return (
     <Box flexDirection="row" alignItems="center" gap={1}>
       <Svg source={ringSvg(s.used)} alt={s.used === null ? 'weekly use unknown' : `${Math.round(s.used)}% of the week used`} width={14} height={14} />
       <Text color={flash ? ACCENT : undefined} dimColor={!s.auto}>{barText(s)}</Text>
       <Box flexGrow={1} />
-      <Button plain={!s.auto} variant={s.auto ? 'primary' : undefined} label={s.auto ? 'Auto ✓' : 'Auto ✗'} onPress={onToggle} />
+      {s.auto ? (
+        <Button key="auto" variant="primary" label="Auto ✓" onPress={noop} />
+      ) : (
+        <Button key="auto" plain dimColor label="Auto ✗" onPress={noop} />
+      )}
     </Box>
   )
 }
