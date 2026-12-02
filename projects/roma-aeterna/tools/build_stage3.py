@@ -41,7 +41,34 @@ def run(OUT, write, loc, block_span):
     cb = cb.replace("attacker_score_from_occupation_scale = 150", "attacker_score_from_occupation_scale = 200", 1)
     cb = cb.replace("multiply = common_cb_prestige_cost_multiplier",
                     "multiply = common_cb_prestige_cost_multiplier\n\t\t\tmultiply = { value = 0.5 desc = ROMA_CB_LEGION_DISCOUNT }")
+    # client kingdom: vassalize a foreign ruler (Roman style)
+    vt = pdx.read(os.path.join(G, "common/casus_belli_types/00_vassalization.txt"))
+    s, e = block_span(vt, "vassalization_cb")
+    vc = vt[s:e].replace("vassalization_cb = {", "roma_client_kingdom_cb = {", 1)
+    vc = vc.replace("ai_only_against_neighbors = yes", "", 1)
+    a1, a2 = block_span(vc, "allowed_for_character")
+    vc = vc[:a1] + """allowed_for_character = {
+		culture = culture:roman
+		highest_held_title_tier >= tier_kingdom
+	}""" + vc[a2:]
+    a1, a2 = block_span(vc, "allowed_against_character_display_regardless")
+    vc = vc[:a1] + "allowed_against_character_display_regardless = { scope:attacker = { is_landed = yes } }" + vc[a2:]
+    a1, a2 = block_span(vc, "allowed_against_character")
+    vc = vc[:a1] + """allowed_against_character = {
+		scope:defender = {
+			top_liege = this
+			NOR = {
+				any_held_title = { is_holy_order = yes }
+				AND = { exists = faith.religious_head faith.religious_head = this }
+			}
+		}
+		scope:attacker.primary_title.tier > scope:defender.primary_title.tier
+	}""" + vc[a2:]
+    vc = vc.replace("multiply = vassalization_cb_prestige_cost_mulitiplier", "multiply = 0.4", 1)
+    cb += "\n" + vc
     write("common/casus_belli_types/roma_aeterna_cb.txt", cb + "\n")
+    loc.update({"roma_client_kingdom_cb": "Roman Client Kingdom",
+                "roma_client_kingdom_cb_desc": "Defeat a foreign king and make him a client of Rome. He keeps his lands, faith and culture, but his realm joins the Empire: he pays you taxes and sends you soldiers."})
     loc["ROMA_CB_LEGION_DISCOUNT"] = "Roman Conquest"
     loc.update({"roma_conquest_cb": "Roman Conquest",
                 "roma_conquest_cb_desc": "Rome brings law, roads and legions. Conquer any duchy, even with no shared border. Costs half the prestige of Conquer Duchy, occupied land counts 33% more toward victory, and winning brings a Roman Triumph."})
