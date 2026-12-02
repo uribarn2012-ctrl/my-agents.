@@ -113,7 +113,9 @@ tradition_roma_cursus_honorum = {{
 	monthly_prestige = 1
 	monthly_county_control_growth_add = 0.1
 	vassal_tax_contribution_mult = 0.1
-	vassal_levy_contribution_mult = 0.1
+	vassal_levy_contribution_mult = 0.35
+	levy_size = 0.5
+	men_at_arms_limit = 2
 	heavy_infantry_damage_mult = 0.1
 }
 """)
@@ -134,6 +136,13 @@ roma_aeterna_game_start = {{
 {extra}			title:e_italy.holder = {{
 				add_character_modifier = roma_imperium_romanum
 				add_gold = 300
+				spawn_army = {
+					name = roma_army_caesar
+					uses_supply = yes
+					inheritable = yes
+					men_at_arms = { type = roma_legionaries stacks = 60 }
+					location = capital_province
+				}
 			}}
 		}}
 	}}
@@ -143,7 +152,7 @@ roma_aeterna_game_start = {{
         loc[f"roma_name_{t}"] = n
         loc[f"roma_name_{t}_adj"] = n
     loc.update({
-        "roma_legionaries": "Legionaries", "roma_legionaries_flavor": "The heavy infantry of Rome: drilled, armoured and paid by the state, they fight in cohorts and march twenty miles a day.",
+        "roma_legionaries": "Legionaries", "roma_army_caesar": "Legions of Caesar", "roma_legionaries_flavor": "The heavy infantry of Rome: drilled, armoured and paid by the state, they fight in cohorts and march twenty miles a day.",
         "culture_parameter_unlock_maa_roma_legionaries": "Can recruit [GetMaA('roma_legionaries').GetName] as [men_at_arms|E]",
         "tradition_roma_legions": "The Legions", "tradition_roma_legions_desc": "Rome's power rests on its legions: professional soldiers, iron discipline and roads that carry them anywhere.",
         "tradition_roma_cursus_honorum": "Cursus Honorum", "tradition_roma_cursus_honorum_desc": "Every Roman noble climbs the same ladder of offices, from quaestor to consul. Service to the Republic is the path to glory.",
