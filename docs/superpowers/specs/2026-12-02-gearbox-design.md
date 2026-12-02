@@ -29,8 +29,9 @@ hurting answer quality. It must be quick to make and not buggy.
     pressed again, it turns it back on. The state survives a restart.
 
 ## Non-goals / anti-goals
-- No model switch when it costs more than it saves: mid-chat with a warm cache, keep the model and change
-  only the effort. Switch the model at the start of a chat or when the cache is cold.
+- No model switch when it costs more than it saves: going DOWN mid-chat on a warm cache keeps the model and
+  changes only the effort. Going UP is always allowed (quality first), and switching back to a model whose
+  own cache is still warm is free (caches are per model).
 - Never touch subagents (model-router keeps that job).
 - A failing judge must never block a message: on any error, send the message unchanged.
 

@@ -14,11 +14,13 @@ let home = ''
 let auto = true
 // The message waiting for its pick at the turn's first request.
 let held: string | null = null
+// A new message went in: the next turn's first request starts fresh.
+let reset = false
 // The pick for the running turn (every step of it).
 let turnPick: Pick | null = null
 // Cache bookkeeping for the main chat.
 let firstTurn = true
-let warmUntil = 0
+let warm: Partial<Record<ModelKey, number>> = {}
 let lastSent: ModelKey | null = null
 // What the bar shows.
 let shown: Pick | null = null
@@ -72,7 +74,6 @@ async function show($: EngineInterface, p: Pick) {
   if (shown) flashUntil = now + FLASH_MS
   shown = p
   redraw($)
-  if (flashUntil > now) void $.clock.sleep(FLASH_MS).then(() => redraw($)).catch(() => undefined)
 }
 
 /** Asks the judge for this message. Null on any failure: the request then goes out unchanged. */
@@ -92,7 +93,7 @@ async function judge($: EngineInterface, text: string, appModel: string): Promis
     const verdict = parsed.sure ? parsed : bumpUp(parsed)
     const inUse = lastSent ?? modelKeyOf(appModel) ?? 'opus'
     const now = await $.clock.now().catch(() => Date.now())
-    const model = pickModel(verdict.model, inUse, { firstTurn, warmUntil }, now)
+    const model = pickModel(verdict.model, inUse, { firstTurn, warm }, now)
     return { model, effort: verdict.effort }
   } catch (err) {
     await log($, 'judge', err)
@@ -115,7 +116,7 @@ export function register(on: Parameters<Register>[0]) {
   on('session.start', async ($, e, next) => {
     home = $.plugin.root.replace(/\\/g, '/').split('/.claude/')[0] ?? ''
     firstTurn = true
-    warmUntil = 0
+    warm = {}
     lastSent = null
     try {
       await $.command.register({ name: 'gearbox', description: 'gearbox: turn automatic model and effort switching on or off', argumentHint: '' })
@@ -123,24 +124,38 @@ export function register(on: Parameters<Register>[0]) {
       await log($, 'command', err)
     }
     auto = (await $.store.get('auto').catch(() => undefined)) !== false
-    void refreshUsage($)
+    await refreshUsage($)
+    // Timers for the work that happens after a hook has returned: the quota and the end of a flash.
+    let flashing = false
+    try {
+      $.clock.every(5000, () => void refreshUsage($))
+      $.clock.every(1000, () => {
+        const lit = Date.now() < flashUntil
+        if (flashing && !lit) redraw($)
+        flashing = lit
+      })
+    } catch (err) {
+      await log($, 'timer', err)
+    }
     return next(e)
   })
 
   on('prompt.submit', async ($, e, next) => {
     if (e.origin?.kind !== 'composer' && e.origin?.kind !== 'bridge') return next(e)
     const text = e.text.trim()
-    turnPick = null
+    reset = true
     held = auto && text && !text.startsWith('/') ? text : null
     return next(e)
   }).catch(($, e, next) => next(e))
 
   on('turn.step', async function* ($, e, next) {
     if (e.agentId !== undefined) return yield* next(e)
-    if (e.index === 0 && held !== null) {
+    // Decided once, at a turn's first request; a message typed mid-turn waits for its own turn.
+    if (e.index === 0 && reset) {
       const text = held
       held = null
-      turnPick = auto ? await judge($, text, e.model) : null
+      reset = false
+      turnPick = auto && text !== null ? await judge($, text, e.model) : null
     }
     const pick = auto ? turnPick : null
     const request = pick ? { ...e, model: MODEL_IDS[pick.model], effort: pick.effort } : e
@@ -150,14 +165,8 @@ export function register(on: Parameters<Register>[0]) {
     const answer = yield* next(request)
     firstTurn = false
     lastSent = sentModel
-    warmUntil = (await $.clock.now().catch(() => Date.now())) + CACHE_MS
+    if (sentModel) warm[sentModel] = (await $.clock.now().catch(() => Date.now())) + CACHE_MS
     return answer
-  })
-
-  on('turn.complete', async ($, e, next) => {
-    const r = await next(e)
-    void refreshUsage($)
-    return r
   })
 
   on('command.run', { command: 'gearbox' }, async $ => {
@@ -173,8 +182,6 @@ export function register(on: Parameters<Register>[0]) {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props?.hasSurvey) return next(e)
     const rest = await next(e)
-    // First draw (or the app had no limits yet): read the quota now.
-    if (used === null) await refreshUsage($)
     const { Box } = $.ui.resolve(e) as any
     const now = await $.clock.now().catch(() => Date.now())
     const bar = renderBar($, e, { model: shown?.model ?? null, effort: shown?.effort ?? null, used, auto }, now < flashUntil)

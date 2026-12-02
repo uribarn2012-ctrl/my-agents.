@@ -11,13 +11,14 @@ const BAND = {
 
 const USAGE = { input_tokens: 1, output_tokens: 1 }
 
-function engine(on: On, judge: () => string | Promise<string>) {
+function engine(on: On, judge: () => string | Promise<string>, limits: unknown[] | undefined = [{ kind: 'seven_day', percentUsed: 28 }]) {
   let asked = 0
   mock.store(on)
+  on('session.start', (_$, e: any) => ({ sessionId: 's', cwd: e.cwd }) as never)
   on('prompt.submit', (_$, e) => ({ text: e.text }))
   on('ui.status', () => ({ value: undefined }))
   on('session.messages', () => ({ value: [] }) as never)
-  on('session.usage', () => ({ value: { context: { tokens: 0, window: 200000, percent: 0 }, rateLimits: [{ kind: 'seven_day', percentUsed: 28 }] } }) as never)
+  on('session.usage', () => ({ value: { context: { tokens: 0, window: 200000, percent: 0 }, rateLimits: limits } }) as never)
   on('model.complete', async () => {
     asked++
     return { value: { isAnswered: true as const, text: await judge(), usage: USAGE } }
@@ -116,6 +117,7 @@ test('auto off → judge not called, request unchanged; toggle back on works', a
 
 test('bar renders model, effort and quota; the Auto button toggles', async ($, on) => {
   engine(on, () => v('opus', 'high'))
+  await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
   await say($, 'build a landing page')
   const ui = await $.ui.mount(BAND)
   const text = JSON.stringify(await ui.drawn())
@@ -123,5 +125,50 @@ test('bar renders model, effort and quota; the Auto button toggles', async ($, o
   expect(text).toContain('Auto ✓')
   await ui.press({ key: 'auto' })
   expect(JSON.stringify(await ui.drawn())).toContain('Auto ✗')
+  await ui.unmount()
+})
+
+test('a small first message does not lock a later build on haiku', async ($, on) => {
+  let next = v('haiku', 'low')
+  const { sent } = engine(on, () => next)
+  await say($, 'hi')
+  next = v('opus', 'xhigh')
+  await say($, 'build the whole app')
+  expect(sent[1]).toEqual({ model: 'claude-opus-5-5', effort: 'xhigh' })
+})
+
+test('a message typed mid-turn does not change the running turn', async ($, on) => {
+  let next = v('sonnet', 'medium')
+  const { sent, asked } = engine(on, () => next)
+  await $.prompt.submit({ text: 'fix the title', wait: false, origin: { kind: 'composer' } } as never)
+  for await (const _ of $.turn.step({ turnId: 't', index: 0, model: 'claude-opus-5-5', effort: 'high', messageCount: 1 } as never)) {
+    // drain
+  }
+  next = v('opus', 'high')
+  await $.prompt.submit({ text: 'also check the footer', wait: false, origin: { kind: 'composer' } } as never)
+  for await (const _ of $.turn.step({ turnId: 't', index: 1, model: 'claude-opus-5-5', effort: 'high', messageCount: 2 } as never)) {
+    // drain
+  }
+  expect(sent[1]).toEqual({ model: 'claude-sonnet-5-5', effort: 'medium' })
+  expect(asked()).toBe(1)
+})
+
+test('Auto off survives a new session', async ($, on) => {
+  const { sent, asked } = engine(on, () => v('haiku', 'low'))
+  await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
+  await $.command.run({ command: 'gearbox', args: '' })
+  await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
+  await say($, 'thanks')
+  expect(asked()).toBe(0)
+  expect(sent[0]).toEqual({ model: 'claude-opus-5-5', effort: 'high' })
+  await $.command.run({ command: 'gearbox', args: '' })
+})
+
+test('missing weekly limits: bar shows a dash, no crash', async ($, on) => {
+  engine(on, () => v('sonnet', 'low'), [])
+  await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
+  await say($, 'what is a closure?')
+  const ui = await $.ui.mount(BAND)
+  expect(JSON.stringify(await ui.drawn())).toContain('— left this week')
   await ui.unmount()
 })
