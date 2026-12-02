@@ -105,7 +105,35 @@ roma_senate_slighted = {
                 "roma_senate_slighted": "The Senate Slighted", "roma_senate_slighted_desc": "The senators feel ignored and whisper in the Curia."})
 
     # ---------------------------------------------------------- decisions
-    write("common/decisions/roma_aeterna_decisions.txt", """roma_cross_rubicon_decision = {
+    write("common/decisions/roma_aeterna_decisions.txt", """roma_raise_legions_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
+	desc = roma_raise_legions_decision_desc
+	selection_tooltip = roma_raise_legions_decision_tooltip
+	decision_group_type = roman
+	ai_check_interval = 120
+
+	is_shown = {
+		has_title = title:e_italy
+		NOT = { has_character_flag = roma_legions_raised }
+	}
+	effect = {
+		add_character_flag = roma_legions_raised
+		if = {
+			limit = { NOT = { has_character_modifier = roma_imperium_romanum } }
+			add_character_modifier = roma_imperium_romanum
+		}
+		spawn_army = {
+			name = roma_army_caesar
+			uses_supply = yes
+			inheritable = yes
+			men_at_arms = { type = roma_legionaries stacks = 60 }
+			location = capital_province
+		}
+	}
+	ai_will_do = { base = 100 }
+}
+
+roma_cross_rubicon_decision = {
 	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
 	desc = roma_cross_rubicon_decision_desc
 	selection_tooltip = roma_cross_rubicon_decision_tooltip
@@ -190,6 +218,7 @@ roma_unite_gaul_decision = {
 }
 """)
     loc.update({
+        "roma_raise_legions_decision": "Raise the Legions", "roma_raise_legions_decision_desc": "Call the veteran legions of Rome to the standards.", "roma_raise_legions_decision_tooltip": "Get 6,000 Legionaries and the Imperium Romanum bonuses.", "roma_raise_legions_decision_confirm": "To the standards!",
         "roma_cross_rubicon_decision": "Cross the Rubicon", "roma_cross_rubicon_decision_desc": "Lead your legions across the little river into Italy and claim Rome itself. There is no way back.",
         "roma_cross_rubicon_decision_tooltip": "Claim the Imperium Romanum. The Imperator will never forgive you.",
         "roma_cross_rubicon_decision_confirm": "Alea iacta est!",

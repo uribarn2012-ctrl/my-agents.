@@ -136,6 +136,7 @@ roma_aeterna_game_start = {{
 {extra}			title:e_italy.holder = {{
 				add_character_modifier = roma_imperium_romanum
 				add_gold = 300
+				add_character_flag = roma_legions_raised
 				spawn_army = {{
 					name = roma_army_caesar
 					uses_supply = yes
