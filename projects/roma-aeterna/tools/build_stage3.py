@@ -32,6 +32,10 @@ def run(OUT, write, loc, block_span):
 		culture = culture:roman
 		highest_held_title_tier >= tier_kingdom
 	}""" + cb[a2:]
+    d1, d2 = block_span(cb, "allowed_for_character_display_regardless")
+    cb = cb[:d1] + "allowed_for_character_display_regardless = { prestige_level >= 1 }" + cb[d2:]
+    v1, v2 = block_span(cb, "valid_to_start")
+    cb = cb[:v1] + "valid_to_start = { scope:target = { is_landless_type_title = no } }" + cb[v2:]
     write("common/casus_belli_types/roma_aeterna_cb.txt", cb + "\n")
     loc.update({"roma_conquest_cb": "Roman Conquest",
                 "roma_conquest_cb_desc": "Rome brings law, roads and legions. Conquer a duchy and make it a Roman province."})
