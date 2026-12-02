@@ -37,9 +37,14 @@ def run(OUT, write, loc, block_span):
     v1, v2 = block_span(cb, "valid_to_start")
     cb = cb[:v1] + "valid_to_start = { scope:target = { is_landless_type_title = no } }" + cb[v2:]
     cb = cb.replace('cb_name = "CONQUEST_DUCHY_CB_NAME"', 'cb_name = "roma_conquest_cb"')
+    cb = cb.replace("icon = duchy_conquest_cb", "icon = norman_conquest_cb", 1)
+    cb = cb.replace("attacker_score_from_occupation_scale = 150", "attacker_score_from_occupation_scale = 200", 1)
+    cb = cb.replace("multiply = common_cb_prestige_cost_multiplier",
+                    "multiply = common_cb_prestige_cost_multiplier\n\t\t\tmultiply = { value = 0.5 desc = ROMA_CB_LEGION_DISCOUNT }")
     write("common/casus_belli_types/roma_aeterna_cb.txt", cb + "\n")
+    loc["ROMA_CB_LEGION_DISCOUNT"] = "Roman Conquest"
     loc.update({"roma_conquest_cb": "Roman Conquest",
-                "roma_conquest_cb_desc": "Rome brings law, roads and legions. Conquer a duchy and make it a Roman province."})
+                "roma_conquest_cb_desc": "Rome brings law, roads and legions. Conquer any duchy, even with no shared border. Costs half the prestige of Conquer Duchy, occupied land counts 33% more toward victory, and winning brings a Roman Triumph."})
 
     # ---------------------------------------------------------- dynasty / triumph modifiers
     write("common/modifiers/roma_aeterna_modifiers_stage3.txt", """roma_divus_iulius = {
