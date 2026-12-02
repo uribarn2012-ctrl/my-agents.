@@ -3,6 +3,9 @@ import type { EngineInterface, RenderInput } from 'claude-code'
 import type { Effort, ModelKey } from './judge'
 
 export const ACCENT = '#d97757'
+// The bar's own box: Claude orange, tinted, so it reads as one piece apart from the suggestions above it.
+const BG = '#d977571f'
+const EDGE = '#d9775799'
 
 const MODEL_LABELS: Record<ModelKey, string> = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' }
 const EFFORT_LABELS: Record<Effort, string> = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max' }
@@ -38,7 +41,7 @@ export function renderBar($: EngineInterface, e: RenderInput<'AbovePrompt'>, s: 
   const noop = () => undefined
   const { Box, Text, Svg, Button } = $.ui.resolve(e) as any
   return (
-    <Box flexDirection="row" alignItems="center" gap={1}>
+    <Box flexDirection="row" alignItems="center" gap={1} paddingX={1} backgroundColor={BG} borderStyle="round" borderColor={EDGE}>
       <Svg source={ringSvg(s.used)} alt={s.used === null ? 'weekly use unknown' : `${Math.round(s.used)}% of the week used`} width={14} height={14} />
       <Text color={flash ? ACCENT : undefined} dimColor={!s.auto}>{barText(s)}</Text>
       <Box flexGrow={1} />
