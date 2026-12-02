@@ -1,0 +1,7 @@
+{
+  "name": "gearbox-local",
+  "owner": { "name": "Alon" },
+  "plugins": [
+    { "name": "gearbox", "source": "./plugins/gearbox", "description": "Auto model and effort switcher with a quota bar" }
+  ]
+}
