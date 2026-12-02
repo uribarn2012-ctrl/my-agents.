@@ -7,7 +7,7 @@ It must be automatic (not depend on Claude remembering) and must not slow the wo
 
 ## Goals
 - At the end of every Claude turn that changed a web page in this repo (`.html`, or `.css`/`.js` next to
-  one), the owner gets one image per changed page: **before | after**, side by side.
+  one), the owner gets **before | after** pictures of what changed (see the next point: one per change).
 - **One image per change, not one for the whole page.** Each changed area becomes its own picture:
   before | after of just that part (cropped with some margin around it, enlarged so it reads without
   zooming), with a red box on the after side. Three changes at once → three separate images. A change that
@@ -39,6 +39,7 @@ Automatic, after every change; mainly for level-up's look (buttons etc.).
 - "Before" snapshot: `git stash create` (a commit of the working tree, no side effects; HEAD if clean),
   stored per session in a temp file.
 - Page size: phone width 390 px, full page (the owner works from his phone).
-- Changed areas: pixel difference on a grid, merged into boxes (nearby boxes joined), cropped per box.
+- Changed areas: rows of the two renders are matched with difflib (so content pushed down by an insertion
+  is not reported as changed); each inserted/replaced/deleted block, with nearby ones merged, is cropped.
 - Output folder: `%USERPROFILE%/.claude/before-after/` (outside the repo, never committed).
 - Labels "Before" / "After" in English (Hebrew text in images needs extra RTL work).
