@@ -624,6 +624,8 @@ print("warnings:", *warnings, sep="\n  ")
 
 import build_stage2, build_stage3, build_content
 extra = build_stage3.run(OUT, write, loc, build_content.block_span)
+import build_stage5
+extra += build_stage5.run(OUT, write, loc, build_content.block_span)
 build_stage2.run(OUT, write, loc, extra, build_stage3.WAR_ON_ACTION)
 import build_stage4
 build_stage4.run(OUT, write, loc)
