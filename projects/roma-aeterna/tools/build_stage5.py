@@ -274,6 +274,57 @@ def run(OUT, write, loc, block_span):
             loc[f"{dk}_decision_confirm"] = "So it shall be"
 
     write("common/modifiers/roma_aeterna_modifiers_realms.txt", mods)
+    decs += """roma_ask_lover_marry_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds" }
+	desc = roma_ask_lover_marry_decision_desc
+	selection_tooltip = roma_ask_lover_marry_decision_tooltip
+	decision_group_type = major
+	ai_check_interval = 0
+
+	is_shown = {
+		is_ai = no
+		is_married = no
+		any_relation = { type = lover is_married = yes }
+	}
+	is_valid = {
+		custom_description = {
+			text = roma_lover_loves_you
+			any_relation = {
+				type = lover
+				is_married = yes
+				opinion = { target = root value >= 50 }
+			}
+		}
+	}
+	cost = { prestige = 200 }
+	effect = {
+		random_relation = {
+			type = lover
+			limit = { is_married = yes opinion = { target = root value >= 50 } }
+			save_scope_as = roma_lover
+		}
+		scope:roma_lover = {
+			primary_spouse = { save_scope_as = roma_old_spouse }
+			add_prestige = -300
+			divorce = scope:roma_old_spouse
+		}
+		scope:roma_old_spouse = {
+			add_opinion = { target = scope:roma_lover modifier = angry_opinion opinion = -80 }
+			add_opinion = { target = root modifier = angry_opinion opinion = -80 }
+		}
+		marry = scope:roma_lover
+	}
+	ai_will_do = { base = 0 }
+}
+
+"""
+    loc.update({
+        "roma_ask_lover_marry_decision": "Ask Your Lover to Marry You",
+        "roma_ask_lover_marry_decision_desc": "Your lover is bound to another. Ask them to leave their spouse and marry you instead.",
+        "roma_ask_lover_marry_decision_tooltip": "Your lover divorces their spouse (losing 300 prestige) and marries you. The old spouse will hate you both.",
+        "roma_ask_lover_marry_decision_confirm": "Marry me",
+        "roma_lover_loves_you": "Your married lover must like you very much (opinion 50 or more)",
+    })
     write("common/decisions/roma_aeterna_decisions_realms.txt", decs)
     loc["roma_army_ptolemies"] = "Army of the Ptolemies"
     return start
