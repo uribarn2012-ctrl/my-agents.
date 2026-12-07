@@ -1,0 +1,447 @@
+{
+ "regions": {
+  "italia": [
+   "roma",
+   "capua",
+   "neapolis",
+   "tarentum",
+   "brundisium",
+   "rhegium",
+   "croton",
+   "paestum",
+   "beneventum",
+   "luceria",
+   "canusium",
+   "corfinium",
+   "ancona",
+   "ariminum",
+   "ravenna",
+   "bononia",
+   "mutina",
+   "placentia",
+   "mediolanum",
+   "verona",
+   "patavium",
+   "aquileia",
+   "augusta_taurinorum",
+   "genua",
+   "arretium",
+   "pisae",
+   "perusia",
+   "tarquinii",
+   "volsinii",
+   "augusta_praetoria",
+   "tridentum",
+   "pola"
+  ],
+  "sicilia": [
+   "syracusae",
+   "messana",
+   "lilybaeum",
+   "panormus",
+   "agrigentum",
+   "catana",
+   "enna"
+  ],
+  "gallia": [
+   "narbo",
+   "tolosa",
+   "nemausus",
+   "aquae_sextiae",
+   "vienna_allobrogum",
+   "genava",
+   "valentia_gallia",
+   "forum_iulii",
+   "cularo",
+   "carcaso",
+   "cemenelum",
+   "vapincum",
+   "brigantio_alpina",
+   "massilia",
+   "gergovia",
+   "alesia_arvernorum",
+   "ruessio",
+   "avaricum",
+   "lemonum_lemovices",
+   "divona",
+   "segodunum",
+   "limonum",
+   "mediolanum_santonum",
+   "bibracte",
+   "cabillonum",
+   "noviodunum_aeduorum",
+   "lugdunum_segusiavi",
+   "vesontio",
+   "aventicum",
+   "augusta_raurica",
+   "turicum",
+   "samarobriva",
+   "bratuspantium",
+   "bagacum",
+   "atuatuca",
+   "ganda_menapii",
+   "gesoriacum",
+   "rotomagus",
+   "noviomagus_batavorum",
+   "frisia",
+   "durocortorum",
+   "andematunnum",
+   "tullum_leucorum",
+   "augusta_treverorum",
+   "divodurum",
+   "darioritum",
+   "condate_redonum",
+   "portus_namnetum",
+   "corseul",
+   "vorgium",
+   "iuliomagus",
+   "caesarodunum",
+   "vindinum_cenomani",
+   "noviomagus_lexoviorum",
+   "bajocasses",
+   "cenabum",
+   "agedincum",
+   "lutetia",
+   "augustobona",
+   "burdigala",
+   "elusa",
+   "lugdunum_convenarum",
+   "aquae_tarbellicae"
+  ],
+  "hispania": [
+   "tarraco",
+   "barcino",
+   "emporion",
+   "saguntum",
+   "carthago_nova",
+   "castulo",
+   "corduba",
+   "hispalis",
+   "gades",
+   "malaca",
+   "acci",
+   "emerita_region",
+   "olisipo",
+   "ilerda",
+   "salduba",
+   "osca",
+   "calagurris",
+   "pompaelo",
+   "ebora",
+   "conimbriga",
+   "salmantica",
+   "viseu",
+   "augustobriga",
+   "norba",
+   "numantia",
+   "segobriga",
+   "segovia",
+   "pallantia",
+   "toletum",
+   "cuenca",
+   "bracara",
+   "lucus_augusti",
+   "asturica",
+   "legio",
+   "santander",
+   "brigantium",
+   "burgos",
+   "portus_cale",
+   "asturias_oviedo"
+  ],
+  "britannia": [
+   "londinium",
+   "verulamium",
+   "camulodunum",
+   "durovernum",
+   "calleva",
+   "noviomagus_regnorum",
+   "durnovaria",
+   "isca_dumnoniorum",
+   "corinium",
+   "aquae_sulis",
+   "venta_silurum",
+   "segontium",
+   "moridunum",
+   "viroconium",
+   "venta_icenorum",
+   "ratae",
+   "lindum",
+   "eboracum",
+   "cataractonium",
+   "luguvalium",
+   "mancunium"
+  ],
+  "aegyptus": [
+   "alexandria",
+   "memphis",
+   "pelusium",
+   "arsinoe_fayum",
+   "oxyrhynchus",
+   "thebes_egypt",
+   "syene",
+   "berenice_troglodytica",
+   "myos_hormos",
+   "sinai",
+   "siwa",
+   "kharga",
+   "tanis",
+   "naucratis",
+   "paraetonium"
+  ],
+  "graecia": [
+   "macedonia_thessalonica",
+   "amphipolis",
+   "lychnidos",
+   "apollonia_illyria",
+   "dyrrhachium",
+   "ambracia",
+   "dodona",
+   "corcyra",
+   "corinth",
+   "thebes_boeotia",
+   "larissa",
+   "delphi",
+   "patrae",
+   "messene",
+   "olympia",
+   "argos",
+   "euboea_chalcis",
+   "thasos",
+   "naxos",
+   "athens",
+   "sparta"
+  ],
+  "anatolia": [
+   "byzantion",
+   "pergamon",
+   "ephesus",
+   "smyrna",
+   "sardis",
+   "aphrodisias",
+   "cyzicus",
+   "nicaea",
+   "nicomedia",
+   "prusa",
+   "heraclea_pontica",
+   "halicarnassus",
+   "xanthos",
+   "termessos",
+   "perge",
+   "antiochia_pisidiae",
+   "iconium",
+   "tarsus",
+   "seleucia_calycadnus",
+   "anazarbus"
+  ],
+  "syria": [
+   "antiochia_syria",
+   "laodicea_syria",
+   "apamea_syria",
+   "damascus",
+   "emesa",
+   "berytus",
+   "tyrus",
+   "ptolemais_akko",
+   "gaza",
+   "philadelphia_decapolis",
+   "gerasa",
+   "alexandretta",
+   "jerusalem",
+   "samaria",
+   "sepphoris",
+   "joppa",
+   "hebron_idumea"
+  ],
+  "africa": [
+   "carthago",
+   "hadrumetum",
+   "thapsus",
+   "sufetula",
+   "theveste",
+   "gafsa",
+   "cirta",
+   "hippo_regius",
+   "zama",
+   "tubusuptu",
+   "sitifis",
+   "biskra",
+   "lambaesis",
+   "tebessa_highlands"
+  ]
+ },
+ "titles": [
+  {
+   "id": "kingdom_italia",
+   "nameHe": "ממלכת איטליה",
+   "requires": {
+    "percentOfRegion": {
+     "region": "italia",
+     "pct": 100
+    }
+   },
+   "grants": {
+    "income": 0.05,
+    "diplomacy": 0.05,
+    "rank": 1
+   }
+  },
+  {
+   "id": "kingdom_sicily",
+   "nameHe": "ממלכת סיציליה",
+   "requires": {
+    "percentOfRegion": {
+     "region": "sicilia",
+     "pct": 100
+    }
+   },
+   "grants": {
+    "income": 0.06,
+    "rank": 1
+   }
+  },
+  {
+   "id": "kingdom_gaul",
+   "nameHe": "ממלכת גאליה",
+   "requires": {
+    "percentOfRegion": {
+     "region": "gallia",
+     "pct": 80
+    }
+   },
+   "grants": {
+    "income": 0.08,
+    "armyStrength": 0.05,
+    "rank": 2
+   }
+  },
+  {
+   "id": "kingdom_hispania",
+   "nameHe": "ממלכת היספניה",
+   "requires": {
+    "percentOfRegion": {
+     "region": "hispania",
+     "pct": 80
+    }
+   },
+   "grants": {
+    "income": 0.08,
+    "armyStrength": 0.05,
+    "rank": 2
+   }
+  },
+  {
+   "id": "kingdom_britain",
+   "nameHe": "ממלכת בריטניה",
+   "requires": {
+    "percentOfRegion": {
+     "region": "britannia",
+     "pct": 75
+    }
+   },
+   "grants": {
+    "income": 0.05,
+    "armyStrength": 0.08,
+    "rank": 2
+   }
+  },
+  {
+   "id": "kingdom_egypt",
+   "nameHe": "ממלכת מצרים",
+   "requires": {
+    "percentOfRegion": {
+     "region": "aegyptus",
+     "pct": 100
+    }
+   },
+   "grants": {
+    "income": 0.15,
+    "rank": 3
+   }
+  },
+  {
+   "id": "kingdom_greece",
+   "nameHe": "ממלכת יוון",
+   "requires": {
+    "percentOfRegion": {
+     "region": "graecia",
+     "pct": 80
+    }
+   },
+   "grants": {
+    "income": 0.06,
+    "diplomacy": 0.1,
+    "rank": 2
+   }
+  },
+  {
+   "id": "kingdom_anatolia",
+   "nameHe": "ממלכת אנטוליה",
+   "requires": {
+    "percentOfRegion": {
+     "region": "anatolia",
+     "pct": 75
+    }
+   },
+   "grants": {
+    "income": 0.07,
+    "armyStrength": 0.04,
+    "rank": 2
+   }
+  },
+  {
+   "id": "kingdom_syria",
+   "nameHe": "ממלכת סוריה",
+   "requires": {
+    "percentOfRegion": {
+     "region": "syria",
+     "pct": 80
+    }
+   },
+   "grants": {
+    "income": 0.1,
+    "diplomacy": 0.05,
+    "rank": 2
+   }
+  },
+  {
+   "id": "kingdom_africa",
+   "nameHe": "ממלכת אפריקה",
+   "requires": {
+    "percentOfRegion": {
+     "region": "africa",
+     "pct": 80
+    }
+   },
+   "grants": {
+    "income": 0.08,
+    "armyStrength": 0.04,
+    "rank": 2
+   }
+  },
+  {
+   "id": "empire_rome",
+   "nameHe": "הקיסרות הרומית",
+   "requires": {
+    "provinces": [
+     "roma",
+     "carthago",
+     "alexandria",
+     "antiochia_syria",
+     "corinth",
+     "ephesus",
+     "tarraco",
+     "narbo",
+     "massilia",
+     "londinium"
+    ]
+   },
+   "grants": {
+    "income": 0.1,
+    "armyStrength": 0.1,
+    "diplomacy": 0.15,
+    "rank": 5
+   }
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import { traitMod } from './traits.js';
+import { titleMod } from './titles.js';
 import units from '../../data/units.json' with { type: 'json' };
 
 // Tunable constants
@@ -32,7 +33,7 @@ export function computeIncome(state, stateId) {
     gross += BASE_PROVINCE_INCOME + DEV_INCOME * (dev - 1);
     if (p.port ?? PORT_TERRAIN.has(p.terrain)) gross += PORT_INCOME;
   }
-  gross *= 1 + traitMod(state.characters[st.rulerId], 'income');
+  gross *= 1 + traitMod(state.characters[st.rulerId], 'income') + titleMod(state, stateId, 'income');
   let upkeep = 0;
   for (const [type, n] of Object.entries(st.units || {})) upkeep += (unitById[type]?.upkeep ?? 0) * n;
   upkeep = Math.max(0, upkeep - FREE_UPKEEP_PER_PROVINCE * provs.length);

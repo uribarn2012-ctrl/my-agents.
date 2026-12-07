@@ -1,5 +1,6 @@
 import { traitMod } from './traits.js';
 import { raiseUnits } from './economy.js';
+import { titleMod } from './titles.js';
 import { canAttack, dissolveAlliances } from './diplomacy.js';
 import units from '../../data/units.json' with { type: 'json' };
 
@@ -86,7 +87,7 @@ export function expectedStrength(state, army, enemy, terrain, isDefender) {
     sum += n * u.strength * counter * (u.terrain?.[terrain] ?? 1);
   }
   const general = army?.generalId ? state.characters?.[army.generalId] : null;
-  sum *= 1 + traitMod(general, 'armyStrength');
+  sum *= 1 + traitMod(general, 'armyStrength') + titleMod(state, army?.stateId, 'armyStrength');
   if (isDefender) sum *= DEFENDER_BONUS[terrain] ?? 1;
   return sum;
 }
