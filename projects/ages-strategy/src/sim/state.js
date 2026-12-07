@@ -3,6 +3,7 @@ import { applyEconomy } from './economy.js';
 import { ageCharacters } from './characters.js';
 import { advanceArmies } from './military.js';
 import { maybeFireEvents } from './events.js';
+import { runBots } from './bots.js';
 
 /**
  * @typedef {Object} GameState
@@ -59,12 +60,16 @@ export function createGame(scenario, options) {
   };
 }
 
-/** One day, in order: economy, aging, armies, world events. Mutates and returns state. Commands are ignored for now. */
+/**
+ * One day, in order: economy, aging, armies, bots, world events. Mutates and returns state.
+ * The player's orders go through applyCommand (commands.js) between ticks; `commands` is unused.
+ */
 export function tick(state, commands = []) {
   state.day += 1;
   applyEconomy(state);
   ageCharacters(state);
   advanceArmies(state);
+  runBots(state);
   maybeFireEvents(state);
   return state;
 }

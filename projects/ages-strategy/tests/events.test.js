@@ -112,6 +112,7 @@ test('maybeFireEvents returns the fired records and logs them with Hebrew text',
 
 test('plague reduces income for its duration, then income recovers', () => {
   const g = game();
+  g.options.bots = false; // a still world: this test measures income only
   const before = computeIncome(g, 'A');
   const incomeB = computeIncome(g, 'B');
   const plague = EVENTS.find(e => e.kind === 'plague' && e.effects.some(f => f.type === 'unrest'));

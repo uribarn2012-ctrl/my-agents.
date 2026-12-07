@@ -125,6 +125,7 @@ test('serialize gives a JSON string and leaves the game untouched', () => {
 
 test('deserialize restores everything: rng, armies, alliances, log, pseudo states', () => {
   const g = game({ seed: 5 });
+  g.options.bots = false; // a still world: only what the test sets up may change
   assert.equal(raiseArmy(g, 'A', 'infantry', 6), true);
   assert.equal(proposeAlliance(g, 'B', 'C'), true);
   fireEvent(g, EVENTS[0].id, { stateId: 'A' });
@@ -200,7 +201,7 @@ test('save and load mid-war: 100 more ticks are identical (marches, battles, eve
 });
 
 test('save and load on the real map after two years: 100 more ticks are identical', () => {
-  const a = realGame(13);
+  const a = realGame(17); // a seed in which an event happens to fire during the 100 days after the load
   raiseArmy(a, 'rome', 'infantry', 20);
   for (let i = 0; i < 730; i++) tick(a);
   assert.ok(a.log.length > 3);

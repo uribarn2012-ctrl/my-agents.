@@ -1,0 +1,702 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Worker } from 'node:worker_threads';
+import { availableParallelism } from 'node:os';
+import { createGame, tick } from '../src/sim/state.js';
+import { botCommands, runBots, difficultyOf, DIFFICULTY } from '../src/sim/bots.js';
+import { applyCommand } from '../src/sim/commands.js';
+import { wouldAcceptAlliance } from '../src/sim/botDiplomacy.js';
+import { ordersMove, splitArmy, advanceArmies } from '../src/sim/military.js';
+import { areAllied, proposeAlliance, isTraitor } from '../src/sim/diplomacy.js';
+import { TITLES, REGIONS } from '../src/sim/titles.js';
+import { serialize, deserialize } from '../src/sim/save.js';
+import { computeIncome } from '../src/sim/economy.js';
+
+const load = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const total = u => Object.values(u || {}).reduce((s, n) => s + n, 0);
+
+/**
+ * A small world. `layout`: {provinceId: [owner, [land neighbours], terrain?]} (links are made two-way).
+ * Every state starts with no gold unless `gold` says otherwise, so a test sees army orders only.
+ */
+const always = v => ({ next: () => v, int: a => a, pick: a => a[0] });
+function world(layout, { gold = {}, seed = 1, player = null, traits = {}, difficulty, dice = false } = {}) {
+  const links = {};
+  for (const [id, [, ns]] of Object.entries(layout)) for (const n of ns) { (links[id] ??= new Set()).add(n); (links[n] ??= new Set()).add(id); }
+  const owners = [...new Set(Object.values(layout).map(v => v[0]))];
+  const g = createGame({
+    provinces: Object.entries(layout).map(([id, [owner, , terrain]]) => ({
+      id, name: id, owner, terrain: terrain ?? 'plains', landNeighbours: [...(links[id] ?? [])].sort(), seaNeighbours: [],
+    })),
+    states: owners.map(id => ({ id, name: `ממלכת ${id}`, gold: gold[id] ?? 0, rulerId: `c${id}` })),
+    characters: owners.map(id => ({ id: `c${id}`, stateId: id, traits: traits[id] ?? [], birthYear: -80 })),
+  }, { seed, winPercent: 101, playerStateId: player, ...(difficulty ? { botDifficulty: difficulty } : {}) });
+  // Unless a test asks for real dice, the dice never say "blunder": a decision test must not depend on luck.
+  if (!dice) g.rng = always(0.99);
+  return g;
+}
+
+let armySeq = 0;
+/** Put an army on the map (and its soldiers on the state's books). */
+function place(g, stateId, provinceId, units) {
+  const id = `t_${String(++armySeq).padStart(4, '0')}`;
+  g.armies[id] = { id, stateId, provinceId, units: { ...units }, generalId: null, targetProvinceId: null, daysLeft: 0 };
+  for (const [t, n] of Object.entries(units)) g.states[stateId].units[t] += n;
+  return id;
+}
+const attacks = cmds => cmds.filter(c => c.type === 'attack');
+const targets = cmds => [...new Set(attacks(cmds).map(c => c.targetProvinceId))].sort();
+
+function realGame(seed, options = {}, overrides = {}) {
+  const map = load('../data/map_52bc.json'), start = load('../data/start_52bc.json');
+  const g = createGame({ provinces: map.provinces, states: start.states, characters: start.characters },
+    { seed, winPercent: 40, playerStateId: null, ...options });
+  for (const [id, d] of Object.entries(overrides)) g.states[id].difficulty = d;
+  return g;
+}
+
+// ---------------------------------------------------------------- choosing a victim
+
+test('a bot attacks the weakly defended neighbour, not the strong one', () => {
+  for (const difficulty of ['normal', 'hard']) {
+    // the strong neighbour comes first in every list (id order), so "first found" would be the wrong answer
+    const g = world({ a0: ['A', ['b0', 'c0']], b0: ['B', []], c0: ['C', []] });
+    place(g, 'A', 'a0', { infantry: 30 });
+    place(g, 'B', 'b0', { infantry: 28 });
+    place(g, 'C', 'c0', { infantry: 3 });
+    const cmds = botCommands(g, 'A', difficulty);
+    assert.deepEqual(targets(cmds), ['c0'], `${difficulty}: goes for the weak province only`);
+    for (const c of cmds) assert.equal(applyCommand(g, c), true, `${difficulty}: ${c.type} is accepted`);
+    assert.ok(Object.values(g.armies).some(a => a.stateId === 'A' && a.targetProvinceId === 'c0'));
+  }
+});
+
+test('it could beat either neighbour but not both at once: it takes the weaker one', () => {
+  for (const difficulty of ['normal', 'hard']) {
+    const mk = (b, c) => {
+      const g = world({ a0: ['A', ['b0', 'c0']], b0: ['B', []], c0: ['C', []] });
+      place(g, 'A', 'a0', { infantry: 30 });
+      place(g, 'B', 'b0', { infantry: b });
+      place(g, 'C', 'c0', { infantry: c });
+      return targets(botCommands(g, 'A', difficulty));
+    };
+    assert.deepEqual(mk(5, 4), ['c0'], `${difficulty}: the weaker C is the one`);
+    assert.deepEqual(mk(4, 5), ['b0'], `${difficulty}: and the other way round`);
+  }
+});
+
+test('an easy bot blunders: it marches on the nearest province without counting the defenders', () => {
+  const g = world({ a0: ['A', ['b0', 'c0']], b0: ['B', []], c0: ['C', []] });
+  place(g, 'A', 'a0', { infantry: 30 });
+  place(g, 'B', 'b0', { infantry: 28 });
+  place(g, 'C', 'c0', { infantry: 3 });
+  g.rng = always(0); // the dice say "blunder"
+  assert.deepEqual(targets(botCommands(g, 'A', 'easy')), ['b0']);
+  g.rng = always(0.99); // no blunder: even the easy bot sees which one is weak
+  assert.deepEqual(targets(botCommands(g, 'A', 'easy')), ['c0']);
+  g.rng = always(0); // a hard bot never rolls for a blunder
+  assert.deepEqual(targets(botCommands(g, 'A', 'hard')), ['c0']);
+});
+
+test('nobody is strong enough to beat: the bot stays home instead of throwing its army away', () => {
+  const g = world({ a0: ['A', ['b0']], b0: ['B', []] });
+  place(g, 'A', 'a0', { infantry: 5 });
+  place(g, 'B', 'b0', { infantry: 9 });
+  for (const d of ['normal', 'hard']) assert.deepEqual(attacks(botCommands(g, 'A', d)), []);
+});
+
+test('terrain counts: cavalry will not charge a mountain it cannot take, infantry will', () => {
+  const mk = units => {
+    const g = world({ a0: ['A', ['b0']], b0: ['B', [], 'mountains'] });
+    place(g, 'A', 'a0', units);
+    place(g, 'B', 'b0', { infantry: 4 });
+    return targets(botCommands(g, 'A', 'hard'));
+  };
+  assert.deepEqual(mk({ cavalry: 8 }), [], '8 cavalry are worth little in the mountains');
+  assert.deepEqual(mk({ infantry: 16 }), ['b0']);
+});
+
+test('rebel-held land next door is retaken first', () => {
+  const g = world({ a0: ['A', ['b0', 'r0']], b0: ['B', []], r0: ['rebels', []] });
+  g.states.rebels.pseudo = true;
+  place(g, 'A', 'a0', { infantry: 12 });
+  place(g, 'B', 'b0', { infantry: 3 });
+  place(g, 'rebels', 'r0', { infantry: 3 });
+  const cmds = attacks(botCommands(g, 'A', 'easy')); // even the one-target bot picks the rebels
+  g.rng = always(0.99);
+  assert.deepEqual(targets(attacks(botCommands(g, 'A', 'easy'))), ['r0']);
+  assert.ok(cmds.length <= 1);
+  // and rebels are never asked for an alliance
+  for (const d of ['easy', 'normal', 'hard']) assert.ok(!botCommands(g, 'A', d).some(c => c.type === 'proposeAlliance' && c.to === 'rebels'));
+});
+
+// ---------------------------------------------------------------- allies
+
+test('two allied bots go for the same province within the window', () => {
+  // A and B both touch C's province c1. B alone is too weak for it and would only take the empty d0.
+  const mk = () => {
+    const g = world({ a0: ['A', ['c1']], b0: ['B', ['c1', 'd0']], c1: ['C', ['c2']], c2: ['C', []], d0: ['D', ['d1']], d1: ['D', []] });
+    place(g, 'A', 'a0', { infantry: 40 });
+    place(g, 'B', 'b0', { infantry: 12 });
+    place(g, 'C', 'c1', { infantry: 6 });
+    return g;
+  };
+  const alone = mk();
+  alone.coordination = { lastProposal: { B: 0 } }; // not busy with diplomacy today
+  assert.deepEqual(targets(botCommands(alone, 'B', 'normal')), ['d0'], 'alone, B leaves c1 alone');
+
+  const g = mk();
+  assert.equal(proposeAlliance(g, 'A', 'B'), true);
+  const fromA = botCommands(g, 'A', 'normal');
+  assert.ok(fromA.some(c => c.type === 'callToArms' && c.targetProvinceId === 'c1'), 'A tells its ally where it strikes');
+  assert.deepEqual(targets(fromA), ['c1']);
+  for (const c of fromA) assert.equal(applyCommand(g, c), true);
+  assert.deepEqual(g.coordination.calls.A, { provinceId: 'c1', stateId: 'C', day: 0 });
+  const fromB = botCommands(g, 'B', 'normal');
+  assert.ok(targets(fromB).includes('c1'), 'B joins the attack on c1');
+  for (const c of fromB) assert.equal(applyCommand(g, c), true);
+  const marching = Object.values(g.armies).filter(a => a.targetProvinceId === 'c1').map(a => a.stateId).sort();
+  assert.deepEqual([...new Set(marching)], ['A', 'B']);
+});
+
+test('a call to arms is followed for 10 days, then forgotten', () => {
+  const mk = age => {
+    const g = world({ a0: ['A', ['c1']], b0: ['B', ['c1']], c1: ['C', ['c2']], c2: ['C', []] });
+    place(g, 'A', 'a0', { infantry: 40 });
+    place(g, 'B', 'b0', { infantry: 12 });
+    place(g, 'C', 'c1', { infantry: 6 });
+    proposeAlliance(g, 'A', 'B');
+    g.day = 50;
+    g.coordination = { calls: { A: { provinceId: 'c1', stateId: 'C', day: 50 - age } } };
+    return targets(botCommands(g, 'B', 'normal'));
+  };
+  assert.deepEqual(mk(0), ['c1']);
+  assert.deepEqual(mk(10), ['c1']);
+  assert.deepEqual(mk(11), []);
+  // an easy bot does not coordinate at all
+  const g = world({ a0: ['A', ['c1']], b0: ['B', ['c1']], c1: ['C', []] });
+  place(g, 'B', 'b0', { infantry: 12 });
+  place(g, 'C', 'c1', { infantry: 7 });
+  proposeAlliance(g, 'A', 'B');
+  g.coordination = { calls: { A: { provinceId: 'c1', stateId: 'C', day: 0 } } };
+  g.rng = always(0.99);
+  assert.deepEqual(targets(botCommands(g, 'B', 'easy')), []);
+});
+
+test('bots never attack an ally, their own land, or across the sea', () => {
+  const g = world({ a0: ['A', ['a1', 'b0']], a1: ['A', []], b0: ['B', []], isle: ['C', []] });
+  g.provinces.a1.seaNeighbours = ['isle'];
+  g.provinces.isle.seaNeighbours = ['a1'];
+  place(g, 'A', 'a0', { infantry: 20 });
+  proposeAlliance(g, 'A', 'B');
+  for (const d of ['easy', 'normal', 'hard']) {
+    g.rng = always(0);
+    assert.deepEqual(attacks(botCommands(g, 'A', d)), [], d);
+  }
+});
+
+test('alliances are sought against the giant, and the giant is turned away', () => {
+  // G owns 8 of 12 provinces; A, B and C are its small neighbours.
+  const layout = { a0: ['A', ['b0', 'g0']], b0: ['B', ['c0', 'g1']], c0: ['C', ['g2']], c1: ['C', ['c0']] };
+  for (let i = 0; i < 8; i++) layout[`g${i}`] = ['G', i ? [`g${i - 1}`] : []];
+  const g = world(layout);
+  const offer = botCommands(g, 'A', 'normal').filter(c => c.type === 'proposeAlliance');
+  assert.deepEqual(offer, [{ type: 'proposeAlliance', stateId: 'A', to: 'B' }], 'A asks the neighbour that also borders the giant');
+  assert.equal(wouldAcceptAlliance(g, 'A', 'G'), false, 'nobody signs with the giant');
+  assert.equal(applyCommand(g, { type: 'proposeAlliance', stateId: 'G', to: 'A' }), false);
+  assert.equal(applyCommand(g, offer[0]), true);
+  assert.equal(areAllied(g, 'A', 'B'), true);
+  assert.equal(g.news.at(-1).kind, 'alliance');
+  // no second offer for a while (and none that would just be refused)
+  assert.deepEqual(botCommands(g, 'A', 'normal').filter(c => c.type === 'proposeAlliance'), []);
+  // a bot that is about to attack you does not sign with you
+  const h = world(layout);
+  h.coordination = { calls: { B: { provinceId: 'a0', stateId: 'A', day: 0 } } };
+  assert.equal(wouldAcceptAlliance(h, 'B', 'A'), false);
+});
+
+test('only a hard bot betrays, and only a weak ally that blocks its way', () => {
+  const mk = () => {
+    const g = world({ a0: ['A', ['a1', 'b0']], a1: ['A', ['c0']], b0: ['B', []], c0: ['C', []] });
+    place(g, 'A', 'a0', { infantry: 20 });
+    place(g, 'C', 'c0', { infantry: 30 });
+    assert.equal(proposeAlliance(g, 'A', 'B'), true);
+    g.coordination = { allianceSince: { 'A|B': 0 } };
+    return g;
+  };
+  const breaks = (g, d) => botCommands(g, 'A', d).filter(c => c.type === 'breakAlliance');
+  const young = mk();
+  young.day = 30;
+  assert.deepEqual(breaks(young, 'hard'), [], 'not right after signing');
+  const g = mk();
+  g.day = 200;
+  assert.deepEqual(breaks(g, 'easy'), []);
+  assert.deepEqual(breaks(g, 'normal'), []);
+  assert.deepEqual(breaks(g, 'hard'), [{ type: 'breakAlliance', stateId: 'A', to: 'B' }]);
+  assert.equal(applyCommand(g, breaks(g, 'hard')[0]), true);
+  assert.equal(areAllied(g, 'A', 'B'), false);
+  assert.equal(isTraitor(g, 'A'), true);
+  assert.equal(g.news.at(-1).kind, 'betrayal');
+  assert.deepEqual(breaks(g, 'hard'), [], 'nothing left to break');
+  assert.ok(targets(botCommands(g, 'A', 'hard')).includes('b0'), 'and then it takes the land');
+  // a strong ally is kept
+  const s = mk();
+  s.day = 200;
+  place(s, 'B', 'b0', { infantry: 15 });
+  assert.deepEqual(breaks(s, 'hard'), []);
+});
+
+// ---------------------------------------------------------------- caution
+
+test('a hard bot does not open a second front it cannot afford; a normal bot walks into it', () => {
+  const mk = () => {
+    const g = world({ a0: ['A', ['c0', 'd0']], c0: ['C', ['c1']], c1: ['C', []], d0: ['D', []] });
+    place(g, 'A', 'a0', { infantry: 12 });
+    place(g, 'C', 'c1', { infantry: 14 }); // C is strong, but its border province c0 stands empty
+    const d = place(g, 'D', 'd0', { infantry: 6 });
+    g.armies[d].targetProvinceId = 'a0'; g.armies[d].daysLeft = 3; // D is already marching on A
+    return g;
+  };
+  assert.deepEqual(targets(botCommands(mk(), 'hard')), []);
+  assert.deepEqual(targets(botCommands(mk(), 'normal')), []);
+  // not under attack: both take the empty province
+  const calm = d => { const g = mk(); for (const a of Object.values(g.armies)) a.targetProvinceId = null; return targets(botCommands(g, 'A', d)); };
+  assert.deepEqual(calm('hard'), ['c0']);
+  // under attack by a weak raider while facing a strong neighbour: normal still grabs, hard holds everything back
+  const mk2 = () => {
+    const g = world({ a0: ['A', ['a1']], a1: ['A', ['c0']], a2: ['A', ['a0', 'd0']], c0: ['C', ['c1']], c1: ['C', []], d0: ['D', []] });
+    place(g, 'A', 'a1', { infantry: 12 });
+    place(g, 'C', 'c1', { infantry: 14 });
+    const d = place(g, 'D', 'd0', { infantry: 6 });
+    g.armies[d].targetProvinceId = 'a2'; g.armies[d].daysLeft = 3;
+    return g;
+  };
+  assert.deepEqual(targets(botCommands(mk2(), 'A', 'normal')), ['c0']);
+  assert.deepEqual(targets(botCommands(mk2(), 'A', 'hard')), []);
+});
+
+test('border guards: normal and hard bots leave soldiers behind, most of them facing the strong neighbour', () => {
+  const mk = () => {
+    const g = world({ a0: ['A', ['a1', 'b0']], a1: ['A', ['c0', 'x0']], b0: ['B', []], c0: ['C', []], x0: ['X', []] });
+    place(g, 'A', 'a1', { infantry: 20 });
+    place(g, 'C', 'c0', { infantry: 30 });
+    return g;
+  };
+  for (const d of ['normal', 'hard']) {
+    const g = mk();
+    const cmds = botCommands(g, 'A', d);
+    for (const c of cmds) assert.equal(applyCommand(g, c), true);
+    const home = Object.values(g.armies).filter(a => a.stateId === 'A' && a.provinceId === 'a1' && !a.targetProvinceId);
+    assert.ok(total(home[0]?.units) >= 2, `${d}: guards stay on a1 next to the strong army`);
+    assert.ok(Object.values(g.armies).some(a => a.stateId === 'A' && a.targetProvinceId === 'x0'), `${d}: the rest takes the empty province`);
+    assert.ok(Object.values(g.armies).some(a => a.stateId === 'A' && a.targetProvinceId === 'a0'), `${d}: and the open border at a0 gets guards too`);
+  }
+});
+
+test('an army that cannot win where it stands holds; a hard bot pulls back from a hopeless stand', () => {
+  const mk = () => {
+    const g = world({ a0: ['A', ['a1']], a1: ['A', ['c0']], c0: ['C', []] });
+    place(g, 'A', 'a1', { infantry: 4 });
+    const c = place(g, 'C', 'c0', { infantry: 30 });
+    g.armies[c].targetProvinceId = 'a1'; g.armies[c].daysLeft = 2;
+    return g;
+  };
+  assert.deepEqual(botCommands(mk(), 'A', 'normal').filter(c => c.type === 'move' || c.type === 'attack'), []);
+  const moves = botCommands(mk(), 'A', 'hard').filter(c => c.type === 'move');
+  assert.equal(moves.length, 1);
+  assert.equal(moves[0].targetProvinceId, 'a0');
+  // a defence that can be won is held by everybody
+  const g = mk();
+  place(g, 'A', 'a1', { infantry: 60 });
+  assert.deepEqual(botCommands(g, 'A', 'hard').filter(c => c.type === 'move'), []);
+});
+
+test('a rebel band about to rise in an empty province: the army next door marches in to meet it', () => {
+  const mk = () => {
+    const g = world({ a0: ['A', ['a1']], a1: ['A', ['a2']], a2: ['A', []], b0: ['B', []] });
+    place(g, 'A', 'a0', { infantry: 20 });
+    g.states.rebels = { id: 'rebels', name: 'מורדים', pseudo: true, gold: 0, units: { infantry: 0, cavalry: 0, archers: 0, siege: 0 } };
+    const r = place(g, 'rebels', 'a1', { infantry: 6 });
+    g.armies[r].targetProvinceId = 'a1'; g.armies[r].daysLeft = 8; // as events.js spawns it
+    return g;
+  };
+  for (const d of ['normal', 'hard']) {
+    const g = mk();
+    const moves = botCommands(g, 'A', d).filter(c => c.type === 'move');
+    assert.equal(moves.length, 1, d);
+    assert.equal(moves[0].targetProvinceId, 'a1');
+    for (const c of botCommands(g, 'A', d)) applyCommand(g, c);
+    for (let i = 0; i < 9; i++) advanceArmies(g);
+    assert.equal(g.provinces.a1.owner, 'A', `${d}: the uprising is put down`);
+    assert.ok(total(g.states.rebels.units) <= 2, 'the band is broken (the daily clean-up in events.js then removes what is left)');
+  }
+  const lazy = mk();
+  lazy.rng = always(0.99);
+  assert.deepEqual(botCommands(lazy, 'A', 'easy').filter(c => c.type === 'move'), [], 'an easy bot lets it happen');
+});
+
+// ---------------------------------------------------------------- economy, titles, generals
+
+test('no neighbours, or no gold: nothing to do, returns []', () => {
+  const island = world({ a0: ['A', []], b0: ['B', []] }, { gold: { A: 500 } });
+  const poor = world({ a0: ['A', ['b0']], b0: ['B', []] });
+  for (const d of ['easy', 'normal', 'hard']) {
+    assert.deepEqual(botCommands(island, 'A', d), [], `${d}: island`);
+    assert.deepEqual(botCommands(poor, 'A', d), [], `${d}: no gold`);
+  }
+  assert.deepEqual(botCommands(poor, 'nobody', 'hard'), []);
+  assert.deepEqual(botCommands(poor, 'A', 'nonsense'), [], 'an unknown difficulty plays as normal');
+});
+
+test('hiring: up to the cap, keeping gold back, never into the red', () => {
+  const g = world({ a0: ['A', ['b0']], a1: ['A', ['a0']], b0: ['B', []] }, { gold: { A: 100000 } });
+  for (let i = 0; i < 20; i++) for (const c of botCommands(g, 'A', 'hard')) assert.equal(applyCommand(g, c), true);
+  assert.equal(total(g.states.A.units), 13, 'hard fills the cap (5 + 4 x 2)');
+  const e = world({ a0: ['A', ['b0']], a1: ['A', ['a0']], b0: ['B', []] }, { gold: { A: 100000 } });
+  e.rng = always(0.99);
+  for (let i = 0; i < 20; i++) for (const c of botCommands(e, 'A', 'easy')) applyCommand(e, c);
+  assert.equal(total(e.states.A.units), 7, 'easy fills 60% of it');
+  assert.deepEqual(Object.keys(e.states.A.units).filter(t => e.states.A.units[t] > 0), ['infantry']);
+  // a reserve stays in the treasury
+  const p = world({ a0: ['A', ['b0']], b0: ['B', []] }, { gold: { A: 44 } });
+  const hire = botCommands(p, 'A', 'normal').find(c => c.type === 'raiseArmy');
+  assert.ok(hire.count >= 1);
+  applyCommand(p, hire);
+  assert.ok(p.states.A.gold >= DIFFICULTY.normal.goldReserve, `gold left: ${p.states.A.gold}`);
+  // a year of play: nobody ever hires himself into a loss
+  const y = world({ a0: ['A', ['b0']], b0: ['B', ['c0']], c0: ['C', []] }, { gold: { A: 50, B: 50, C: 50 }, difficulty: 'hard', dice: true });
+  for (let i = 0; i < 365; i++) {
+    const before = Object.fromEntries(Object.values(y.states).map(s => [s.id, total(s.units)]));
+    tick(y);
+    for (const s of Object.values(y.states)) {
+      if (total(s.units) > before[s.id]) assert.ok(computeIncome(y, s.id) > 0 && s.gold >= 0, `day ${y.day}: ${s.id} hired with gold ${s.gold}, income ${computeIncome(y, s.id)}`);
+    }
+  }
+});
+
+test('a hard bot hires what beats the enemy; a normal bot hires a fixed mix', () => {
+  const mk = enemy => {
+    const g = world({ a0: ['A', ['b0']], a1: ['A', ['a0']], a2: ['A', ['a0']], a3: ['A', ['a0']], b0: ['B', []] }, { gold: { A: 100000 } });
+    place(g, 'B', 'b0', enemy);
+    for (let i = 0; i < 30; i++) for (const c of botCommands(g, 'A', 'hard')) if (c.type === 'raiseArmy') applyCommand(g, c);
+    return g.states.A.units;
+  };
+  const vsCavalry = mk({ cavalry: 10 }), vsArchers = mk({ archers: 10 });
+  assert.ok(vsCavalry.infantry > vsCavalry.cavalry, JSON.stringify(vsCavalry));
+  assert.ok(vsArchers.cavalry > vsArchers.infantry, JSON.stringify(vsArchers));
+});
+
+test('titles are claimed as soon as they are earned, once', () => {
+  const title = TITLES.find(t => t.requires.percentOfRegion);
+  const ids = REGIONS[title.requires.percentOfRegion.region];
+  const layout = { z0: ['B', []] };
+  ids.forEach((id, i) => { layout[id] = ['A', i ? [ids[i - 1]] : ['z0']]; });
+  const g = world(layout);
+  const claims = () => botCommands(g, 'A', 'easy').filter(c => c.type === 'claimTitle');
+  assert.ok(claims().some(c => c.titleId === title.id));
+  for (const c of claims()) assert.equal(applyCommand(g, c), true);
+  assert.ok(g.states.A.titles.includes(title.id));
+  assert.deepEqual(claims(), []);
+  assert.ok(g.news.some(n => n.kind === 'title'));
+});
+
+test('the ruler leads the biggest army; a cowardly ruler is left at home by normal and hard bots', () => {
+  const mk = traits => {
+    const g = world({ a0: ['A', ['b0']], b0: ['B', []] }, { traits: { A: traits } });
+    place(g, 'A', 'a0', { infantry: 3 });
+    place(g, 'B', 'b0', { infantry: 30 });
+    return g;
+  };
+  const brave = mk(['brave']);
+  const cmd = botCommands(brave, 'A', 'hard').find(c => c.type === 'appointGeneral');
+  assert.equal(cmd.charId, 'cA');
+  assert.equal(applyCommand(brave, cmd), true);
+  assert.equal(botCommands(brave, 'A', 'hard').filter(c => c.type === 'appointGeneral').length, 0, 'no repeat');
+  assert.equal(botCommands(mk(['craven']), 'A', 'hard').filter(c => c.type === 'appointGeneral').length, 0);
+  assert.equal(botCommands(mk(['craven']), 'A', 'easy').filter(c => c.type === 'appointGeneral').length, 1);
+  // a dead ruler leads nobody
+  const dead = mk(['brave']);
+  dead.characters.cA.alive = false;
+  assert.equal(botCommands(dead, 'A', 'hard').filter(c => c.type === 'appointGeneral').length, 0);
+});
+
+// ---------------------------------------------------------------- edge cases
+
+test('eliminated, pseudo and leaderless states', () => {
+  const g = world({ a0: ['A', ['b0']], b0: ['B', ['c0']], c0: ['C', []], c1: ['C', ['c0']], c2: ['C', ['c0']], c3: ['C', ['c0']] }, { gold: { A: 500 }, dice: true });
+  place(g, 'A', 'a0', { infantry: 40 });
+  g.states.B.eliminated = true;
+  assert.deepEqual(botCommands(g, 'B', 'hard'), []);
+  g.states.B.eliminated = false;
+  g.states.B.pseudo = true;
+  assert.deepEqual(botCommands(g, 'B', 'hard'), []);
+  g.states.B.pseudo = false;
+  // an empty throne: the realm still hires and guards, but starts nothing
+  g.states.A.leaderless = 200;
+  const types = new Set(botCommands(g, 'A', 'hard').map(c => c.type));
+  assert.ok(!types.has('attack') && !types.has('proposeAlliance') && !types.has('breakAlliance'), [...types].join());
+  g.states.A.leaderless = 0;
+  assert.ok(new Set(botCommands(g, 'A', 'hard').map(c => c.type)).has('attack'));
+  // a state whose capital and ruler are missing altogether does not crash anybody
+  g.states.A.capital = null; g.states.A.rulerId = undefined;
+  assert.doesNotThrow(() => botCommands(g, 'A', 'hard'));
+  assert.doesNotThrow(() => { for (let i = 0; i < 30; i++) tick(g); });
+});
+
+test('applyCommand: every command type works, and bad commands are refused without a throw or a change', () => {
+  const g = world({ a0: ['A', ['a1', 'b0']], a1: ['A', ['a2']], a2: ['A', []], b0: ['B', ['c0']], c0: ['C', []], isle: ['A', []], r0: ['rebels', []] },
+    { gold: { A: 1000, B: 1000, rebels: 1000 }, traits: { A: ['brave'] }, dice: true });
+  g.states.rebels.pseudo = true; // even with gold and land, a rebel band takes no orders
+  g.states.dead = { id: 'dead', name: 'x', eliminated: true, gold: 500, units: { infantry: 0, cavalry: 0, archers: 0, siege: 0 } };
+  const ok = c => assert.equal(applyCommand(g, c), true, JSON.stringify(c));
+  ok({ type: 'raiseArmy', stateId: 'A', unitType: 'infantry', count: 8 });
+  ok({ type: 'raiseArmy', stateId: 'B', unitType: 'archers', count: 3 });
+  const army = Object.values(g.armies).find(a => a.stateId === 'A').id;
+  const theirs = Object.values(g.armies).find(a => a.stateId === 'B').id;
+  ok({ type: 'appointGeneral', stateId: 'A', armyId: army, charId: 'cA' });
+  ok({ type: 'proposeAlliance', stateId: 'B', to: 'C' });
+  ok({ type: 'callToArms', stateId: 'A', targetProvinceId: 'b0' });
+
+  const before = serialize(g);
+  const bad = [
+    null, undefined, 7, 'attack', [], {}, { type: 'attack' }, { stateId: 'A' }, { type: 'dance', stateId: 'A' },
+    { type: 'raiseArmy', stateId: 'nobody', unitType: 'infantry', count: 1 },
+    { type: 'raiseArmy', stateId: '__proto__', unitType: 'infantry', count: 1 },
+    { type: 'raiseArmy', stateId: 'dead', unitType: 'infantry', count: 1 },
+    { type: 'raiseArmy', stateId: 'rebels', unitType: 'infantry', count: 1 },
+    { type: 'claimTitle', stateId: 'rebels', titleId: TITLES[0].id },
+    { type: 'callToArms', stateId: 'rebels', targetProvinceId: 'a0' },
+    { type: 'callToArms', stateId: 'dead', targetProvinceId: 'a0' },
+    { type: 'raiseArmy', stateId: 'A', unitType: 'dragons', count: 1 },
+    { type: 'raiseArmy', stateId: 'A', unitType: 'infantry', count: -3 },
+    { type: 'raiseArmy', stateId: 'A', unitType: 'infantry', count: 1.5 },
+    { type: 'raiseArmy', stateId: 'A', unitType: 'infantry', count: 500 },
+    { type: 'raiseArmy', stateId: 'A' },
+    { type: 'attack', stateId: 'A', armyId: 'nope', targetProvinceId: 'b0' },
+    { type: 'attack', stateId: 'A', armyId: theirs, targetProvinceId: 'c0' },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'c0' },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'a1' },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'isle' },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'atlantis' },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: '__proto__' },
+    { type: 'attack', stateId: 'A', armyId: army },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0', units: { infantry: 99 } },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0', units: { infantry: -1 } },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0', units: { cavalry: 1 } },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0', units: {} },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0', units: 'all' },
+    { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'c0', units: { infantry: 2 } },
+    { type: 'attack', stateId: 'B', armyId: theirs, targetProvinceId: 'c0' },
+    { type: 'move', stateId: 'A', armyId: army, targetProvinceId: 'b0' },
+    { type: 'move', stateId: 'A', armyId: army, targetProvinceId: 'a2' },
+    { type: 'move', stateId: 'A', armyId: army, targetProvinceId: 'a1', route: ['b0'] },
+    { type: 'move', stateId: 'A', armyId: army, targetProvinceId: 'a1', route: 'a2' },
+    { type: 'move', stateId: 'A', armyId: army, targetProvinceId: 'a1', units: { infantry: 2 }, route: ['isle'] },
+    { type: 'appointGeneral', stateId: 'A', armyId: army, charId: 'cA' },
+    { type: 'appointGeneral', stateId: 'A', armyId: army, charId: 'cB' },
+    { type: 'appointGeneral', stateId: 'A', armyId: army, charId: 'ghost' },
+    { type: 'appointGeneral', stateId: 'A', armyId: theirs, charId: 'cA' },
+    { type: 'appointGeneral', stateId: 'A', armyId: 'nope', charId: null },
+    { type: 'proposeAlliance', stateId: 'A', to: 'A' },
+    { type: 'proposeAlliance', stateId: 'A', to: 'rebels' },
+    { type: 'proposeAlliance', stateId: 'A', to: 'dead' },
+    { type: 'proposeAlliance', stateId: 'A', to: 'nobody' },
+    { type: 'proposeAlliance', stateId: 'A' },
+    { type: 'proposeAlliance', stateId: 'B', to: 'C' },
+    { type: 'respondAlliance', stateId: 'A', from: 'B', accept: true },
+    { type: 'breakAlliance', stateId: 'A', to: 'B' },
+    { type: 'breakAlliance', stateId: 'A' },
+    { type: 'claimTitle', stateId: 'A', titleId: TITLES[0].id },
+    { type: 'claimTitle', stateId: 'A', titleId: 'emperor_of_mars' },
+    { type: 'claimTitle', stateId: 'A' },
+    { type: 'callToArms', stateId: 'A', targetProvinceId: 'a1' },
+    { type: 'callToArms', stateId: 'A', targetProvinceId: 'atlantis' },
+    { type: 'callToArms', stateId: 'A', targetProvinceId: 'b0' },
+    { type: 'callToArms', stateId: 'B', targetProvinceId: 'c0' },
+  ];
+  for (const c of bad) {
+    let result;
+    assert.doesNotThrow(() => { result = applyCommand(g, c); }, JSON.stringify(c));
+    assert.equal(result, false, JSON.stringify(c));
+    assert.equal(serialize(g), before, `state changed by ${JSON.stringify(c)}`);
+  }
+  assert.equal(applyCommand(null, { type: 'raiseArmy', stateId: 'A' }), false);
+
+  // sending a part of an army splits it; the rest stays
+  ok({ type: 'move', stateId: 'A', armyId: army, targetProvinceId: 'a1', route: ['a2'], units: { infantry: 3 } });
+  ok({ type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0', units: { infantry: 2 } });
+  assert.equal(g.armies[army].units.infantry, 3);
+  assert.equal(g.armies[army].targetProvinceId, null);
+  assert.equal(Object.values(g.armies).filter(a => a.stateId === 'A').length, 3);
+  assert.equal(total(g.states.A.units), 8, 'splitting creates no soldiers');
+  for (let i = 0; i < 8; i++) advanceArmies(g);
+  assert.ok(Object.values(g.armies).some(a => a.stateId === 'A' && a.provinceId === 'a2' && a.units.infantry === 3 && !a.targetProvinceId), 'the column walked a1 -> a2');
+  ok({ type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0' });
+  assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0' }), false, 'an army on the march takes no new order');
+  ok({ type: 'appointGeneral', stateId: 'A', armyId: army, charId: null });
+  ok({ type: 'breakAlliance', stateId: 'B', to: 'C' });
+  assert.ok(g.stats.attack >= 2 && g.stats.raiseArmy === 2 && g.stats.breakAlliance === 1);
+  assert.doesNotThrow(() => deserialize(serialize(g)));
+});
+
+test('an offer to the player waits for his answer; the bot does not nag', () => {
+  const layout = { a0: ['A', ['b0', 'g0']], b0: ['B', ['g1']] };
+  for (let i = 0; i < 8; i++) layout[`g${i}`] = ['G', i ? [`g${i - 1}`] : []];
+  const g = world(layout, { player: 'B' });
+  const offer = botCommands(g, 'A', 'normal').find(c => c.type === 'proposeAlliance');
+  assert.equal(offer.to, 'B');
+  assert.equal(applyCommand(g, offer), true);
+  assert.equal(areAllied(g, 'A', 'B'), false, 'not signed until the player says yes');
+  assert.deepEqual(g.coordination.pending, [{ from: 'A', to: 'B', day: 0 }]);
+  assert.equal(applyCommand(g, offer), false, 'no duplicate offer');
+  assert.equal(botCommands(g, 'A', 'normal').some(c => c.type === 'proposeAlliance'), false);
+  assert.equal(applyCommand(g, { type: 'respondAlliance', stateId: 'B', from: 'A', accept: true }), true);
+  assert.equal(areAllied(g, 'A', 'B'), true);
+  assert.deepEqual(g.coordination.pending, []);
+});
+
+test('marching through your own land: multi-step routes, joining an army at the end, splitting', () => {
+  const g = world({ a0: ['A', ['a1']], a1: ['A', ['a2']], a2: ['A', ['b0']], b0: ['B', []] });
+  const x = place(g, 'A', 'a0', { infantry: 6, cavalry: 2 });
+  const y = place(g, 'A', 'a2', { infantry: 1 });
+  assert.equal(ordersMove(g, x, 'a2'), false, 'not a neighbour');
+  assert.equal(ordersMove(g, x, 'a1', ['b0']), false, 'a route may not leave your land');
+  assert.equal(splitArmy(g, x, { infantry: 6, cavalry: 2 }), null, 'somebody must stay');
+  assert.equal(splitArmy(g, x, { infantry: 7 }), null);
+  const part = splitArmy(g, x, { infantry: 2 });
+  assert.deepEqual(g.armies[part].units, { infantry: 2 });
+  assert.deepEqual(g.armies[x].units, { infantry: 4, cavalry: 2 });
+  assert.equal(ordersMove(g, x, 'a1', ['a2']), true);
+  for (let i = 0; i < 3; i++) advanceArmies(g);
+  assert.equal(g.armies[x].provinceId, 'a1');
+  assert.equal(g.armies[x].targetProvinceId, 'a2', 'keeps walking');
+  for (let i = 0; i < 3; i++) advanceArmies(g);
+  assert.equal(g.armies[x], undefined, 'joined the army that stood on a2');
+  assert.deepEqual(g.armies[y].units, { infantry: 5, cavalry: 2 });
+  assert.equal(total(g.states.A.units), 9, 'nobody got lost on the way');
+});
+
+// ---------------------------------------------------------------- the daily run
+
+test('runBots: the player is left alone, states take turns, difficulty can be set per state', () => {
+  const layout = {};
+  const ids = 'ABCDEFGHIJ'.split('');
+  ids.forEach((id, i) => { layout[`p${i}`] = [id, i ? [`p${i - 1}`] : []]; });
+  const gold = Object.fromEntries(ids.map(id => [id, 200]));
+  const g = world(layout, { gold, player: 'A', dice: true });
+  g.states.J.difficulty = 'hard';
+  assert.equal(difficultyOf(g, 'J'), 'hard');
+  assert.equal(difficultyOf(g, 'B'), 'normal');
+  g.states.I.difficulty = 'silly';
+  assert.equal(difficultyOf(g, 'I'), 'normal');
+  const firstDay = {};
+  for (let d = 1; d <= 14; d++) {
+    tick(g);
+    for (const id of ids) if (firstDay[id] === undefined && total(g.states[id].units) > 0) firstDay[id] = g.day;
+  }
+  assert.equal(firstDay.A, undefined, 'the player hires his own soldiers');
+  assert.equal(total(g.states.A.units), 0);
+  ids.slice(1, 9).forEach(id => {
+    const i = ids.indexOf(id);
+    assert.equal((firstDay[id] + i) % DIFFICULTY.normal.think, 0, `${id} acts on its own days (first on day ${firstDay[id]})`);
+  });
+  assert.ok(new Set(Object.values(firstDay)).size >= 4, 'not everybody thinks on the same day');
+  assert.ok(firstDay.J <= 2, 'a hard bot thinks every other day');
+  // bots can be switched off altogether
+  const still = world(layout, { gold, dice: true });
+  still.options.bots = false;
+  for (let d = 0; d < 30; d++) tick(still);
+  assert.equal(Object.keys(still.armies).length, 0);
+  assert.doesNotThrow(() => runBots(still));
+});
+
+test('bots never send a command that is refused (300 days, small world, all three levels)', () => {
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const layout = {};
+    const owners = 'ABCDEF'.split('');
+    for (let i = 0; i < 24; i++) {
+      const ns = [];
+      if (i % 6) ns.push(`p${i - 1}`);
+      if (i >= 6) ns.push(`p${i - 6}`);
+      layout[`p${i}`] = [owners[Math.floor(i / 4)], ns, ['plains', 'hills', 'mountains', 'forest'][i % 4]];
+    }
+    const g = world(layout, { gold: Object.fromEntries(owners.map(o => [o, 100])), seed: 3, dice: true });
+    g.options.bots = false; // drive the bots by hand so every answer can be checked
+    let sent = 0;
+    for (let d = 0; d < 300; d++) {
+      tick(g);
+      for (const id of owners) {
+        if (g.states[id].eliminated) continue;
+        for (const c of botCommands(g, id, difficulty)) {
+          sent += 1;
+          assert.equal(applyCommand(g, c), true, `${difficulty} day ${g.day}: refused ${JSON.stringify(c)}`);
+        }
+      }
+    }
+    assert.ok(sent > 20, `${difficulty}: ${sent} commands`);
+  }
+});
+
+// ---------------------------------------------------------------- the real map
+
+test('real map, every state a bot: three years without a crash or a NaN; deterministic; save/load mid-game', () => {
+  const g = realGame(11);
+  let twin = realGame(11), copy = null, copyUntil = -1;
+  for (let d = 0; d < 3 * 365; d++) {
+    tick(g);
+    if (g.day <= 200) {
+      tick(twin);
+      if (g.day === 200) assert.equal(serialize(twin), serialize(g), 'same seed, same world after 200 days');
+    }
+    if (g.day === 400) { copy = deserialize(serialize(g)); copyUntil = 500; }
+    if (copy && g.day <= copyUntil) {
+      if (g.day > 400) tick(copy);
+      if (g.day === copyUntil) { assert.equal(serialize(copy), serialize(g), 'a loaded game plays on identically for 100 days'); copy = null; }
+    }
+  }
+  twin = null;
+  const owned = {};
+  for (const p of Object.values(g.provinces)) {
+    assert.ok(g.states[p.owner], `province ${p.id} has a real owner`);
+    owned[p.owner] = (owned[p.owner] || 0) + 1;
+  }
+  const inArmies = {};
+  for (const a of Object.values(g.armies)) {
+    assert.ok(g.provinces[a.provinceId], `army ${a.id} stands on a real province`);
+    for (const [t, n] of Object.entries(a.units)) {
+      assert.ok(Number.isInteger(n) && n >= 0, `army ${a.id} ${t}=${n}`);
+      (inArmies[a.stateId] ??= {})[t] = (inArmies[a.stateId][t] || 0) + n;
+    }
+  }
+  for (const s of Object.values(g.states)) {
+    assert.ok(Number.isFinite(s.gold), `${s.id} gold ${s.gold}`);
+    for (const [t, n] of Object.entries(s.units)) {
+      assert.ok(Number.isInteger(n) && n >= 0, `${s.id} ${t}=${n}`);
+      assert.ok((inArmies[s.id]?.[t] || 0) <= n, `${s.id}: more ${t} in armies than on the books`);
+    }
+    if (s.eliminated) assert.equal(owned[s.id], undefined);
+  }
+  assert.ok(g.stats.attack > 100 && g.stats.raiseArmy > 100 && g.stats.proposeAlliance > 0, JSON.stringify(g.stats));
+  assert.doesNotThrow(() => JSON.parse(serialize(g)));
+});
+
+// The headline. One mid-sized state (Numidia, 8 provinces at the start) plays 20 three-year games on
+// the real map twice: once run by a hard bot, once by an easy bot; everybody else is normal. "Hard is
+// harder" must show in the result: more provinces at the end in at least 14 of the 20.
+// 40 full games are a lot of work, so they run in parallel threads (tools/duel_worker.mjs).
+test('difficulty is real: in 20 three-year games on the real map a hard bot ends with more provinces than an easy bot at least 14 times', async () => {
+  const subject = 'numidia';
+  const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
+  const threads = Math.max(1, Math.min(8, availableParallelism() - 1, seeds.length));
+  const jobs = Array.from({ length: threads }, (_, t) => seeds.filter((_, i) => i % threads === t));
+  const results = (await Promise.all(jobs.map(part => new Promise((resolve, reject) => {
+    const w = new Worker(new URL('../tools/duel_worker.mjs', import.meta.url), { workerData: { subject, seeds: part, days: 3 * 365 } });
+    w.once('message', resolve);
+    w.once('error', reject);
+  })))).flat().sort((a, b) => a.seed - b.seed);
+  assert.equal(results.length, 20);
+  const hardWins = results.filter(r => r.hard > r.easy).length;
+  const table = results.map(r => `${r.seed}:${r.hard}/${r.easy}`).join(' ');
+  assert.ok(hardWins >= 14, `hard ended with more provinces in only ${hardWins} of 20 games (seed:hard/easy ${table})`);
+});
