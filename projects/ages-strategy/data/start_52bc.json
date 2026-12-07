@@ -1,0 +1,1915 @@
+{
+ "states": [
+  {
+   "id": "rome",
+   "name": "הרפובליקה הרומית",
+   "color": "#b22222",
+   "capital": "roma",
+   "rulerId": "c_rome"
+  },
+  {
+   "id": "massalia",
+   "name": "מסליה (מסיליה)",
+   "color": "#e9967a",
+   "capital": "massilia",
+   "rulerId": "c_massalia"
+  },
+  {
+   "id": "arverni",
+   "name": "הארוורני",
+   "color": "#2e8b57",
+   "capital": "gergovia",
+   "rulerId": "c_arverni"
+  },
+  {
+   "id": "aedui",
+   "name": "האדואי",
+   "color": "#6aa84f",
+   "capital": "bibracte",
+   "rulerId": "c_aedui"
+  },
+  {
+   "id": "sequani",
+   "name": "הססקואני",
+   "color": "#93c47d",
+   "capital": "vesontio",
+   "rulerId": "c_sequani"
+  },
+  {
+   "id": "helvetii",
+   "name": "ההלווטים",
+   "color": "#a64d79",
+   "capital": "aventicum",
+   "rulerId": "c_helvetii"
+  },
+  {
+   "id": "belgae",
+   "name": "הבלגים",
+   "color": "#3d85c6",
+   "capital": "samarobriva",
+   "rulerId": "c_belgae"
+  },
+  {
+   "id": "treveri",
+   "name": "הטרוורי",
+   "color": "#1c4587",
+   "capital": "augusta_treverorum",
+   "rulerId": "c_treveri"
+  },
+  {
+   "id": "veneti",
+   "name": "ארמוריקה (הוונטי ושכניהם)",
+   "color": "#45818e",
+   "capital": "darioritum",
+   "rulerId": "c_veneti"
+  },
+  {
+   "id": "carnutes",
+   "name": "הקרנוטים והסנונים",
+   "color": "#b6d7a8",
+   "capital": "cenabum",
+   "rulerId": "c_carnutes"
+  },
+  {
+   "id": "aquitani",
+   "name": "האקוויטני",
+   "color": "#f6b26b",
+   "capital": "burdigala",
+   "rulerId": "c_aquitani"
+  },
+  {
+   "id": "pro_roman_gauls",
+   "name": "שבטי גאליה ידידי רומא",
+   "color": "#d98880",
+   "capital": "durocortorum",
+   "rulerId": "c_pro_roman_gauls"
+  },
+  {
+   "id": "catuvellauni",
+   "name": "הקטובלאוני",
+   "color": "#7f6000",
+   "capital": "verulamium",
+   "rulerId": "c_catuvellauni"
+  },
+  {
+   "id": "trinovantes",
+   "name": "הטרינובנטים",
+   "color": "#bf9000",
+   "capital": "camulodunum",
+   "rulerId": "c_trinovantes"
+  },
+  {
+   "id": "cantiaci",
+   "name": "הקנטיאקי",
+   "color": "#d5a642",
+   "capital": "durovernum",
+   "rulerId": "c_cantiaci"
+  },
+  {
+   "id": "atrebates",
+   "name": "האטרבטים",
+   "color": "#b45f06",
+   "capital": "calleva",
+   "rulerId": "c_atrebates"
+  },
+  {
+   "id": "dumnonii",
+   "name": "הדומנוני",
+   "color": "#783f04",
+   "capital": "isca_dumnoniorum",
+   "rulerId": "c_dumnonii"
+  },
+  {
+   "id": "dobunni",
+   "name": "הדובוני",
+   "color": "#a0825a",
+   "capital": "corinium",
+   "rulerId": "c_dobunni"
+  },
+  {
+   "id": "silures",
+   "name": "הסילורים וצפון-ויילס",
+   "color": "#5b3a29",
+   "capital": "venta_silurum",
+   "rulerId": "c_silures"
+  },
+  {
+   "id": "iceni",
+   "name": "האיקני",
+   "color": "#c27ba0",
+   "capital": "venta_icenorum",
+   "rulerId": "c_iceni"
+  },
+  {
+   "id": "corieltauvi",
+   "name": "הקוריאלטאובי",
+   "color": "#8e7cc3",
+   "capital": "ratae",
+   "rulerId": "c_corieltauvi"
+  },
+  {
+   "id": "brigantes",
+   "name": "הבריגנטים",
+   "color": "#674ea7",
+   "capital": "eboracum",
+   "rulerId": "c_brigantes"
+  },
+  {
+   "id": "caledonii",
+   "name": "הקלדוניים",
+   "color": "#351c75",
+   "capital": "trimontium",
+   "rulerId": "c_caledonii"
+  },
+  {
+   "id": "hibernia",
+   "name": "שבטי אירלנד",
+   "color": "#38761d",
+   "capital": "tara",
+   "rulerId": "c_hibernia"
+  },
+  {
+   "id": "suebi",
+   "name": "הסואבים",
+   "color": "#8b4513",
+   "capital": "mogontiacum",
+   "rulerId": "c_suebi"
+  },
+  {
+   "id": "cherusci",
+   "name": "שבטי צפון-מערב גרמניה (הצ'רוסקים)",
+   "color": "#a0522d",
+   "capital": "teutoburg",
+   "rulerId": "c_cherusci"
+  },
+  {
+   "id": "chatti",
+   "name": "הכאטי",
+   "color": "#cd853f",
+   "capital": "fulda",
+   "rulerId": "c_chatti"
+  },
+  {
+   "id": "ubii",
+   "name": "האוביי ושבטי הריין",
+   "color": "#deb887",
+   "capital": "colonia_agrippina",
+   "rulerId": "c_ubii"
+  },
+  {
+   "id": "boii",
+   "name": "הבויים (בוהמיה ומורביה)",
+   "color": "#d2691e",
+   "capital": "boiohaemum",
+   "rulerId": "c_boii"
+  },
+  {
+   "id": "cimbri",
+   "name": "הצימברים (יוטלנד והאיים)",
+   "color": "#c0a080",
+   "capital": "aalborg",
+   "rulerId": "c_cimbri"
+  },
+  {
+   "id": "lugii",
+   "name": "הלוגיים (פולין)",
+   "color": "#8d6e63",
+   "capital": "wroclaw",
+   "rulerId": "c_lugii"
+  },
+  {
+   "id": "gutones",
+   "name": "הגוטונים (חוף הבלטי)",
+   "color": "#a1887f",
+   "capital": "gdansk",
+   "rulerId": "c_gutones"
+  },
+  {
+   "id": "baltic_tribes",
+   "name": "שבטי הבלטים",
+   "color": "#bcaaa4",
+   "capital": "vilnius",
+   "rulerId": "c_baltic_tribes"
+  },
+  {
+   "id": "finnic_tribes",
+   "name": "השבטים הפיניים",
+   "color": "#90a4ae",
+   "capital": "tallinn",
+   "rulerId": "c_finnic_tribes"
+  },
+  {
+   "id": "forest_tribes",
+   "name": "שבטי היער המזרחיים",
+   "color": "#78909c",
+   "capital": "kyiv",
+   "rulerId": "c_forest_tribes"
+  },
+  {
+   "id": "scandinavians",
+   "name": "שבטי סקנדינביה",
+   "color": "#607d8b",
+   "capital": "stockholm",
+   "rulerId": "c_scandinavians"
+  },
+  {
+   "id": "raeti",
+   "name": "הרטים והווינדליקים",
+   "color": "#9e9d24",
+   "capital": "augusta_vindelicorum",
+   "rulerId": "c_raeti"
+  },
+  {
+   "id": "noricum",
+   "name": "נוריקום",
+   "color": "#afb42b",
+   "capital": "virunum",
+   "rulerId": "c_noricum"
+  },
+  {
+   "id": "pannonians",
+   "name": "הפנונים",
+   "color": "#c0ca33",
+   "capital": "siscia",
+   "rulerId": "c_pannonians"
+  },
+  {
+   "id": "illyrians",
+   "name": "האיליריים",
+   "color": "#ff8f00",
+   "capital": "scodra",
+   "rulerId": "c_illyrians"
+  },
+  {
+   "id": "scordisci",
+   "name": "הסקורדיסקים",
+   "color": "#ffb300",
+   "capital": "singidunum",
+   "rulerId": "c_scordisci"
+  },
+  {
+   "id": "thrace",
+   "name": "תראקיה",
+   "color": "#00897b",
+   "capital": "seuthopolis",
+   "rulerId": "c_thrace"
+  },
+  {
+   "id": "dacia",
+   "name": "דאקיה (בורביסטה)",
+   "color": "#00695c",
+   "capital": "sarmizegetusa",
+   "rulerId": "c_dacia"
+  },
+  {
+   "id": "scythians",
+   "name": "הסקיתים",
+   "color": "#f9a825",
+   "capital": "crimea_scythian_neapolis",
+   "rulerId": "c_scythians"
+  },
+  {
+   "id": "sarmatians",
+   "name": "הסרמטים",
+   "color": "#fdd835",
+   "capital": "astrakhan",
+   "rulerId": "c_sarmatians"
+  },
+  {
+   "id": "bosporan_kingdom",
+   "name": "ממלכת הבוספורוס",
+   "color": "#ab47bc",
+   "capital": "panticapaeum",
+   "rulerId": "c_bosporan_kingdom"
+  },
+  {
+   "id": "dahae_massagetae",
+   "name": "המסאגטים והדאהים",
+   "color": "#ffd54f",
+   "capital": "khwarazm",
+   "rulerId": "c_dahae_massagetae"
+  },
+  {
+   "id": "greek_free_cities",
+   "name": "ערי יוון החופשיות",
+   "color": "#5c6bc0",
+   "capital": "athens",
+   "rulerId": "c_greek_free_cities"
+  },
+  {
+   "id": "rhodes",
+   "name": "רודוס",
+   "color": "#3949ab",
+   "capital": "rhodes",
+   "rulerId": "c_rhodes"
+  },
+  {
+   "id": "galatia",
+   "name": "גלטיה (דיוטרוס)",
+   "color": "#8e24aa",
+   "capital": "ancyra",
+   "rulerId": "c_galatia"
+  },
+  {
+   "id": "cappadocia",
+   "name": "קפדוקיה",
+   "color": "#d81b60",
+   "capital": "mazaca",
+   "rulerId": "c_cappadocia"
+  },
+  {
+   "id": "commagene",
+   "name": "קומגנה",
+   "color": "#f06292",
+   "capital": "samosata",
+   "rulerId": "c_commagene"
+  },
+  {
+   "id": "pontus",
+   "name": "פונטוס וקולחיס",
+   "color": "#6a1b9a",
+   "capital": "sinope",
+   "rulerId": "c_pontus"
+  },
+  {
+   "id": "armenia",
+   "name": "ארמניה",
+   "color": "#e64a19",
+   "capital": "artaxata",
+   "rulerId": "c_armenia"
+  },
+  {
+   "id": "iberia_kartli",
+   "name": "איבריה הקווקזית (קרטלי)",
+   "color": "#ff7043",
+   "capital": "mtskheta",
+   "rulerId": "c_iberia_kartli"
+  },
+  {
+   "id": "caucasian_albania",
+   "name": "אלבניה הקווקזית",
+   "color": "#ff8a65",
+   "capital": "qabala",
+   "rulerId": "c_caucasian_albania"
+  },
+  {
+   "id": "atropatene",
+   "name": "אטרופטנה",
+   "color": "#bf360c",
+   "capital": "takht_e_soleyman",
+   "rulerId": "c_atropatene"
+  },
+  {
+   "id": "parthia",
+   "name": "האימפריה הפרתית",
+   "color": "#4a148c",
+   "capital": "ctesiphon",
+   "rulerId": "c_parthia"
+  },
+  {
+   "id": "persis",
+   "name": "פרסיס",
+   "color": "#7b1fa2",
+   "capital": "persepolis",
+   "rulerId": "c_persis"
+  },
+  {
+   "id": "elymais",
+   "name": "אלימאיס",
+   "color": "#9575cd",
+   "capital": "susa",
+   "rulerId": "c_elymais"
+  },
+  {
+   "id": "characene",
+   "name": "כרקנה (מסנה)",
+   "color": "#b39ddb",
+   "capital": "charax_spasinou",
+   "rulerId": "c_characene"
+  },
+  {
+   "id": "adiabene",
+   "name": "אדיאבנה",
+   "color": "#7e57c2",
+   "capital": "arbela",
+   "rulerId": "c_adiabene"
+  },
+  {
+   "id": "osrhoene",
+   "name": "אוסרואנה (אדסה)",
+   "color": "#ce93d8",
+   "capital": "edessa",
+   "rulerId": "c_osrhoene"
+  },
+  {
+   "id": "judea",
+   "name": "יהודה החשמונאית",
+   "color": "#1565c0",
+   "capital": "jerusalem",
+   "rulerId": "c_judea"
+  },
+  {
+   "id": "nabataea",
+   "name": "הממלכה הנבטית",
+   "color": "#ef6c00",
+   "capital": "petra",
+   "rulerId": "c_nabataea"
+  },
+  {
+   "id": "arab_tribes",
+   "name": "שבטי ערב",
+   "color": "#e0c068",
+   "capital": "tadmor_palmyra",
+   "rulerId": "c_arab_tribes"
+  },
+  {
+   "id": "saba",
+   "name": "סבא וחצרמות (ערב הדרומית)",
+   "color": "#c2a35a",
+   "capital": "marib",
+   "rulerId": "c_saba"
+  },
+  {
+   "id": "ptolemaic_egypt",
+   "name": "מצרים התלמית",
+   "color": "#f4d03f",
+   "capital": "alexandria",
+   "rulerId": "c_ptolemaic_egypt"
+  },
+  {
+   "id": "kush",
+   "name": "ממלכת כוש (מרואה)",
+   "color": "#212121",
+   "capital": "meroe",
+   "rulerId": "c_kush"
+  },
+  {
+   "id": "libyan_tribes",
+   "name": "שבטי לוב",
+   "color": "#d7ccc8",
+   "capital": "augila",
+   "rulerId": "c_libyan_tribes"
+  },
+  {
+   "id": "garamantes",
+   "name": "הגרמנטים",
+   "color": "#bcaaa4",
+   "capital": "garama",
+   "rulerId": "c_garamantes"
+  },
+  {
+   "id": "gaetuli",
+   "name": "הגטולים",
+   "color": "#a1887f",
+   "capital": "sijilmasa",
+   "rulerId": "c_gaetuli"
+  },
+  {
+   "id": "numidia",
+   "name": "נומידיה",
+   "color": "#00acc1",
+   "capital": "cirta",
+   "rulerId": "c_numidia"
+  },
+  {
+   "id": "mauretania",
+   "name": "מאורטניה",
+   "color": "#26c6da",
+   "capital": "iol_caesarea",
+   "rulerId": "c_mauretania"
+  },
+  {
+   "id": "lusitani",
+   "name": "הלוזיטנים",
+   "color": "#558b2f",
+   "capital": "conimbriga",
+   "rulerId": "c_lusitani"
+  },
+  {
+   "id": "celtiberi",
+   "name": "הקלטיברים",
+   "color": "#9ccc65",
+   "capital": "numantia",
+   "rulerId": "c_celtiberi"
+  },
+  {
+   "id": "cantabri",
+   "name": "הקנטברים, האסטורים והגלאצים",
+   "color": "#33691e",
+   "capital": "asturica",
+   "rulerId": "c_cantabri"
+  },
+  {
+   "id": "saka_sistan",
+   "name": "הסאקים (סיסטן)",
+   "color": "#00838f",
+   "capital": "zaranj",
+   "rulerId": "c_saka_sistan"
+  },
+  {
+   "id": "indo_scythians",
+   "name": "ההודו-סקיתים",
+   "color": "#0097a7",
+   "capital": "taxila",
+   "rulerId": "c_indo_scythians"
+  },
+  {
+   "id": "indo_greek",
+   "name": "הממלכות ההודו-יווניות",
+   "color": "#3f51b5",
+   "capital": "sagala",
+   "rulerId": "c_indo_greek"
+  },
+  {
+   "id": "yuezhi",
+   "name": "היואז'י (בקטריה)",
+   "color": "#2e7d32",
+   "capital": "bactra",
+   "rulerId": "c_yuezhi"
+  },
+  {
+   "id": "kangju",
+   "name": "קנג'ו ודאיואן (סוגדיאנה)",
+   "color": "#66bb6a",
+   "capital": "samarkand",
+   "rulerId": "c_kangju"
+  },
+  {
+   "id": "indian_republics",
+   "name": "הרפובליקות והממלכות של צפון הודו",
+   "color": "#ec407a",
+   "capital": "mathura",
+   "rulerId": "c_indian_republics"
+  },
+  {
+   "id": "kanva",
+   "name": "שושלת קאנווה",
+   "color": "#c2185b",
+   "capital": "vidisha",
+   "rulerId": "c_kanva"
+  },
+  {
+   "id": "satavahana",
+   "name": "הסטבהאנה",
+   "color": "#880e4f",
+   "capital": "nagpur",
+   "rulerId": "c_satavahana"
+  }
+ ],
+ "characters": [
+  {
+   "id": "c_rome",
+   "name": "Gaius Julius Caesar",
+   "dynasty": "dyn_julii",
+   "birthYear": -100,
+   "traits": [
+    "ambitious",
+    "strategist",
+    "charming"
+   ],
+   "stateId": "rome"
+  },
+  {
+   "id": "c_massalia",
+   "name": "Nikanor",
+   "dynasty": "dyn_philaid",
+   "birthYear": -86,
+   "traits": [
+    "greedy",
+    "charming",
+    "stubborn",
+    "lazy"
+   ],
+   "stateId": "massalia"
+  },
+  {
+   "id": "c_arverni",
+   "name": "Vercingetorix",
+   "dynasty": "dyn_arverni",
+   "birthYear": -82,
+   "traits": [
+    "brave",
+    "ambitious",
+    "charming",
+    "patient"
+   ],
+   "stateId": "arverni"
+  },
+  {
+   "id": "c_aedui",
+   "name": "Diviciacus",
+   "dynasty": "dyn_haedui",
+   "birthYear": -110,
+   "traits": [
+    "wise",
+    "patient",
+    "veteran",
+    "charming"
+   ],
+   "stateId": "aedui"
+  },
+  {
+   "id": "c_sequani",
+   "name": "Viridomarus",
+   "dynasty": "dyn_carnutos",
+   "birthYear": -80,
+   "traits": [
+    "veteran",
+    "drunkard",
+    "honest"
+   ],
+   "stateId": "sequani"
+  },
+  {
+   "id": "c_helvetii",
+   "name": "Eporedorix",
+   "dynasty": "dyn_remos",
+   "birthYear": -93,
+   "traits": [
+    "builder",
+    "strategist",
+    "corrupt",
+    "wise"
+   ],
+   "stateId": "helvetii"
+  },
+  {
+   "id": "c_belgae",
+   "name": "Indutiomarus",
+   "dynasty": "dyn_arvernos",
+   "birthYear": -103,
+   "traits": [
+    "brave",
+    "pious",
+    "drunkard"
+   ],
+   "stateId": "belgae"
+  },
+  {
+   "id": "c_treveri",
+   "name": "Cingetorix",
+   "dynasty": "dyn_treveri",
+   "birthYear": -90,
+   "traits": [
+    "honest",
+    "patient",
+    "pious",
+    "merciful"
+   ],
+   "stateId": "treveri"
+  },
+  {
+   "id": "c_veneti",
+   "name": "Commius",
+   "dynasty": "dyn_bellovacos",
+   "birthYear": -117,
+   "traits": [
+    "pious",
+    "strategist",
+    "merciful"
+   ],
+   "stateId": "veneti"
+  },
+  {
+   "id": "c_carnutes",
+   "name": "Gutruatus",
+   "dynasty": "dyn_carnutes",
+   "birthYear": -85,
+   "traits": [
+    "wrathful",
+    "zealous"
+   ],
+   "stateId": "carnutes"
+  },
+  {
+   "id": "c_aquitani",
+   "name": "Commius",
+   "dynasty": "dyn_bellovacos",
+   "birthYear": -77,
+   "traits": [
+    "pious",
+    "greedy",
+    "just"
+   ],
+   "stateId": "aquitani"
+  },
+  {
+   "id": "c_pro_roman_gauls",
+   "name": "Convictolitavis",
+   "dynasty": "dyn_bellovacos",
+   "birthYear": -88,
+   "traits": [
+    "honest",
+    "veteran",
+    "brave",
+    "greedy"
+   ],
+   "stateId": "pro_roman_gauls"
+  },
+  {
+   "id": "c_catuvellauni",
+   "name": "Cassivellaunus",
+   "dynasty": "dyn_catuvellauni",
+   "birthYear": -87,
+   "traits": [
+    "strategist",
+    "stubborn",
+    "brave"
+   ],
+   "stateId": "catuvellauni"
+  },
+  {
+   "id": "c_trinovantes",
+   "name": "Mandubracius",
+   "dynasty": "dyn_trinovantes",
+   "birthYear": -90,
+   "traits": [
+    "craven",
+    "patient"
+   ],
+   "stateId": "trinovantes"
+  },
+  {
+   "id": "c_cantiaci",
+   "name": "Imanuentius",
+   "dynasty": "dyn_britannos",
+   "birthYear": -120,
+   "traits": [
+    "frugal",
+    "robust",
+    "scholar"
+   ],
+   "stateId": "cantiaci"
+  },
+  {
+   "id": "c_atrebates",
+   "name": "Commius",
+   "dynasty": "dyn_atrebates",
+   "birthYear": -90,
+   "traits": [
+    "deceitful",
+    "brave",
+    "diligent",
+    "patient"
+   ],
+   "stateId": "atrebates"
+  },
+  {
+   "id": "c_dumnonii",
+   "name": "Imanuentius",
+   "dynasty": "dyn_britannos",
+   "birthYear": -112,
+   "traits": [
+    "greedy",
+    "stubborn",
+    "veteran",
+    "paranoid"
+   ],
+   "stateId": "dumnonii"
+  },
+  {
+   "id": "c_dobunni",
+   "name": "Addedomarus",
+   "dynasty": "dyn_deceangli",
+   "birthYear": -74,
+   "traits": [
+    "robust",
+    "greedy",
+    "pious",
+    "brave"
+   ],
+   "stateId": "dobunni"
+  },
+  {
+   "id": "c_silures",
+   "name": "Dubnovellaunus",
+   "dynasty": "dyn_britannos",
+   "birthYear": -110,
+   "traits": [
+    "generous",
+    "stubborn",
+    "builder"
+   ],
+   "stateId": "silures"
+  },
+  {
+   "id": "c_iceni",
+   "name": "Cingetorix",
+   "dynasty": "dyn_ordovicos",
+   "birthYear": -112,
+   "traits": [
+    "merciful",
+    "honest",
+    "sickly"
+   ],
+   "stateId": "iceni"
+  },
+  {
+   "id": "c_corieltauvi",
+   "name": "Imanuentius",
+   "dynasty": "dyn_demetae",
+   "birthYear": -102,
+   "traits": [
+    "merciful",
+    "patient",
+    "drunkard"
+   ],
+   "stateId": "corieltauvi"
+  },
+  {
+   "id": "c_brigantes",
+   "name": "Dubnovellaunus",
+   "dynasty": "dyn_demetae",
+   "birthYear": -78,
+   "traits": [
+    "generous",
+    "lazy",
+    "just",
+    "charming"
+   ],
+   "stateId": "brigantes"
+  },
+  {
+   "id": "c_caledonii",
+   "name": "Imanuentius",
+   "dynasty": "dyn_ordovicos",
+   "birthYear": -118,
+   "traits": [
+    "generous",
+    "scholar",
+    "zealous"
+   ],
+   "stateId": "caledonii"
+  },
+  {
+   "id": "c_hibernia",
+   "name": "Segovax",
+   "dynasty": "dyn_deceangli",
+   "birthYear": -80,
+   "traits": [
+    "stubborn",
+    "ambitious",
+    "greedy",
+    "deceitful"
+   ],
+   "stateId": "hibernia"
+  },
+  {
+   "id": "c_suebi",
+   "name": "Ariovistus",
+   "dynasty": "dyn_suebi",
+   "birthYear": -105,
+   "traits": [
+    "cruel",
+    "brave",
+    "veteran"
+   ],
+   "stateId": "suebi"
+  },
+  {
+   "id": "c_cherusci",
+   "name": "Boiorix",
+   "dynasty": "dyn_ingwaz",
+   "birthYear": -87,
+   "traits": [
+    "scholar",
+    "wrathful"
+   ],
+   "stateId": "cherusci"
+  },
+  {
+   "id": "c_chatti",
+   "name": "Boiorix",
+   "dynasty": "dyn_amalungs",
+   "birthYear": -103,
+   "traits": [
+    "generous",
+    "corrupt",
+    "cruel",
+    "lazy"
+   ],
+   "stateId": "chatti"
+  },
+  {
+   "id": "c_ubii",
+   "name": "Inguiomerus",
+   "dynasty": "dyn_harjungs",
+   "birthYear": -91,
+   "traits": [
+    "stubborn",
+    "generous"
+   ],
+   "stateId": "ubii"
+  },
+  {
+   "id": "c_boii",
+   "name": "Litaviccus",
+   "dynasty": "dyn_haeduos",
+   "birthYear": -106,
+   "traits": [
+    "stubborn",
+    "builder",
+    "strategist"
+   ],
+   "stateId": "boii"
+  },
+  {
+   "id": "c_cimbri",
+   "name": "Cimberius",
+   "dynasty": "dyn_cimbri",
+   "birthYear": -87,
+   "traits": [
+    "brave",
+    "wrathful",
+    "ambitious"
+   ],
+   "stateId": "cimbri"
+  },
+  {
+   "id": "c_lugii",
+   "name": "Maroboduus",
+   "dynasty": "dyn_wulfungs",
+   "birthYear": -77,
+   "traits": [
+    "wise",
+    "stubborn",
+    "generous"
+   ],
+   "stateId": "lugii"
+  },
+  {
+   "id": "c_gutones",
+   "name": "Arminim",
+   "dynasty": "dyn_ingwaz",
+   "birthYear": -98,
+   "traits": [
+    "pious",
+    "wise",
+    "patient",
+    "strategist"
+   ],
+   "stateId": "gutones"
+  },
+  {
+   "id": "c_baltic_tribes",
+   "name": "Gudrik",
+   "dynasty": "dyn_skioldungs",
+   "birthYear": -101,
+   "traits": [
+    "cruel",
+    "frugal",
+    "veteran"
+   ],
+   "stateId": "baltic_tribes"
+  },
+  {
+   "id": "c_finnic_tribes",
+   "name": "Olaf",
+   "dynasty": "dyn_wendels",
+   "birthYear": -113,
+   "traits": [
+    "scholar",
+    "lazy",
+    "patient"
+   ],
+   "stateId": "finnic_tribes"
+  },
+  {
+   "id": "c_forest_tribes",
+   "name": "Thorulf",
+   "dynasty": "dyn_wendels",
+   "birthYear": -92,
+   "traits": [
+    "builder",
+    "just"
+   ],
+   "stateId": "forest_tribes"
+  },
+  {
+   "id": "c_scandinavians",
+   "name": "Olaf",
+   "dynasty": "dyn_ulfungs",
+   "birthYear": -87,
+   "traits": [
+    "diligent",
+    "cruel",
+    "builder"
+   ],
+   "stateId": "scandinavians"
+  },
+  {
+   "id": "c_raeti",
+   "name": "Indutiomarus",
+   "dynasty": "dyn_arvernos",
+   "birthYear": -79,
+   "traits": [
+    "charming",
+    "pious",
+    "brave",
+    "wrathful"
+   ],
+   "stateId": "raeti"
+  },
+  {
+   "id": "c_noricum",
+   "name": "Cotus",
+   "dynasty": "dyn_lingonos",
+   "birthYear": -79,
+   "traits": [
+    "drunkard",
+    "craven"
+   ],
+   "stateId": "noricum"
+  },
+  {
+   "id": "c_pannonians",
+   "name": "Teres",
+   "dynasty": "dyn_daesitiates",
+   "birthYear": -93,
+   "traits": [
+    "corrupt",
+    "builder",
+    "wise"
+   ],
+   "stateId": "pannonians"
+  },
+  {
+   "id": "c_illyrians",
+   "name": "Teres",
+   "dynasty": "dyn_daesitiates",
+   "birthYear": -98,
+   "traits": [
+    "honest",
+    "just",
+    "veteran",
+    "ambitious"
+   ],
+   "stateId": "illyrians"
+  },
+  {
+   "id": "c_scordisci",
+   "name": "Seuthes",
+   "dynasty": "dyn_dardani",
+   "birthYear": -94,
+   "traits": [
+    "drunkard",
+    "wrathful",
+    "cruel"
+   ],
+   "stateId": "scordisci"
+  },
+  {
+   "id": "c_thrace",
+   "name": "Cotys",
+   "dynasty": "dyn_odrysae",
+   "birthYear": -87,
+   "traits": [
+    "wise",
+    "diligent",
+    "craven"
+   ],
+   "stateId": "thrace"
+  },
+  {
+   "id": "c_dacia",
+   "name": "Burebista",
+   "dynasty": "dyn_getae",
+   "birthYear": -100,
+   "traits": [
+    "ambitious",
+    "strategist",
+    "zealous"
+   ],
+   "stateId": "dacia"
+  },
+  {
+   "id": "c_scythians",
+   "name": "Scilurus",
+   "dynasty": "dyn_aorsi",
+   "birthYear": -109,
+   "traits": [
+    "wise",
+    "greedy"
+   ],
+   "stateId": "scythians"
+  },
+  {
+   "id": "c_sarmatians",
+   "name": "Spadines",
+   "dynasty": "dyn_iazyges",
+   "birthYear": -116,
+   "traits": [
+    "wrathful",
+    "deceitful",
+    "strategist"
+   ],
+   "stateId": "sarmatians"
+  },
+  {
+   "id": "c_bosporan_kingdom",
+   "name": "Pharnaces",
+   "dynasty": "dyn_mithridatids",
+   "birthYear": -97,
+   "traits": [
+    "ambitious",
+    "brave",
+    "wrathful",
+    "cruel"
+   ],
+   "stateId": "bosporan_kingdom"
+  },
+  {
+   "id": "c_dahae_massagetae",
+   "name": "Gatalos",
+   "dynasty": "dyn_siraces",
+   "birthYear": -118,
+   "traits": [
+    "wise",
+    "generous",
+    "charming"
+   ],
+   "stateId": "dahae_massagetae"
+  },
+  {
+   "id": "c_greek_free_cities",
+   "name": "Eudamos",
+   "dynasty": "dyn_eteoboutad",
+   "birthYear": -95,
+   "traits": [
+    "scholar",
+    "wise"
+   ],
+   "stateId": "greek_free_cities"
+  },
+  {
+   "id": "c_rhodes",
+   "name": "Nikanor",
+   "dynasty": "dyn_eumolpid",
+   "birthYear": -85,
+   "traits": [
+    "honest",
+    "charming",
+    "ambitious"
+   ],
+   "stateId": "rhodes"
+  },
+  {
+   "id": "c_galatia",
+   "name": "Deiotarus",
+   "dynasty": "dyn_tolistobogii",
+   "birthYear": -105,
+   "traits": [
+    "wise",
+    "patient",
+    "veteran"
+   ],
+   "stateId": "galatia"
+  },
+  {
+   "id": "c_cappadocia",
+   "name": "Ariobarzanes",
+   "dynasty": "dyn_ariobarzanids",
+   "birthYear": -77,
+   "traits": [
+    "craven",
+    "lazy",
+    "robust"
+   ],
+   "stateId": "cappadocia"
+  },
+  {
+   "id": "c_commagene",
+   "name": "Tarkondimotos",
+   "dynasty": "dyn_attalid",
+   "birthYear": -102,
+   "traits": [
+    "drunkard",
+    "pious",
+    "honest"
+   ],
+   "stateId": "commagene"
+  },
+  {
+   "id": "c_pontus",
+   "name": "Tarkondimotos",
+   "dynasty": "dyn_tarkondimotid",
+   "birthYear": -120,
+   "traits": [
+    "ambitious",
+    "diligent",
+    "zealous"
+   ],
+   "stateId": "pontus"
+  },
+  {
+   "id": "c_armenia",
+   "name": "Artavasdes",
+   "dynasty": "dyn_artaxiads",
+   "birthYear": -77,
+   "traits": [
+    "wise",
+    "pious",
+    "patient"
+   ],
+   "stateId": "armenia"
+  },
+  {
+   "id": "c_iberia_kartli",
+   "name": "Vahan",
+   "dynasty": "dyn_artaxiad",
+   "birthYear": -99,
+   "traits": [
+    "veteran",
+    "patient",
+    "corrupt"
+   ],
+   "stateId": "iberia_kartli"
+  },
+  {
+   "id": "c_caucasian_albania",
+   "name": "Zariadres",
+   "dynasty": "dyn_zariadrid",
+   "birthYear": -82,
+   "traits": [
+    "frugal",
+    "merciful",
+    "wrathful",
+    "lazy"
+   ],
+   "stateId": "caucasian_albania"
+  },
+  {
+   "id": "c_atropatene",
+   "name": "Zariadres",
+   "dynasty": "dyn_zariadrid",
+   "birthYear": -120,
+   "traits": [
+    "sickly",
+    "wrathful",
+    "greedy",
+    "deceitful"
+   ],
+   "stateId": "atropatene"
+  },
+  {
+   "id": "c_parthia",
+   "name": "Orodes",
+   "dynasty": "dyn_arsacids",
+   "birthYear": -80,
+   "traits": [
+    "ambitious",
+    "paranoid",
+    "cruel"
+   ],
+   "stateId": "parthia"
+  },
+  {
+   "id": "c_persis",
+   "name": "Darius",
+   "dynasty": "dyn_frataraka",
+   "birthYear": -85,
+   "traits": [
+    "pious",
+    "patient"
+   ],
+   "stateId": "persis"
+  },
+  {
+   "id": "c_elymais",
+   "name": "Artabanus",
+   "dynasty": "dyn_arsacid",
+   "birthYear": -77,
+   "traits": [
+    "corrupt",
+    "frugal"
+   ],
+   "stateId": "elymais"
+  },
+  {
+   "id": "c_characene",
+   "name": "Vologases",
+   "dynasty": "dyn_karen",
+   "birthYear": -97,
+   "traits": [
+    "cruel",
+    "sickly",
+    "scholar",
+    "deceitful"
+   ],
+   "stateId": "characene"
+  },
+  {
+   "id": "c_adiabene",
+   "name": "Hyspaosines",
+   "dynasty": "dyn_monobazid",
+   "birthYear": -100,
+   "traits": [
+    "deceitful",
+    "just",
+    "greedy"
+   ],
+   "stateId": "adiabene"
+  },
+  {
+   "id": "c_osrhoene",
+   "name": "Abgar",
+   "dynasty": "dyn_abgarids",
+   "birthYear": -87,
+   "traits": [
+    "deceitful",
+    "charming",
+    "greedy"
+   ],
+   "stateId": "osrhoene"
+  },
+  {
+   "id": "c_judea",
+   "name": "Hyrcanus",
+   "dynasty": "dyn_hasmoneans",
+   "birthYear": -110,
+   "traits": [
+    "pious",
+    "lazy",
+    "craven",
+    "cruel"
+   ],
+   "stateId": "judea"
+  },
+  {
+   "id": "c_nabataea",
+   "name": "Malichus",
+   "dynasty": "dyn_obodids",
+   "birthYear": -87,
+   "traits": [
+    "greedy",
+    "builder",
+    "wise"
+   ],
+   "stateId": "nabataea"
+  },
+  {
+   "id": "c_arab_tribes",
+   "name": "Aretas",
+   "dynasty": "dyn_thamudic",
+   "birthYear": -82,
+   "traits": [
+    "robust",
+    "brave",
+    "merciful"
+   ],
+   "stateId": "arab_tribes"
+  },
+  {
+   "id": "c_saba",
+   "name": "Yasdhuq",
+   "dynasty": "dyn_ma_in",
+   "birthYear": -85,
+   "traits": [
+    "charming",
+    "just",
+    "pious"
+   ],
+   "stateId": "saba"
+  },
+  {
+   "id": "c_ptolemaic_egypt",
+   "name": "Ptolemy XII Auletes",
+   "dynasty": "dyn_ptolemies",
+   "birthYear": -117,
+   "traits": [
+    "greedy",
+    "drunkard",
+    "corrupt",
+    "merciful"
+   ],
+   "stateId": "ptolemaic_egypt"
+  },
+  {
+   "id": "c_kush",
+   "name": "Amanirenas",
+   "dynasty": "dyn_meroitic",
+   "birthYear": -115,
+   "traits": [
+    "diligent",
+    "wise",
+    "veteran"
+   ],
+   "stateId": "kush"
+  },
+  {
+   "id": "c_libyan_tribes",
+   "name": "Gulussa",
+   "dynasty": "dyn_massyli",
+   "birthYear": -95,
+   "traits": [
+    "greedy",
+    "sickly"
+   ],
+   "stateId": "libyan_tribes"
+  },
+  {
+   "id": "c_garamantes",
+   "name": "Gulussa",
+   "dynasty": "dyn_masaesyli",
+   "birthYear": -72,
+   "traits": [
+    "veteran",
+    "greedy",
+    "cruel",
+    "wise"
+   ],
+   "stateId": "garamantes"
+  },
+  {
+   "id": "c_gaetuli",
+   "name": "Hiempsal",
+   "dynasty": "dyn_nasamones",
+   "birthYear": -120,
+   "traits": [
+    "sickly",
+    "paranoid"
+   ],
+   "stateId": "gaetuli"
+  },
+  {
+   "id": "c_numidia",
+   "name": "Juba",
+   "dynasty": "dyn_massyli",
+   "birthYear": -85,
+   "traits": [
+    "ambitious",
+    "brave",
+    "veteran"
+   ],
+   "stateId": "numidia"
+  },
+  {
+   "id": "c_mauretania",
+   "name": "Bocchus",
+   "dynasty": "dyn_bocchids",
+   "birthYear": -77,
+   "traits": [
+    "deceitful",
+    "ambitious",
+    "diligent"
+   ],
+   "stateId": "mauretania"
+  },
+  {
+   "id": "c_lusitani",
+   "name": "Olindicus",
+   "dynasty": "dyn_turduli",
+   "birthYear": -72,
+   "traits": [
+    "brave",
+    "stubborn",
+    "drunkard",
+    "generous"
+   ],
+   "stateId": "lusitani"
+  },
+  {
+   "id": "c_celtiberi",
+   "name": "Retogenes",
+   "dynasty": "dyn_lusones",
+   "birthYear": -100,
+   "traits": [
+    "wrathful",
+    "greedy",
+    "patient"
+   ],
+   "stateId": "celtiberi"
+  },
+  {
+   "id": "c_cantabri",
+   "name": "Caros",
+   "dynasty": "dyn_arevaci",
+   "birthYear": -102,
+   "traits": [
+    "pious",
+    "charming",
+    "veteran"
+   ],
+   "stateId": "cantabri"
+  },
+  {
+   "id": "c_saka_sistan",
+   "name": "Vonones",
+   "dynasty": "dyn_sogdian",
+   "birthYear": -110,
+   "traits": [
+    "corrupt",
+    "cruel",
+    "honest"
+   ],
+   "stateId": "saka_sistan"
+  },
+  {
+   "id": "c_indo_scythians",
+   "name": "Kujula",
+   "dynasty": "dyn_sogdian",
+   "birthYear": -100,
+   "traits": [
+    "wise",
+    "merciful",
+    "diligent",
+    "scholar"
+   ],
+   "stateId": "indo_scythians"
+  },
+  {
+   "id": "c_indo_greek",
+   "name": "Vonones",
+   "dynasty": "dyn_saka",
+   "birthYear": -87,
+   "traits": [
+    "cruel",
+    "greedy"
+   ],
+   "stateId": "indo_greek"
+  },
+  {
+   "id": "c_yuezhi",
+   "name": "Heraios",
+   "dynasty": "dyn_kangju",
+   "birthYear": -79,
+   "traits": [
+    "paranoid",
+    "wise",
+    "greedy",
+    "diligent"
+   ],
+   "stateId": "yuezhi"
+  },
+  {
+   "id": "c_kangju",
+   "name": "Heraios",
+   "dynasty": "dyn_saka",
+   "birthYear": -81,
+   "traits": [
+    "cruel",
+    "just",
+    "generous"
+   ],
+   "stateId": "kangju"
+  },
+  {
+   "id": "c_indian_republics",
+   "name": "Susarman",
+   "dynasty": "dyn_kuninda",
+   "birthYear": -105,
+   "traits": [
+    "sickly",
+    "frugal",
+    "honest"
+   ],
+   "stateId": "indian_republics"
+  },
+  {
+   "id": "c_kanva",
+   "name": "Susarman",
+   "dynasty": "dyn_shunga",
+   "birthYear": -103,
+   "traits": [
+    "wise",
+    "sickly",
+    "strategist",
+    "brave"
+   ],
+   "stateId": "kanva"
+  },
+  {
+   "id": "c_satavahana",
+   "name": "Bhumimitra",
+   "dynasty": "dyn_kanvayana",
+   "birthYear": -108,
+   "traits": [
+    "scholar",
+    "wise"
+   ],
+   "stateId": "satavahana"
+  }
+ ],
+ "dynasties": [
+  {
+   "id": "dyn_julii",
+   "name": "Julii"
+  },
+  {
+   "id": "dyn_philaid",
+   "name": "Philaid"
+  },
+  {
+   "id": "dyn_arverni",
+   "name": "Arverni"
+  },
+  {
+   "id": "dyn_haedui",
+   "name": "Haedui"
+  },
+  {
+   "id": "dyn_carnutos",
+   "name": "Carnutos"
+  },
+  {
+   "id": "dyn_remos",
+   "name": "Remos"
+  },
+  {
+   "id": "dyn_arvernos",
+   "name": "Arvernos"
+  },
+  {
+   "id": "dyn_treveri",
+   "name": "Treveri"
+  },
+  {
+   "id": "dyn_bellovacos",
+   "name": "Bellovacos"
+  },
+  {
+   "id": "dyn_carnutes",
+   "name": "Carnutes"
+  },
+  {
+   "id": "dyn_catuvellauni",
+   "name": "Catuvellauni"
+  },
+  {
+   "id": "dyn_trinovantes",
+   "name": "Trinovantes"
+  },
+  {
+   "id": "dyn_britannos",
+   "name": "Britannos"
+  },
+  {
+   "id": "dyn_atrebates",
+   "name": "Atrebates"
+  },
+  {
+   "id": "dyn_deceangli",
+   "name": "Deceangli"
+  },
+  {
+   "id": "dyn_ordovicos",
+   "name": "Ordovicos"
+  },
+  {
+   "id": "dyn_demetae",
+   "name": "Demetae"
+  },
+  {
+   "id": "dyn_suebi",
+   "name": "Suebi"
+  },
+  {
+   "id": "dyn_ingwaz",
+   "name": "Ingwaz"
+  },
+  {
+   "id": "dyn_amalungs",
+   "name": "Amalungs"
+  },
+  {
+   "id": "dyn_harjungs",
+   "name": "Harjungs"
+  },
+  {
+   "id": "dyn_haeduos",
+   "name": "Haeduos"
+  },
+  {
+   "id": "dyn_cimbri",
+   "name": "Cimbri"
+  },
+  {
+   "id": "dyn_wulfungs",
+   "name": "Wulfungs"
+  },
+  {
+   "id": "dyn_skioldungs",
+   "name": "Skioldungs"
+  },
+  {
+   "id": "dyn_wendels",
+   "name": "Wendels"
+  },
+  {
+   "id": "dyn_ulfungs",
+   "name": "Ulfungs"
+  },
+  {
+   "id": "dyn_lingonos",
+   "name": "Lingonos"
+  },
+  {
+   "id": "dyn_daesitiates",
+   "name": "Daesitiates"
+  },
+  {
+   "id": "dyn_dardani",
+   "name": "Dardani"
+  },
+  {
+   "id": "dyn_odrysae",
+   "name": "Odrysae"
+  },
+  {
+   "id": "dyn_getae",
+   "name": "Getae"
+  },
+  {
+   "id": "dyn_aorsi",
+   "name": "Aorsi"
+  },
+  {
+   "id": "dyn_iazyges",
+   "name": "Iazyges"
+  },
+  {
+   "id": "dyn_mithridatids",
+   "name": "Mithridatids"
+  },
+  {
+   "id": "dyn_siraces",
+   "name": "Siraces"
+  },
+  {
+   "id": "dyn_eteoboutad",
+   "name": "Eteoboutad"
+  },
+  {
+   "id": "dyn_eumolpid",
+   "name": "Eumolpid"
+  },
+  {
+   "id": "dyn_tolistobogii",
+   "name": "Tolistobogii"
+  },
+  {
+   "id": "dyn_ariobarzanids",
+   "name": "Ariobarzanids"
+  },
+  {
+   "id": "dyn_attalid",
+   "name": "Attalid"
+  },
+  {
+   "id": "dyn_tarkondimotid",
+   "name": "Tarkondimotid"
+  },
+  {
+   "id": "dyn_artaxiads",
+   "name": "Artaxiads"
+  },
+  {
+   "id": "dyn_artaxiad",
+   "name": "Artaxiad"
+  },
+  {
+   "id": "dyn_zariadrid",
+   "name": "Zariadrid"
+  },
+  {
+   "id": "dyn_arsacids",
+   "name": "Arsacids"
+  },
+  {
+   "id": "dyn_frataraka",
+   "name": "Frataraka"
+  },
+  {
+   "id": "dyn_arsacid",
+   "name": "Arsacid"
+  },
+  {
+   "id": "dyn_karen",
+   "name": "Karen"
+  },
+  {
+   "id": "dyn_monobazid",
+   "name": "Monobazid"
+  },
+  {
+   "id": "dyn_abgarids",
+   "name": "Abgarids"
+  },
+  {
+   "id": "dyn_hasmoneans",
+   "name": "Hasmoneans"
+  },
+  {
+   "id": "dyn_obodids",
+   "name": "Obodids"
+  },
+  {
+   "id": "dyn_thamudic",
+   "name": "Thamudic"
+  },
+  {
+   "id": "dyn_ma_in",
+   "name": "Ma'in"
+  },
+  {
+   "id": "dyn_ptolemies",
+   "name": "Ptolemies"
+  },
+  {
+   "id": "dyn_meroitic",
+   "name": "Meroitic"
+  },
+  {
+   "id": "dyn_massyli",
+   "name": "Massyli"
+  },
+  {
+   "id": "dyn_masaesyli",
+   "name": "Masaesyli"
+  },
+  {
+   "id": "dyn_nasamones",
+   "name": "Nasamones"
+  },
+  {
+   "id": "dyn_bocchids",
+   "name": "Bocchids"
+  },
+  {
+   "id": "dyn_turduli",
+   "name": "Turduli"
+  },
+  {
+   "id": "dyn_lusones",
+   "name": "Lusones"
+  },
+  {
+   "id": "dyn_arevaci",
+   "name": "Arevaci"
+  },
+  {
+   "id": "dyn_sogdian",
+   "name": "Sogdian"
+  },
+  {
+   "id": "dyn_saka",
+   "name": "Saka"
+  },
+  {
+   "id": "dyn_kangju",
+   "name": "Kangju"
+  },
+  {
+   "id": "dyn_kuninda",
+   "name": "Kuninda"
+  },
+  {
+   "id": "dyn_shunga",
+   "name": "Shunga"
+  },
+  {
+   "id": "dyn_kanvayana",
+   "name": "Kanvayana"
+  }
+ ]
+}
