@@ -2,6 +2,7 @@ import { makeRng } from './rng.js';
 import { applyEconomy } from './economy.js';
 import { ageCharacters } from './characters.js';
 import { advanceArmies } from './military.js';
+import { maybeFireEvents } from './events.js';
 
 /**
  * @typedef {Object} GameState
@@ -58,11 +59,12 @@ export function createGame(scenario, options) {
   };
 }
 
-/** One day, in order: economy, aging, armies. Mutates and returns state. Commands are ignored for now. */
+/** One day, in order: economy, aging, armies, world events. Mutates and returns state. Commands are ignored for now. */
 export function tick(state, commands = []) {
   state.day += 1;
   applyEconomy(state);
   ageCharacters(state);
   advanceArmies(state);
+  maybeFireEvents(state);
   return state;
 }

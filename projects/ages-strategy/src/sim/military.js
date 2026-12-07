@@ -132,7 +132,7 @@ export function resolveBattle(state, a, b) {
   return { winner, lossesA, lossesB };
 }
 
-function removeArmy(state, armyId) {
+export function removeArmy(state, armyId) {
   const army = state.armies?.[armyId];
   if (!army) return;
   const st = state.states[army.stateId];

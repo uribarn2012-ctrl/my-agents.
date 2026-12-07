@@ -24,6 +24,13 @@ export function armyCap(state, stateId) {
   return CAP_BASE + CAP_PER_PROVINCE * ownedBy(state, stateId).length;
 }
 
+/** Product of the state's active timed modifiers (events: unrest, incomeMod). 1 when there are none. */
+export function incomeMultiplier(state, stateId) {
+  let m = 1;
+  for (const mod of state.states[stateId]?.modifiers ?? []) if (state.day <= mod.until) m *= mod.mult;
+  return Math.max(0, m);
+}
+
 export function computeIncome(state, stateId) {
   const st = state.states[stateId];
   const provs = ownedBy(state, stateId);
@@ -34,6 +41,7 @@ export function computeIncome(state, stateId) {
     if (p.port ?? PORT_TERRAIN.has(p.terrain)) gross += PORT_INCOME;
   }
   gross *= 1 + traitMod(state.characters[st.rulerId], 'income') + titleMod(state, stateId, 'income');
+  gross *= incomeMultiplier(state, stateId);
   let upkeep = 0;
   for (const [type, n] of Object.entries(st.units || {})) upkeep += (unitById[type]?.upkeep ?? 0) * n;
   upkeep = Math.max(0, upkeep - FREE_UPKEEP_PER_PROVINCE * provs.length);
@@ -54,5 +62,8 @@ export function raiseUnits(state, stateId, type, count = 1) {
 }
 
 export function applyEconomy(state) {
-  for (const id of Object.keys(state.states)) state.states[id].gold += computeIncome(state, id);
+  for (const id of Object.keys(state.states)) {
+    if (state.states[id].pseudo) continue; // rebels and invaders have no treasury
+    state.states[id].gold += computeIncome(state, id);
+  }
 }

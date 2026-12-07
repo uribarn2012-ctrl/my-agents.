@@ -12,7 +12,7 @@ export const ALLIANCE_TRUST_THRESHOLD = 30;   // a proposal is refused below thi
 
 const clamp = n => Math.max(TRUST_MIN, Math.min(TRUST_MAX, n));
 const keyOf = (a, b) => [a, b].sort().join('|');
-const live = (state, id) => !!state.states?.[id] && !state.states[id].eliminated;
+const live = (state, id) => !!state.states?.[id] && !state.states[id].eliminated && !state.states[id].pseudo;
 
 /** Allied pair? Reads an array (canonical) or a Set of "a|b" keys. False for self / eliminated states. */
 export function areAllied(state, a, b) {
