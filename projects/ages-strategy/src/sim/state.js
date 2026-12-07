@@ -20,15 +20,32 @@ const keyed = (arr = []) => {
   return o;
 };
 
+const START_GOLD = 100;
+
+/** Fill per-state / per-province runtime defaults (without overwriting given values). */
+function withDefaults(provinces, states, characters) {
+  for (const p of Object.values(provinces)) if (p.development === undefined) p.development = 1;
+  for (const s of Object.values(states)) {
+    if (s.gold === undefined) s.gold = START_GOLD;
+    s.units = { infantry: 0, cavalry: 0, archers: 0, siege: 0, ...(s.units || {}) };
+    if (s.leaderless === undefined) s.leaderless = 0;
+  }
+  for (const c of Object.values(characters)) if (c.alive === undefined) c.alive = true;
+}
+
 /** @returns {GameState} */
 export function createGame(scenario, options) {
+  const provinces = keyed(scenario.provinces);
+  const states = keyed(scenario.states);
+  const characters = keyed(scenario.characters);
+  withDefaults(provinces, states, characters);
   return {
     day: 0,
     rng: makeRng(options.seed),
     options: { ...options },
-    provinces: keyed(scenario.provinces),
-    states: keyed(scenario.states),
-    characters: keyed(scenario.characters),
+    provinces,
+    states,
+    characters,
     log: [],
   };
 }
