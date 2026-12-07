@@ -67,6 +67,76 @@ export function ordersAttack(state, armyId, targetProvinceId) {
 }
 
 /**
+ * March an army to a neighbouring province of its own state (no fighting). `route` may list further
+ * own provinces to keep walking through, each next to the one before. At the end of the road the
+ * army joins an idle own army standing there.
+ */
+export function ordersMove(state, armyId, targetProvinceId, route = []) {
+  const army = state.armies?.[armyId];
+  if (!army || unitTotal(army.units) === 0 || !Array.isArray(route)) return false;
+  let from = state.provinces[army.provinceId];
+  for (const id of [targetProvinceId, ...route]) {
+    const next = typeof id === 'string' ? state.provinces[id] : null;
+    if (!next || next.owner !== army.stateId || !from?.landNeighbours?.includes(id)) return false;
+    from = next;
+  }
+  const target = state.provinces[targetProvinceId];
+  army.targetProvinceId = targetProvinceId;
+  army.daysLeft = MARCH_BASE_DAYS + (MARCH_TERRAIN_DAYS[target.terrain] ?? 0);
+  if (route.length) army.route = [...route]; else delete army.route;
+  return true;
+}
+
+/**
+ * Split `units` ({type: count}) off an idle army into a new army on the same province.
+ * At least one unit must stay behind. Returns the new army's id, or null (nothing changed).
+ */
+export function splitArmy(state, armyId, units) {
+  const army = state.armies?.[armyId];
+  if (!army || army.targetProvinceId || !units || typeof units !== 'object') return null;
+  let moved = 0;
+  for (const [t, n] of Object.entries(units)) {
+    if (!Number.isInteger(n) || n < 0 || n > (army.units[t] || 0)) return null;
+    moved += n;
+  }
+  if (moved < 1 || moved >= unitTotal(army.units)) return null;
+  state.nextArmyNum = state.nextArmyNum ?? 1;
+  const id = `army_${state.nextArmyNum++}`;
+  const part = {};
+  for (const t of Object.keys(units).sort()) {
+    if (!units[t]) continue;
+    part[t] = units[t];
+    army.units[t] -= units[t];
+  }
+  state.armies[id] = { id, stateId: army.stateId, provinceId: army.provinceId, units: part, generalId: null, targetProvinceId: null, daysLeft: 0 };
+  return id;
+}
+
+/** Join two idle armies of the same state that stand on the same province. `fromId` disappears into `intoId`. */
+export function mergeArmies(state, intoId, fromId) {
+  const into = state.armies?.[intoId], from = state.armies?.[fromId];
+  if (!into || !from || into === from || into.stateId !== from.stateId || into.provinceId !== from.provinceId) return false;
+  if (into.targetProvinceId || from.targetProvinceId) return false;
+  for (const [t, n] of Object.entries(from.units)) into.units[t] = (into.units[t] || 0) + n;
+  if (!into.generalId) into.generalId = from.generalId;
+  delete state.armies[fromId]; // the soldiers live on in the other army, so the state's totals do not change
+  return true;
+}
+
+/** An army that walked into its own province: join the idle own army already standing there, if any. */
+function arriveHome(state, army, provinceId) {
+  army.provinceId = provinceId;
+  if (army.route?.length) { // still on the road: keep walking if the next stretch is still ours
+    const [next, ...rest] = army.route;
+    if (ordersMove(state, army.id, next, rest)) return;
+    delete army.route;
+  }
+  const host = sortedIds(state.armies).map(id => state.armies[id])
+    .find(a => a.id !== army.id && a.stateId === army.stateId && a.provinceId === provinceId && !a.targetProvinceId);
+  if (host) mergeArmies(state, host.id, army.id);
+}
+
+/**
  * Expected combat strength of `army` against `enemy` on `terrain`.
  * Per unit: strength x counter multiplier vs enemy mix x terrain modifier; whole army x general
  * (armyStrength trait mod) x defender terrain bonus if defending.
@@ -165,6 +235,7 @@ export function captureProvince(state, provinceId, newOwner) {
   for (const army of Object.values(state.armies ?? {})) {
     if (army.stateId === old && army.provinceId === provinceId) {
       army.provinceId = oldSt.capital; army.targetProvinceId = null; army.daysLeft = 0;
+      delete army.route;
     }
   }
 }
@@ -190,7 +261,10 @@ export function advanceArmies(state) {
     const targetId = army.targetProvinceId;
     const target = state.provinces[targetId];
     army.targetProvinceId = null; army.daysLeft = 0;
-    if (!target || target.owner === army.stateId || (target.owner && !canAttack(state, army.stateId, target.owner))) continue;
+    if (!target) continue;
+    if (target.owner === army.stateId) { arriveHome(state, army, targetId); continue; }
+    delete army.route;
+    if (target.owner && !canAttack(state, army.stateId, target.owner)) continue;
     // fight every defending army stationed on the target, in id order
     let lost = false;
     for (const did of Object.keys(armies).sort()) {

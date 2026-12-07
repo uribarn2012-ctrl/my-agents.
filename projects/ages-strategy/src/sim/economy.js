@@ -31,9 +31,9 @@ export function incomeMultiplier(state, stateId) {
   return Math.max(0, m);
 }
 
-export function computeIncome(state, stateId) {
+/** `provs` (the state's provinces, in map order) may be passed in to avoid re-scanning the map. */
+export function computeIncome(state, stateId, provs = ownedBy(state, stateId)) {
   const st = state.states[stateId];
-  const provs = ownedBy(state, stateId);
   let gross = 0;
   for (const p of provs) {
     const dev = p.development ?? 1;
@@ -62,8 +62,10 @@ export function raiseUnits(state, stateId, type, count = 1) {
 }
 
 export function applyEconomy(state) {
+  const owned = {}; // one pass over the map instead of one per state
+  for (const p of Object.values(state.provinces)) (owned[p.owner] ??= []).push(p);
   for (const id of Object.keys(state.states)) {
     if (state.states[id].pseudo) continue; // rebels and invaders have no treasury
-    state.states[id].gold += computeIncome(state, id);
+    state.states[id].gold += computeIncome(state, id, owned[id] ?? []);
   }
 }
