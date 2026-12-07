@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame } from '../src/sim/state.js';
+import { createGame, CLASSIC_RULES } from '../src/sim/state.js';
 import { computeIncome, armyCap, applyEconomy, raiseUnits } from '../src/sim/economy.js';
 
 function game(nA, nB = 1) {
@@ -9,7 +9,7 @@ function game(nA, nB = 1) {
   for (let i = 0; i < nB; i++) provinces.push({ id: `b${i}`, owner: 'B', terrain: 'plains' });
   return createGame(
     { provinces, states: [{ id: 'A', name: 'א' }, { id: 'B', name: 'ב' }], characters: [] },
-    { seed: 1, winPercent: 60, playerStateId: 'A' });
+    { ...CLASSIC_RULES, seed: 1, winPercent: 60, playerStateId: 'A' });
 }
 
 test('10 provinces without army earn more than 2', () => {

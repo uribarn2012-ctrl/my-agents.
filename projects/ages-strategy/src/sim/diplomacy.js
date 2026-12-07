@@ -1,4 +1,5 @@
-// Diplomacy: alliances, betrayal and trust. Single owner of `state.alliances`
+// Diplomacy: alliances, betrayal, trust, wars, truces and the opening peace. Single owner of `state.alliances`,
+// `state.wars` and `state.truces`
 // (an array of sorted "a|b" strings, JSON-serialisable). No imports from other sim modules.
 
 // Tunable constants
@@ -9,6 +10,10 @@ export const TRAITOR_DAYS = 1095;             // how long a betrayer stays marke
 export const TRAITOR_TRUST_PENALTY = 40;      // every state's trust toward a traitor drops by this
 export const ALLY_TRUST_BONUS = 20;           // allies trust each other more
 export const ALLIANCE_TRUST_THRESHOLD = 30;   // a proposal is refused below this trust
+export const GRACE_DAYS = 180;                // at the start of a game nobody may attack another state for this long
+export const WAR_DELAY_DAYS = 5;              // days between declaring a war and the first legal attack
+export const TRUCE_DAYS = 365;                // after a peace the two states cannot fight for this long
+export const FORCED_PEACE_SHARE = 0.34;       // a state that loses this share of its land in one war gets peace and a truce
 
 const clamp = n => Math.max(TRUST_MIN, Math.min(TRUST_MAX, n));
 const keyOf = (a, b) => [a, b].sort().join('|');
@@ -62,7 +67,89 @@ export function dissolveAlliances(state, stateId) {
   state.alliances = [...state.alliances].filter(k => !k.split('|').includes(stateId));
 }
 
-/** The rule for hostilities: false while allied. */
+const isPseudo = (state, id) => !!state.states?.[id]?.pseudo;
+const graceDays = state => state.options?.graceDays ?? GRACE_DAYS;
+const needsDeclaration = state => state.options?.warDeclaration !== false;
+const landOf = (state, id) => { let n = 0; for (const p of Object.values(state.provinces ?? {})) if (p.owner === id) n += 1; return n; };
+
+/** Still in the opening peace? (rebels and invaders are never covered by it) */
+export function inGrace(state) {
+  return state.day < graceDays(state);
+}
+
+/** Is there a declared war between the two? */
+export function atWar(state, a, b) {
+  return a !== b && !!state.wars?.[keyOf(a, b)];
+}
+
+/** The day a truce between the two ends, or 0 when there is none. */
+export function truceUntil(state, a, b) {
+  const until = state.truces?.[keyOf(a, b)];
+  return until !== undefined && state.day < until ? until : 0;
+}
+
+export function canDeclareWar(state, a, b) {
+  return a !== b && live(state, a) && live(state, b) && !areAllied(state, a, b) && !atWar(state, a, b)
+    && !truceUntil(state, a, b) && !inGrace(state);
+}
+
+/** `a` declares war on `b`. Attacks become legal WAR_DELAY_DAYS later. Returns false (nothing changed) if not allowed. */
+export function declareWar(state, a, b) {
+  if (!canDeclareWar(state, a, b)) return false;
+  state.wars = state.wars ?? {};
+  state.wars[keyOf(a, b)] = {
+    by: a, since: state.day, ready: state.day + WAR_DELAY_DAYS,
+    start: { [a]: landOf(state, a), [b]: landOf(state, b) }, // land each side held when the war began
+    taken: { [a]: 0, [b]: 0 },                               // provinces each side took from the other
+  };
+  return true;
+}
+
+/** End the war between the two and start a truce. Returns false if they were not at war. */
+export function makePeace(state, a, b, truceDays = TRUCE_DAYS) {
+  if (!atWar(state, a, b)) return false;
+  delete state.wars[keyOf(a, b)];
+  state.truces = state.truces ?? {};
+  state.truces[keyOf(a, b)] = state.day + truceDays;
+  return true;
+}
+
+/**
+ * Called when `winner` takes a province from `loser`. Once the loser has lost FORCED_PEACE_SHARE of
+ * the land it had when the war began, the war ends by itself with a truce. Returns true if it did.
+ */
+export function recordConquest(state, winner, loser) {
+  const war = state.wars?.[keyOf(winner, loser)];
+  if (!war) return false;
+  war.taken[winner] = (war.taken[winner] || 0) + 1;
+  if (war.taken[winner] < Math.max(1, Math.ceil(FORCED_PEACE_SHARE * (war.start[loser] || 0)))) return false;
+  return makePeace(state, winner, loser);
+}
+
+/** Forget the wars and truces of a state that no longer exists. */
+export function endWarsOf(state, stateId) {
+  for (const book of [state.wars, state.truces]) {
+    if (!book) continue;
+    for (const key of Object.keys(book)) if (key.split('|').includes(stateId)) delete book[key];
+  }
+}
+
+/** Drop truces that have run out (keeps the save small). */
+export function expireTruces(state) {
+  if (!state.truces) return;
+  for (const key of Object.keys(state.truces)) if (state.day >= state.truces[key]) delete state.truces[key];
+}
+
+/**
+ * The one rule for hostilities. Never against an ally. Rebels and invaders can always be fought.
+ * Between two real states: not during the opening peace, not during a truce, and only in a declared
+ * war that is past its WAR_DELAY_DAYS (unless the game was created with warDeclaration: false).
+ */
 export function canAttack(state, a, b) {
-  return a !== b && !areAllied(state, a, b);
+  if (a === b || areAllied(state, a, b)) return false;
+  if (isPseudo(state, a) || isPseudo(state, b)) return true;
+  if (inGrace(state) || truceUntil(state, a, b)) return false;
+  if (!needsDeclaration(state)) return true;
+  const war = state.wars?.[keyOf(a, b)];
+  return !!war && state.day >= war.ready;
 }

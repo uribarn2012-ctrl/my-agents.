@@ -10,12 +10,18 @@
 //   proposeAlliance {to}
 //   respondAlliance {from, accept}                       the player's answer to a bot's offer
 //   breakAlliance   {to}
+//   declareWar      {to}                                 attacks become legal a few days later
+//   offerPeace      {to}                                 white peace; a bot answers at once, the player with respondPeace
+//   respondPeace    {from, accept}
 //   claimTitle      {titleId}
 //   callToArms      {targetProvinceId}                   tell allies which province you are going for
 import { raiseArmy, appointGeneral, ordersAttack, ordersMove, splitArmy, mergeArmies } from './military.js';
-import { proposeAlliance, breakAlliance, areAllied, canAttack, trust, ALLIANCE_TRUST_THRESHOLD } from './diplomacy.js';
+import {
+  proposeAlliance, breakAlliance, areAllied, canAttack, trust, ALLIANCE_TRUST_THRESHOLD,
+  declareWar, makePeace, atWar,
+} from './diplomacy.js';
 import { claimTitle, getTitle } from './titles.js';
-import { wouldAcceptAlliance } from './botDiplomacy.js';
+import { wouldAcceptAlliance, wouldAcceptPeace, OFFER_EXPIRY_DAYS } from './botDiplomacy.js';
 
 export const NEWS_CAP = 200; // oldest diplomacy news lines are dropped beyond this
 
@@ -30,8 +36,41 @@ function notebook(state) {
   c.calls = isObj(c.calls) ? c.calls : {};                   // stateId -> {provinceId, stateId, day}
   c.lastProposal = isObj(c.lastProposal) ? c.lastProposal : {}; // stateId -> day of its last offer
   c.allianceSince = isObj(c.allianceSince) ? c.allianceSince : {}; // "a|b" -> day
-  c.pending = Array.isArray(c.pending) ? c.pending : [];       // offers waiting for the player: {from, to, day}
+  c.lastPeaceOffer = isObj(c.lastPeaceOffer) ? c.lastPeaceOffer : {}; // stateId -> day of its last peace offer
+  c.pending = Array.isArray(c.pending) ? c.pending : [];       // offers waiting for the player: {kind, from, to, day}
   return c;
+}
+
+/** Offers the player did not answer within OFFER_EXPIRY_DAYS are withdrawn (the bot is then free to ask somebody else). */
+export function expireOffers(state) {
+  const pending = state.coordination?.pending;
+  if (!pending?.length) return;
+  state.coordination.pending = pending.filter(p => state.day - p.day < OFFER_EXPIRY_DAYS);
+}
+
+/** Put an offer on the player's desk. False if the same one is already waiting. */
+function queueOffer(state, kind, from, to) {
+  expireOffers(state);
+  const book = notebook(state);
+  if (book.pending.some(p => p.kind === kind && p.from === from && p.to === to)) return false;
+  book.pending.push({ kind, from, to, day: state.day });
+  return true;
+}
+
+/** Take an offer off the desk. True if it was there (and not expired). */
+function takeOffer(state, kind, from, to) {
+  expireOffers(state);
+  const book = notebook(state);
+  const i = book.pending.findIndex(p => p.kind === kind && p.from === from && p.to === to);
+  if (i < 0) return false;
+  book.pending.splice(i, 1);
+  return true;
+}
+
+function signPeace(state, a, b) {
+  if (!makePeace(state, a, b)) return false;
+  news(state, 'peace', a, `שלום: ${nameOf(state, a)} ו־${nameOf(state, b)} הפסיקו להילחם.`, { otherId: b });
+  return true;
 }
 
 function news(state, kind, stateId, textHe, extra = {}) {
@@ -115,22 +154,35 @@ function run(state, cmd, st) {
       const to = cmd.to;
       const other = typeof to === 'string' ? state.states[to] : null;
       if (!other || other.eliminated || other.pseudo || to === me || areAllied(state, me, to)) return false;
-      const book = notebook(state);
-      book.lastProposal[me] = state.day;
+      // The 30-day pause between offers starts only when an offer really went out (queued or signed);
+      // a refused command changes nothing at all.
+      let sent;
       if (to === state.options?.playerStateId) { // a human decides for himself: leave the offer on his desk
-        if (trust(state, to, me) < ALLIANCE_TRUST_THRESHOLD) return false;
-        if (book.pending.some(p => p.from === me && p.to === to)) return false;
-        book.pending.push({ from: me, to, day: state.day });
-        return true;
-      }
-      return wouldAcceptAlliance(state, to, me) && formAlliance(state, me, to);
+        sent = trust(state, to, me) >= ALLIANCE_TRUST_THRESHOLD && queueOffer(state, 'alliance', me, to);
+      } else sent = wouldAcceptAlliance(state, to, me) && formAlliance(state, me, to);
+      if (sent) notebook(state).lastProposal[me] = state.day;
+      return sent;
     }
     case 'respondAlliance': {
-      const book = notebook(state);
-      const i = book.pending.findIndex(p => p.from === cmd.from && p.to === me);
-      if (i < 0) return false;
-      book.pending.splice(i, 1);
+      if (typeof cmd.from !== 'string' || !takeOffer(state, 'alliance', cmd.from, me)) return false;
       return cmd.accept === true ? formAlliance(state, cmd.from, me) : true;
+    }
+    case 'declareWar': {
+      if (typeof cmd.to !== 'string' || !declareWar(state, me, cmd.to)) return false;
+      news(state, 'war', me, `מלחמה! ${nameOf(state, me)} נגד ${nameOf(state, cmd.to)}.`, { otherId: cmd.to });
+      return true;
+    }
+    case 'offerPeace': {
+      const to = cmd.to;
+      if (typeof to !== 'string' || !atWar(state, me, to)) return false;
+      const sent = to === state.options?.playerStateId ? queueOffer(state, 'peace', me, to)
+        : wouldAcceptPeace(state, to, me) && signPeace(state, me, to);
+      if (sent) notebook(state).lastPeaceOffer[me] = state.day;
+      return sent;
+    }
+    case 'respondPeace': {
+      if (typeof cmd.from !== 'string' || !takeOffer(state, 'peace', cmd.from, me)) return false;
+      return cmd.accept === true ? signPeace(state, cmd.from, me) : true;
     }
     case 'breakAlliance': {
       if (typeof cmd.to !== 'string' || !areAllied(state, me, cmd.to)) return false;

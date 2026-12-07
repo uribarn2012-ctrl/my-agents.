@@ -1,7 +1,7 @@
 import { traitMod } from './traits.js';
 import { raiseUnits } from './economy.js';
 import { titleMod } from './titles.js';
-import { canAttack, dissolveAlliances } from './diplomacy.js';
+import { canAttack, dissolveAlliances, recordConquest, endWarsOf } from './diplomacy.js';
 import units from '../../data/units.json' with { type: 'json' };
 
 // Tunable constants
@@ -11,10 +11,52 @@ export const MARCH_TERRAIN_DAYS = { mountains: 3, hills: 2, forest: 2, desert: 2
 export const BATTLE_VARIANCE = 0.05;      // +-5% random swing on each side
 export const LOSER_LOSS_FRACTION = 0.7;
 export const WINNER_LOSS_FRACTION = 0.5;  // scaled by loser/winner strength ratio
+// Province defence: every province has its own militia that an attacker must beat, then a siege before it falls.
+export const MILITIA_BASE = 3;            // militia (counted as infantry) of a plain province
+export const MILITIA_PER_DEV = 1;         // extra per development level above 1
+export const MILITIA_CAPITAL = 4;         // extra in a capital
+export const MILITIA_REGEN_DAYS = 10;     // a beaten militia gets one man back every this many days
+export const SIEGE_BASE_DAYS = 4;
+export const SIEGE_TERRAIN_DAYS = { mountains: 4, hills: 2 };
+export const SIEGE_CAPITAL_DAYS = 4;
+export const SIEGE_UNITS_PER_DAY = 2;     // every 2 siege engines cut the siege by a day
+export const SIEGE_MIN_DAYS = 1;
 
 const unitById = Object.fromEntries(units.map(u => [u.id, u]));
 const unitTotal = u => Object.values(u || {}).reduce((s, n) => s + n, 0);
 const sortedIds = o => Object.keys(o).sort();
+
+const defenceOn = state => state.options?.provinceDefence !== false;
+
+/** Full militia of a province. Rebel-held land has none (the band itself is the defence). */
+export function militiaMax(state, prov) {
+  if (!defenceOn(state) || !prov?.owner) return 0;
+  const owner = state.states[prov.owner];
+  if (!owner || owner.pseudo) return 0;
+  return MILITIA_BASE + MILITIA_PER_DEV * Math.max(0, (prov.development ?? 1) - 1) + (owner.capital === prov.id ? MILITIA_CAPITAL : 0);
+}
+
+/** Militia standing in the province right now (`prov.militia` is only stored while it is below full). */
+export function militiaOf(state, prov) {
+  const max = militiaMax(state, prov);
+  return prov.militia === undefined ? max : Math.max(0, Math.min(prov.militia, max));
+}
+
+/** How hard the militia fights against `attacker` (terrain, the owner's titles and the defender bonus all count). */
+export function militiaStrength(state, prov, attacker) {
+  const n = militiaOf(state, prov);
+  if (n <= 0) return 0;
+  return expectedStrength(state, { units: { infantry: n }, stateId: prov.owner, generalId: null }, attacker, prov.terrain, true);
+}
+
+/** Days an army must besiege the province after beating its defenders. Rebel mobs do not besiege. */
+export function siegeDays(state, army, prov) {
+  if (!defenceOn(state) || state.states[army.stateId]?.pseudo) return 0;
+  let d = SIEGE_BASE_DAYS + (SIEGE_TERRAIN_DAYS[prov.terrain] ?? 0);
+  if (prov.owner && state.states[prov.owner]?.capital === prov.id) d += SIEGE_CAPITAL_DAYS;
+  d -= Math.floor((army.units.siege || 0) / SIEGE_UNITS_PER_DAY);
+  return Math.max(SIEGE_MIN_DAYS, d);
+}
 
 export function provincesOwned(state, stateId) {
   return Object.values(state.provinces).filter(p => p.owner === stateId).length;
@@ -202,6 +244,34 @@ export function resolveBattle(state, a, b) {
   return { winner, lossesA, lossesB };
 }
 
+/** The attacker against the province's own militia. Returns true if the militia is beaten (or there is none). */
+function fightMilitia(state, army, prov) {
+  const n = militiaOf(state, prov);
+  if (n <= 0) return true;
+  const militia = { units: { infantry: n }, stateId: prov.owner, generalId: null };
+  const swing = () => 1 + (state.rng.next() * 2 - 1) * BATTLE_VARIANCE;
+  const sa = expectedStrength(state, army, militia, prov.terrain, false) * swing();
+  const sb = expectedStrength(state, militia, army, prov.terrain, true) * swing();
+  const won = sa > sb;
+  const [w, l] = won ? [sa, sb] : [sb, sa];
+  const ratio = w > 0 ? Math.min(1, l / w) : 1;
+  const winnerLoss = WINNER_LOSS_FRACTION * ratio * ratio;
+  applyLosses(state, army, won ? winnerLoss : LOSER_LOSS_FRACTION);
+  prov.militia = won ? 0 : Math.max(1, n - Math.round(n * winnerLoss));
+  return won;
+}
+
+function regrowMilitia(state) {
+  if (!defenceOn(state) || (state.day ?? 0) % MILITIA_REGEN_DAYS !== 0) return;
+  const besieged = new Set();
+  for (const a of Object.values(state.armies ?? {})) if (a.sieging) besieged.add(a.targetProvinceId);
+  for (const p of Object.values(state.provinces)) {
+    if (p.militia === undefined || besieged.has(p.id)) continue;
+    p.militia += 1;
+    if (p.militia >= militiaMax(state, p)) delete p.militia;
+  }
+}
+
 export function removeArmy(state, armyId) {
   const army = state.armies?.[armyId];
   if (!army) return;
@@ -216,12 +286,14 @@ export function captureProvince(state, provinceId, newOwner) {
   if (!prov) return;
   const old = prov.owner;
   prov.owner = newOwner;
+  if (defenceOn(state) && old !== newOwner) prov.militia = 0; // the new master has to raise his own
   if (!old || old === newOwner || !state.states[old]) return;
   const oldSt = state.states[old];
   if (provincesOwned(state, old) === 0) {
     oldSt.eliminated = true;
     oldSt.capital = null;
     dissolveAlliances(state, old);
+    endWarsOf(state, old);
     for (const id of Object.keys(state.armies ?? {})) if (state.armies[id].stateId === old) removeArmy(state, id);
     for (const t of Object.keys(oldSt.units)) oldSt.units[t] = 0;
     return;
@@ -235,9 +307,10 @@ export function captureProvince(state, provinceId, newOwner) {
   for (const army of Object.values(state.armies ?? {})) {
     if (army.stateId === old && army.provinceId === provinceId) {
       army.provinceId = oldSt.capital; army.targetProvinceId = null; army.daysLeft = 0;
-      delete army.route;
+      delete army.route; delete army.sieging;
     }
   }
+  recordConquest(state, newOwner, old); // a war that has cost the loser enough land ends here
 }
 
 function retreat(state, army) {
@@ -250,6 +323,7 @@ function retreat(state, army) {
 
 /** One day of movement and battles for all armies (stable id order). */
 export function advanceArmies(state) {
+  regrowMilitia(state);
   const armies = state.armies;
   if (!armies) return;
   for (const id of Object.keys(armies).sort()) {
@@ -261,6 +335,8 @@ export function advanceArmies(state) {
     const targetId = army.targetProvinceId;
     const target = state.provinces[targetId];
     army.targetProvinceId = null; army.daysLeft = 0;
+    const sieging = army.sieging === true; // the siege is over today (or was never begun)
+    delete army.sieging;
     if (!target) continue;
     if (target.owner === army.stateId) { arriveHome(state, army, targetId); continue; }
     delete army.route;
@@ -279,6 +355,13 @@ export function advanceArmies(state) {
     }
     if (unitTotal(army.units) === 0) { removeArmy(state, id); continue; }
     if (lost) continue; // beaten attacker stays on its own province
+    if (!sieging) {
+      const won = fightMilitia(state, army, target);
+      if (unitTotal(army.units) === 0) { removeArmy(state, id); continue; }
+      if (!won) continue;
+      const days = siegeDays(state, army, target);
+      if (days > 0) { army.sieging = true; army.targetProvinceId = targetId; army.daysLeft = days; continue; }
+    }
     army.provinceId = targetId;
     captureProvince(state, targetId, army.stateId);
   }

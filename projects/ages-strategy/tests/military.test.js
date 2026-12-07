@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, tick } from '../src/sim/state.js';
+import { createGame, tick, CLASSIC_RULES } from '../src/sim/state.js';
 import {
   raiseArmy, appointGeneral, ordersAttack, resolveBattle, captureProvince,
   provincesOwned, expectedStrength, advanceArmies,
@@ -21,7 +21,7 @@ function game(terrain = 'plains', seed = 1) {
       { id: 'cb', stateId: 'B', traits: [], birthYear: -90 },
       { id: 'tac', stateId: 'A', traits: ['tactician'], birthYear: -90 },
     ],
-  }, { seed, winPercent: 60, playerStateId: 'A' });
+  }, { ...CLASSIC_RULES, seed, winPercent: 60, playerStateId: 'A' });
 }
 const armyOf = (g, sid) => Object.values(g.armies).find(a => a.stateId === sid);
 

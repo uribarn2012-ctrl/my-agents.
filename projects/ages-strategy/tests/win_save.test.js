@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createGame, tick } from '../src/sim/state.js';
+import { createGame, tick, CLASSIC_RULES } from '../src/sim/state.js';
 import { raiseArmy, ordersAttack, captureProvince } from '../src/sim/military.js';
 import { proposeAlliance } from '../src/sim/diplomacy.js';
 import { TITLES, REGIONS, claimTitle, titleIsActive } from '../src/sim/titles.js';
@@ -22,7 +22,7 @@ function game({ aOwns = 3, winPercent = 40, player = 'A', seed = 1 } = {}) {
     })),
     states: ['A', 'B', 'C', 'D'].map(id => ({ id, name: `ממלכת ${id}`, gold: 5000, rulerId: `c${id}` })),
     characters: ['A', 'B', 'C', 'D'].map(id => ({ id: `c${id}`, stateId: id, traits: [], birthYear: -80 })),
-  }, { seed, winPercent, playerStateId: player });
+  }, { ...CLASSIC_RULES, seed, winPercent, playerStateId: player });
 }
 
 function realGame(seed = 4) {

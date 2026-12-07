@@ -5,595 +5,1020 @@
    "name": "הרפובליקה הרומית",
    "color": "#b22222",
    "capital": "roma",
-   "rulerId": "c_rome"
+   "rulerId": "c_rome",
+   "units": {
+    "infantry": 221,
+    "cavalry": 55,
+    "archers": 92
+   }
   },
   {
    "id": "massalia",
    "name": "מסליה (מסיליה)",
    "color": "#e9967a",
    "capital": "massilia",
-   "rulerId": "c_massalia"
+   "rulerId": "c_massalia",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "arverni",
    "name": "הארוורני",
    "color": "#2e8b57",
    "capital": "gergovia",
-   "rulerId": "c_arverni"
+   "rulerId": "c_arverni",
+   "units": {
+    "infantry": 15,
+    "cavalry": 4,
+    "archers": 6
+   }
   },
   {
    "id": "aedui",
    "name": "האדואי",
    "color": "#6aa84f",
    "capital": "bibracte",
-   "rulerId": "c_aedui"
+   "rulerId": "c_aedui",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "sequani",
    "name": "הססקואני",
    "color": "#93c47d",
    "capital": "vesontio",
-   "rulerId": "c_sequani"
+   "rulerId": "c_sequani",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "helvetii",
    "name": "ההלווטים",
    "color": "#a64d79",
    "capital": "aventicum",
-   "rulerId": "c_helvetii"
+   "rulerId": "c_helvetii",
+   "units": {
+    "infantry": 6,
+    "cavalry": 2,
+    "archers": 2
+   }
   },
   {
    "id": "belgae",
    "name": "הבלגים",
    "color": "#3d85c6",
    "capital": "samarobriva",
-   "rulerId": "c_belgae"
+   "rulerId": "c_belgae",
+   "units": {
+    "infantry": 15,
+    "cavalry": 4,
+    "archers": 6
+   }
   },
   {
    "id": "treveri",
    "name": "הטרוורי",
    "color": "#1c4587",
    "capital": "augusta_treverorum",
-   "rulerId": "c_treveri"
+   "rulerId": "c_treveri",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "veneti",
    "name": "ארמוריקה (הוונטי ושכניהם)",
    "color": "#45818e",
    "capital": "darioritum",
-   "rulerId": "c_veneti"
+   "rulerId": "c_veneti",
+   "units": {
+    "infantry": 16,
+    "cavalry": 4,
+    "archers": 7
+   }
   },
   {
    "id": "carnutes",
    "name": "הקרנוטים והסנונים",
    "color": "#b6d7a8",
    "capital": "cenabum",
-   "rulerId": "c_carnutes"
+   "rulerId": "c_carnutes",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "aquitani",
    "name": "האקוויטני",
    "color": "#f6b26b",
    "capital": "burdigala",
-   "rulerId": "c_aquitani"
+   "rulerId": "c_aquitani",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "pro_roman_gauls",
    "name": "שבטי גאליה ידידי רומא",
    "color": "#d98880",
    "capital": "durocortorum",
-   "rulerId": "c_pro_roman_gauls"
+   "rulerId": "c_pro_roman_gauls",
+   "units": {
+    "infantry": 6,
+    "cavalry": 2,
+    "archers": 2
+   }
   },
   {
    "id": "catuvellauni",
    "name": "הקטובלאוני",
    "color": "#7f6000",
    "capital": "verulamium",
-   "rulerId": "c_catuvellauni"
+   "rulerId": "c_catuvellauni",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "trinovantes",
    "name": "הטרינובנטים",
    "color": "#bf9000",
    "capital": "camulodunum",
-   "rulerId": "c_trinovantes"
+   "rulerId": "c_trinovantes",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "cantiaci",
    "name": "הקנטיאקי",
    "color": "#d5a642",
    "capital": "durovernum",
-   "rulerId": "c_cantiaci"
+   "rulerId": "c_cantiaci",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "atrebates",
    "name": "האטרבטים",
    "color": "#b45f06",
    "capital": "calleva",
-   "rulerId": "c_atrebates"
+   "rulerId": "c_atrebates",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "dumnonii",
    "name": "הדומנוני",
    "color": "#783f04",
    "capital": "isca_dumnoniorum",
-   "rulerId": "c_dumnonii"
+   "rulerId": "c_dumnonii",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "dobunni",
    "name": "הדובוני",
    "color": "#a0825a",
    "capital": "corinium",
-   "rulerId": "c_dobunni"
+   "rulerId": "c_dobunni",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "silures",
    "name": "הסילורים וצפון-ויילס",
    "color": "#5b3a29",
    "capital": "venta_silurum",
-   "rulerId": "c_silures"
+   "rulerId": "c_silures",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "iceni",
    "name": "האיקני",
    "color": "#c27ba0",
    "capital": "venta_icenorum",
-   "rulerId": "c_iceni"
+   "rulerId": "c_iceni",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "corieltauvi",
    "name": "הקוריאלטאובי",
    "color": "#8e7cc3",
    "capital": "ratae",
-   "rulerId": "c_corieltauvi"
+   "rulerId": "c_corieltauvi",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "brigantes",
    "name": "הבריגנטים",
    "color": "#674ea7",
    "capital": "eboracum",
-   "rulerId": "c_brigantes"
+   "rulerId": "c_brigantes",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "caledonii",
    "name": "הקלדוניים",
    "color": "#351c75",
    "capital": "trimontium",
-   "rulerId": "c_caledonii"
+   "rulerId": "c_caledonii",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "hibernia",
    "name": "שבטי אירלנד",
    "color": "#38761d",
    "capital": "tara",
-   "rulerId": "c_hibernia"
+   "rulerId": "c_hibernia",
+   "units": {
+    "infantry": 12,
+    "cavalry": 3,
+    "archers": 5
+   }
   },
   {
    "id": "suebi",
    "name": "הסואבים",
    "color": "#8b4513",
    "capital": "mogontiacum",
-   "rulerId": "c_suebi"
+   "rulerId": "c_suebi",
+   "units": {
+    "infantry": 16,
+    "cavalry": 4,
+    "archers": 7
+   }
   },
   {
    "id": "cherusci",
    "name": "שבטי צפון-מערב גרמניה (הצ'רוסקים)",
    "color": "#a0522d",
    "capital": "teutoburg",
-   "rulerId": "c_cherusci"
+   "rulerId": "c_cherusci",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "chatti",
    "name": "הכאטי",
    "color": "#cd853f",
    "capital": "fulda",
-   "rulerId": "c_chatti"
+   "rulerId": "c_chatti",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "ubii",
    "name": "האוביי ושבטי הריין",
    "color": "#deb887",
    "capital": "colonia_agrippina",
-   "rulerId": "c_ubii"
+   "rulerId": "c_ubii",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "boii",
    "name": "הבויים (בוהמיה ומורביה)",
    "color": "#d2691e",
    "capital": "boiohaemum",
-   "rulerId": "c_boii"
+   "rulerId": "c_boii",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "cimbri",
    "name": "הצימברים (יוטלנד והאיים)",
    "color": "#c0a080",
    "capital": "aalborg",
-   "rulerId": "c_cimbri"
+   "rulerId": "c_cimbri",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "lugii",
    "name": "הלוגיים (פולין)",
    "color": "#8d6e63",
    "capital": "wroclaw",
-   "rulerId": "c_lugii"
+   "rulerId": "c_lugii",
+   "units": {
+    "infantry": 6,
+    "cavalry": 2,
+    "archers": 2
+   }
   },
   {
    "id": "gutones",
    "name": "הגוטונים (חוף הבלטי)",
    "color": "#a1887f",
    "capital": "gdansk",
-   "rulerId": "c_gutones"
+   "rulerId": "c_gutones",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "baltic_tribes",
    "name": "שבטי הבלטים",
    "color": "#bcaaa4",
    "capital": "vilnius",
-   "rulerId": "c_baltic_tribes"
+   "rulerId": "c_baltic_tribes",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "finnic_tribes",
    "name": "השבטים הפיניים",
    "color": "#90a4ae",
    "capital": "tallinn",
-   "rulerId": "c_finnic_tribes"
+   "rulerId": "c_finnic_tribes",
+   "units": {
+    "infantry": 10,
+    "cavalry": 3,
+    "archers": 4
+   }
   },
   {
    "id": "forest_tribes",
    "name": "שבטי היער המזרחיים",
    "color": "#78909c",
    "capital": "kyiv",
-   "rulerId": "c_forest_tribes"
+   "rulerId": "c_forest_tribes",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "scandinavians",
    "name": "שבטי סקנדינביה",
    "color": "#607d8b",
    "capital": "stockholm",
-   "rulerId": "c_scandinavians"
+   "rulerId": "c_scandinavians",
+   "units": {
+    "infantry": 12,
+    "cavalry": 3,
+    "archers": 5
+   }
   },
   {
    "id": "raeti",
    "name": "הרטים והווינדליקים",
    "color": "#9e9d24",
    "capital": "augusta_vindelicorum",
-   "rulerId": "c_raeti"
+   "rulerId": "c_raeti",
+   "units": {
+    "infantry": 10,
+    "cavalry": 3,
+    "archers": 4
+   }
   },
   {
    "id": "noricum",
    "name": "נוריקום",
    "color": "#afb42b",
    "capital": "virunum",
-   "rulerId": "c_noricum"
+   "rulerId": "c_noricum",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "pannonians",
    "name": "הפנונים",
    "color": "#c0ca33",
    "capital": "siscia",
-   "rulerId": "c_pannonians"
+   "rulerId": "c_pannonians",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "illyrians",
    "name": "האיליריים",
    "color": "#ff8f00",
    "capital": "scodra",
-   "rulerId": "c_illyrians"
+   "rulerId": "c_illyrians",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "scordisci",
    "name": "הסקורדיסקים",
    "color": "#ffb300",
    "capital": "singidunum",
-   "rulerId": "c_scordisci"
+   "rulerId": "c_scordisci",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "thrace",
    "name": "תראקיה",
    "color": "#00897b",
    "capital": "seuthopolis",
-   "rulerId": "c_thrace"
+   "rulerId": "c_thrace",
+   "units": {
+    "infantry": 12,
+    "cavalry": 3,
+    "archers": 5
+   }
   },
   {
    "id": "dacia",
    "name": "דאקיה (בורביסטה)",
    "color": "#00695c",
    "capital": "sarmizegetusa",
-   "rulerId": "c_dacia"
+   "rulerId": "c_dacia",
+   "units": {
+    "infantry": 18,
+    "cavalry": 4,
+    "archers": 7
+   }
   },
   {
    "id": "scythians",
    "name": "הסקיתים",
    "color": "#f9a825",
    "capital": "crimea_scythian_neapolis",
-   "rulerId": "c_scythians"
+   "rulerId": "c_scythians",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "sarmatians",
    "name": "הסרמטים",
    "color": "#fdd835",
    "capital": "astrakhan",
-   "rulerId": "c_sarmatians"
+   "rulerId": "c_sarmatians",
+   "units": {
+    "infantry": 13,
+    "cavalry": 3,
+    "archers": 6
+   }
   },
   {
    "id": "bosporan_kingdom",
    "name": "ממלכת הבוספורוס",
    "color": "#ab47bc",
    "capital": "panticapaeum",
-   "rulerId": "c_bosporan_kingdom"
+   "rulerId": "c_bosporan_kingdom",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "dahae_massagetae",
    "name": "המסאגטים והדאהים",
    "color": "#ffd54f",
    "capital": "khwarazm",
-   "rulerId": "c_dahae_massagetae"
+   "rulerId": "c_dahae_massagetae",
+   "units": {
+    "infantry": 10,
+    "cavalry": 3,
+    "archers": 4
+   }
   },
   {
    "id": "greek_free_cities",
    "name": "ערי יוון החופשיות",
    "color": "#5c6bc0",
    "capital": "athens",
-   "rulerId": "c_greek_free_cities"
+   "rulerId": "c_greek_free_cities",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "rhodes",
    "name": "רודוס",
    "color": "#3949ab",
    "capital": "rhodes",
-   "rulerId": "c_rhodes"
+   "rulerId": "c_rhodes",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "galatia",
    "name": "גלטיה (דיוטרוס)",
    "color": "#8e24aa",
    "capital": "ancyra",
-   "rulerId": "c_galatia"
+   "rulerId": "c_galatia",
+   "units": {
+    "infantry": 6,
+    "cavalry": 2,
+    "archers": 2
+   }
   },
   {
    "id": "cappadocia",
    "name": "קפדוקיה",
    "color": "#d81b60",
    "capital": "mazaca",
-   "rulerId": "c_cappadocia"
+   "rulerId": "c_cappadocia",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "commagene",
    "name": "קומגנה",
    "color": "#f06292",
    "capital": "samosata",
-   "rulerId": "c_commagene"
+   "rulerId": "c_commagene",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "pontus",
    "name": "פונטוס וקולחיס",
    "color": "#6a1b9a",
    "capital": "sinope",
-   "rulerId": "c_pontus"
+   "rulerId": "c_pontus",
+   "units": {
+    "infantry": 15,
+    "cavalry": 4,
+    "archers": 6
+   }
   },
   {
    "id": "armenia",
    "name": "ארמניה",
    "color": "#e64a19",
    "capital": "artaxata",
-   "rulerId": "c_armenia"
+   "rulerId": "c_armenia",
+   "units": {
+    "infantry": 12,
+    "cavalry": 3,
+    "archers": 5
+   }
   },
   {
    "id": "iberia_kartli",
    "name": "איבריה הקווקזית (קרטלי)",
    "color": "#ff7043",
    "capital": "mtskheta",
-   "rulerId": "c_iberia_kartli"
+   "rulerId": "c_iberia_kartli",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "caucasian_albania",
    "name": "אלבניה הקווקזית",
    "color": "#ff8a65",
    "capital": "qabala",
-   "rulerId": "c_caucasian_albania"
+   "rulerId": "c_caucasian_albania",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "atropatene",
    "name": "אטרופטנה",
    "color": "#bf360c",
    "capital": "takht_e_soleyman",
-   "rulerId": "c_atropatene"
+   "rulerId": "c_atropatene",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "parthia",
    "name": "האימפריה הפרתית",
    "color": "#4a148c",
    "capital": "ctesiphon",
-   "rulerId": "c_parthia"
+   "rulerId": "c_parthia",
+   "units": {
+    "infantry": 38,
+    "cavalry": 9,
+    "archers": 16
+   }
   },
   {
    "id": "persis",
    "name": "פרסיס",
    "color": "#7b1fa2",
    "capital": "persepolis",
-   "rulerId": "c_persis"
+   "rulerId": "c_persis",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "elymais",
    "name": "אלימאיס",
    "color": "#9575cd",
    "capital": "susa",
-   "rulerId": "c_elymais"
+   "rulerId": "c_elymais",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "characene",
    "name": "כרקנה (מסנה)",
    "color": "#b39ddb",
    "capital": "charax_spasinou",
-   "rulerId": "c_characene"
+   "rulerId": "c_characene",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "adiabene",
    "name": "אדיאבנה",
    "color": "#7e57c2",
    "capital": "arbela",
-   "rulerId": "c_adiabene"
+   "rulerId": "c_adiabene",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   },
   {
    "id": "osrhoene",
    "name": "אוסרואנה (אדסה)",
    "color": "#ce93d8",
    "capital": "edessa",
-   "rulerId": "c_osrhoene"
+   "rulerId": "c_osrhoene",
+   "units": {
+    "infantry": 5,
+    "cavalry": 1,
+    "archers": 2
+   }
   },
   {
    "id": "judea",
    "name": "יהודה החשמונאית",
    "color": "#1565c0",
    "capital": "jerusalem",
-   "rulerId": "c_judea"
+   "rulerId": "c_judea",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "nabataea",
    "name": "הממלכה הנבטית",
    "color": "#ef6c00",
    "capital": "petra",
-   "rulerId": "c_nabataea"
+   "rulerId": "c_nabataea",
+   "units": {
+    "infantry": 10,
+    "cavalry": 3,
+    "archers": 4
+   }
   },
   {
    "id": "arab_tribes",
    "name": "שבטי ערב",
    "color": "#e0c068",
    "capital": "tadmor_palmyra",
-   "rulerId": "c_arab_tribes"
+   "rulerId": "c_arab_tribes",
+   "units": {
+    "infantry": 21,
+    "cavalry": 5,
+    "archers": 8
+   }
   },
   {
    "id": "saba",
    "name": "סבא וחצרמות (ערב הדרומית)",
    "color": "#c2a35a",
    "capital": "marib",
-   "rulerId": "c_saba"
+   "rulerId": "c_saba",
+   "units": {
+    "infantry": 10,
+    "cavalry": 3,
+    "archers": 4
+   }
   },
   {
    "id": "ptolemaic_egypt",
    "name": "מצרים התלמית",
    "color": "#f4d03f",
    "capital": "alexandria",
-   "rulerId": "c_ptolemaic_egypt"
+   "rulerId": "c_ptolemaic_egypt",
+   "units": {
+    "infantry": 23,
+    "cavalry": 6,
+    "archers": 10
+   }
   },
   {
    "id": "kush",
    "name": "ממלכת כוש (מרואה)",
    "color": "#212121",
    "capital": "meroe",
-   "rulerId": "c_kush"
+   "rulerId": "c_kush",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "libyan_tribes",
    "name": "שבטי לוב",
    "color": "#d7ccc8",
    "capital": "augila",
-   "rulerId": "c_libyan_tribes"
+   "rulerId": "c_libyan_tribes",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "garamantes",
    "name": "הגרמנטים",
    "color": "#bcaaa4",
    "capital": "garama",
-   "rulerId": "c_garamantes"
+   "rulerId": "c_garamantes",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "gaetuli",
    "name": "הגטולים",
    "color": "#a1887f",
    "capital": "sijilmasa",
-   "rulerId": "c_gaetuli"
+   "rulerId": "c_gaetuli",
+   "units": {
+    "infantry": 10,
+    "cavalry": 3,
+    "archers": 4
+   }
   },
   {
    "id": "numidia",
    "name": "נומידיה",
    "color": "#00acc1",
    "capital": "cirta",
-   "rulerId": "c_numidia"
+   "rulerId": "c_numidia",
+   "units": {
+    "infantry": 13,
+    "cavalry": 3,
+    "archers": 6
+   }
   },
   {
    "id": "mauretania",
    "name": "מאורטניה",
    "color": "#26c6da",
    "capital": "iol_caesarea",
-   "rulerId": "c_mauretania"
+   "rulerId": "c_mauretania",
+   "units": {
+    "infantry": 18,
+    "cavalry": 4,
+    "archers": 7
+   }
   },
   {
    "id": "lusitani",
    "name": "הלוזיטנים",
    "color": "#558b2f",
    "capital": "conimbriga",
-   "rulerId": "c_lusitani"
+   "rulerId": "c_lusitani",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "celtiberi",
    "name": "הקלטיברים",
    "color": "#9ccc65",
    "capital": "numantia",
-   "rulerId": "c_celtiberi"
+   "rulerId": "c_celtiberi",
+   "units": {
+    "infantry": 10,
+    "cavalry": 3,
+    "archers": 4
+   }
   },
   {
    "id": "cantabri",
    "name": "הקנטברים, האסטורים והגלאצים",
    "color": "#33691e",
    "capital": "asturica",
-   "rulerId": "c_cantabri"
+   "rulerId": "c_cantabri",
+   "units": {
+    "infantry": 15,
+    "cavalry": 4,
+    "archers": 6
+   }
   },
   {
    "id": "saka_sistan",
    "name": "הסאקים (סיסטן)",
    "color": "#00838f",
    "capital": "zaranj",
-   "rulerId": "c_saka_sistan"
+   "rulerId": "c_saka_sistan",
+   "units": {
+    "infantry": 9,
+    "cavalry": 2,
+    "archers": 4
+   }
   },
   {
    "id": "indo_scythians",
    "name": "ההודו-סקיתים",
    "color": "#0097a7",
    "capital": "taxila",
-   "rulerId": "c_indo_scythians"
+   "rulerId": "c_indo_scythians",
+   "units": {
+    "infantry": 13,
+    "cavalry": 3,
+    "archers": 6
+   }
   },
   {
    "id": "indo_greek",
    "name": "הממלכות ההודו-יווניות",
    "color": "#3f51b5",
    "capital": "sagala",
-   "rulerId": "c_indo_greek"
+   "rulerId": "c_indo_greek",
+   "units": {
+    "infantry": 8,
+    "cavalry": 2,
+    "archers": 3
+   }
   },
   {
    "id": "yuezhi",
    "name": "היואז'י (בקטריה)",
    "color": "#2e7d32",
    "capital": "bactra",
-   "rulerId": "c_yuezhi"
+   "rulerId": "c_yuezhi",
+   "units": {
+    "infantry": 10,
+    "cavalry": 3,
+    "archers": 4
+   }
   },
   {
    "id": "kangju",
    "name": "קנג'ו ודאיואן (סוגדיאנה)",
    "color": "#66bb6a",
    "capital": "samarkand",
-   "rulerId": "c_kangju"
+   "rulerId": "c_kangju",
+   "units": {
+    "infantry": 12,
+    "cavalry": 3,
+    "archers": 5
+   }
   },
   {
    "id": "indian_republics",
    "name": "הרפובליקות והממלכות של צפון הודו",
    "color": "#ec407a",
    "capital": "mathura",
-   "rulerId": "c_indian_republics"
+   "rulerId": "c_indian_republics",
+   "units": {
+    "infantry": 21,
+    "cavalry": 5,
+    "archers": 8
+   }
   },
   {
    "id": "kanva",
    "name": "שושלת קאנווה",
    "color": "#c2185b",
    "capital": "vidisha",
-   "rulerId": "c_kanva"
+   "rulerId": "c_kanva",
+   "units": {
+    "infantry": 6,
+    "cavalry": 2,
+    "archers": 2
+   }
   },
   {
    "id": "satavahana",
    "name": "הסטבהאנה",
    "color": "#880e4f",
    "capital": "nagpur",
-   "rulerId": "c_satavahana"
+   "rulerId": "c_satavahana",
+   "units": {
+    "infantry": 3,
+    "cavalry": 1,
+    "archers": 1
+   }
   }
  ],
  "characters": [

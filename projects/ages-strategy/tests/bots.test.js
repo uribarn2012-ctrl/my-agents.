@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { createGame, tick } from '../src/sim/state.js';
+import { createGame, tick, CLASSIC_RULES } from '../src/sim/state.js';
 import { botCommands, runBots, difficultyOf, DIFFICULTY } from '../src/sim/bots.js';
 import { applyCommand } from '../src/sim/commands.js';
-import { wouldAcceptAlliance } from '../src/sim/botDiplomacy.js';
-import { ordersMove, splitArmy, advanceArmies } from '../src/sim/military.js';
-import { areAllied, proposeAlliance, isTraitor } from '../src/sim/diplomacy.js';
+import { wouldAcceptAlliance, wouldAcceptPeace, OFFER_EXPIRY_DAYS, PEACE_MIN_WAR_DAYS } from '../src/sim/botDiplomacy.js';
+import { ordersMove, splitArmy, advanceArmies, captureProvince, militiaMax, militiaOf, siegeDays,
+  MILITIA_REGEN_DAYS } from '../src/sim/military.js';
+import { areAllied, proposeAlliance, isTraitor, canAttack, atWar, truceUntil, inGrace,
+  GRACE_DAYS, WAR_DELAY_DAYS, TRUCE_DAYS } from '../src/sim/diplomacy.js';
 import { TITLES, REGIONS } from '../src/sim/titles.js';
 import { serialize, deserialize } from '../src/sim/save.js';
 import { computeIncome } from '../src/sim/economy.js';
@@ -19,9 +21,10 @@ const total = u => Object.values(u || {}).reduce((s, n) => s + n, 0);
 /**
  * A small world. `layout`: {provinceId: [owner, [land neighbours], terrain?]} (links are made two-way).
  * Every state starts with no gold unless `gold` says otherwise, so a test sees army orders only.
+ * Classic rules (no opening peace, no declared wars, no militia) unless `rules: {}` asks for the full game.
  */
 const always = v => ({ next: () => v, int: a => a, pick: a => a[0] });
-function world(layout, { gold = {}, seed = 1, player = null, traits = {}, difficulty, dice = false } = {}) {
+function world(layout, { gold = {}, seed = 1, player = null, traits = {}, difficulty, dice = false, rules = CLASSIC_RULES } = {}) {
   const links = {};
   for (const [id, [, ns]] of Object.entries(layout)) for (const n of ns) { (links[id] ??= new Set()).add(n); (links[n] ??= new Set()).add(id); }
   const owners = [...new Set(Object.values(layout).map(v => v[0]))];
@@ -31,7 +34,7 @@ function world(layout, { gold = {}, seed = 1, player = null, traits = {}, diffic
     })),
     states: owners.map(id => ({ id, name: `ממלכת ${id}`, gold: gold[id] ?? 0, rulerId: `c${id}` })),
     characters: owners.map(id => ({ id: `c${id}`, stateId: id, traits: traits[id] ?? [], birthYear: -80 })),
-  }, { seed, winPercent: 101, playerStateId: player, ...(difficulty ? { botDifficulty: difficulty } : {}) });
+  }, { ...rules, seed, winPercent: 101, playerStateId: player, ...(difficulty ? { botDifficulty: difficulty } : {}) });
   // Unless a test asks for real dice, the dice never say "blunder": a decision test must not depend on luck.
   if (!dice) g.rng = always(0.99);
   return g;
@@ -548,7 +551,7 @@ test('an offer to the player waits for his answer; the bot does not nag', () => 
   assert.equal(offer.to, 'B');
   assert.equal(applyCommand(g, offer), true);
   assert.equal(areAllied(g, 'A', 'B'), false, 'not signed until the player says yes');
-  assert.deepEqual(g.coordination.pending, [{ from: 'A', to: 'B', day: 0 }]);
+  assert.deepEqual(g.coordination.pending, [{ kind: 'alliance', from: 'A', to: 'B', day: 0 }]);
   assert.equal(applyCommand(g, offer), false, 'no duplicate offer');
   assert.equal(botCommands(g, 'A', 'normal').some(c => c.type === 'proposeAlliance'), false);
   assert.equal(applyCommand(g, { type: 'respondAlliance', stateId: 'B', from: 'A', accept: true }), true);
@@ -638,23 +641,278 @@ test('bots never send a command that is refused (300 days, small world, all thre
   }
 });
 
+// ---------------------------------------------------------------- the full rules: militia, sieges, declared wars, truces
+
+const FULL = {};                                              // every rule on, as in a real game
+const DEFENCE_ONLY = { graceDays: 0, warDeclaration: false }; // militia and sieges, no paperwork
+const days = (g, n) => { for (let i = 0; i < n; i++) { g.day += 1; advanceArmies(g); } };
+
+test('one soldier never takes a province: the militia must be beaten, then the place besieged; militia grows back', () => {
+  const g = world({ a0: ['A', ['b1']], b0: ['B', ['b1']], b1: ['B', []] }, { rules: DEFENCE_ONLY, dice: true });
+  assert.equal(militiaMax(g, g.provinces.b1), 3);
+  assert.equal(militiaMax(g, g.provinces.b0), 7, 'the capital has more');
+  const scout = place(g, 'A', 'a0', { infantry: 1 });
+  assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: scout, targetProvinceId: 'b1' }), true);
+  days(g, 30);
+  assert.equal(g.provinces.b1.owner, 'B', 'an empty province is not free land');
+  assert.ok(!g.armies[scout] || total(g.armies[scout].units) === 0 || g.armies[scout].provinceId === 'a0');
+
+  const host = place(g, 'A', 'a0', { infantry: 20 });
+  assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: host, targetProvinceId: 'b1' }), true);
+  let siegeBegan = null, fell = null;
+  for (let i = 0; i < 40 && fell === null; i++) {
+    days(g, 1);
+    if (siegeBegan === null && g.armies[host].sieging) {
+      siegeBegan = g.day;
+      assert.equal(g.provinces.b1.owner, 'B', 'beating the militia is not yet taking the province');
+      assert.equal(g.provinces.b1.militia, 0);
+    }
+    if (g.provinces.b1.owner === 'A') fell = g.day;
+  }
+  assert.ok(siegeBegan !== null && fell !== null, 'the big army gets in');
+  assert.equal(fell - siegeBegan, siegeDays(g, { stateId: 'A', units: { infantry: 20 } }, { id: 'x', owner: 'B', terrain: 'plains' }));
+  assert.ok(total(g.armies[host].units) < 20, 'the militia took some of them with it');
+  assert.equal(militiaOf(g, g.provinces.b1), 0, 'a freshly taken province has no militia yet');
+  days(g, MILITIA_REGEN_DAYS * 2);
+  const half = militiaOf(g, g.provinces.b1);
+  assert.ok(half > 0 && half < 3, `militia is growing back (${half})`);
+  days(g, MILITIA_REGEN_DAYS * 3);
+  assert.equal(militiaOf(g, g.provinces.b1), 3);
+  assert.equal(g.provinces.b1.militia, undefined, 'full again: nothing extra kept in the save');
+  assert.doesNotThrow(() => deserialize(serialize(g)));
+});
+
+test('sieges: longer for mountains and capitals, shorter with siege engines, never under a day; rebels do not besiege', () => {
+  const g = world({ a0: ['A', ['b0']], b0: ['B', ['b1', 'b2']], b1: ['B', []], b2: ['B', [], 'mountains'], r0: ['rebels', ['b1']] }, { rules: DEFENCE_ONLY });
+  g.states.rebels.pseudo = true;
+  const inf = { stateId: 'A', units: { infantry: 10 } };
+  const plain = siegeDays(g, inf, g.provinces.b1);
+  assert.ok(plain >= 2);
+  assert.ok(siegeDays(g, inf, g.provinces.b2) > plain, 'mountains');
+  assert.ok(siegeDays(g, inf, g.provinces.b0) > plain, 'capital');
+  assert.ok(siegeDays(g, { stateId: 'A', units: { infantry: 10, siege: 4 } }, g.provinces.b1) < plain, 'siege engines');
+  assert.equal(siegeDays(g, { stateId: 'A', units: { siege: 400 } }, g.provinces.b1), 1);
+  assert.equal(siegeDays(g, { stateId: 'rebels', units: { infantry: 10 } }, g.provinces.b1), 0);
+  assert.equal(militiaMax(g, g.provinces.r0), 0, 'rebel land has no militia');
+  g.provinces.b1.development = 6;
+  assert.equal(militiaMax(g, g.provinces.b1), 8, 'a rich province has more men to call up');
+  assert.equal(siegeDays({ ...g, options: { ...g.options, provinceDefence: false } }, inf, g.provinces.b0), 0);
+});
+
+test('every state starts with an army in its capital, sized to its land', () => {
+  const g = realGame(1);
+  const land = {};
+  for (const p of Object.values(g.provinces)) land[p.owner] = (land[p.owner] || 0) + 1;
+  for (const s of Object.values(g.states)) {
+    if (s.pseudo || !land[s.id]) continue;
+    const mine = Object.values(g.armies).filter(a => a.stateId === s.id);
+    assert.equal(mine.length, 1, `${s.id} has one army`);
+    assert.equal(mine[0].provinceId, s.capital, `${s.id}: in the capital`);
+    const n = total(mine[0].units);
+    assert.equal(n, total(s.units), `${s.id}: the army is what the books say`);
+    assert.ok(n >= 3 && n <= 5 + 4 * land[s.id], `${s.id}: ${n} soldiers for ${land[s.id]} provinces`);
+  }
+  assert.ok(total(g.states.rome.units) > 5 * total(g.states.numidia.units));
+});
+
+test('the opening peace: nobody attacks or declares war before day 180, except on rebels', () => {
+  const g = world({ a0: ['A', ['b0', 'r0']], b0: ['B', []], r0: ['rebels', []] }, { rules: FULL });
+  g.states.rebels.pseudo = true;
+  const army = place(g, 'A', 'a0', { infantry: 30 });
+  assert.equal(inGrace(g), true);
+  assert.equal(canAttack(g, 'A', 'B'), false);
+  assert.equal(canAttack(g, 'A', 'rebels'), true);
+  const before = serialize(g);
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), false);
+  assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0' }), false);
+  assert.equal(serialize(g), before, 'refused commands change nothing');
+  for (const d of ['easy', 'normal', 'hard']) {
+    const cmds = botCommands(g, 'A', d);
+    assert.ok(!cmds.some(c => c.type === 'declareWar' || (c.type === 'attack' && c.targetProvinceId === 'b0')), `${d} keeps the peace`);
+  }
+  g.day = GRACE_DAYS - 1;
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), false);
+  g.day = GRACE_DAYS;
+  assert.equal(inGrace(g), false);
+  assert.equal(canAttack(g, 'A', 'B'), false, 'still no war');
+});
+
+test('war must be declared, and the first blow waits a few days', () => {
+  const g = world({ a0: ['A', ['b0']], b0: ['B', []] }, { rules: FULL });
+  g.day = GRACE_DAYS;
+  const army = place(g, 'A', 'a0', { infantry: 30 });
+  assert.equal(atWar(g, 'A', 'B'), false);
+  assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0' }), false, 'no war, no attack');
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), true);
+  assert.equal(atWar(g, 'A', 'B'), true);
+  assert.equal(atWar(g, 'B', 'A'), true);
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'B', to: 'A' }), false, 'already at war');
+  assert.equal(g.news.at(-1).kind, 'war');
+  assert.equal(canAttack(g, 'A', 'B'), false);
+  assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0' }), false, 'the herald has not arrived yet');
+  g.day += WAR_DELAY_DAYS;
+  assert.equal(canAttack(g, 'A', 'B'), true);
+  assert.equal(canAttack(g, 'B', 'A'), true, 'the defender may strike back');
+  assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: army, targetProvinceId: 'b0' }), true);
+  assert.equal(JSON.parse(JSON.stringify(g.wars))['A|B'].by, 'A');
+});
+
+test('a bot declares war on the neighbour it can beat, waits out the delay, then attacks', () => {
+  for (const difficulty of ['normal', 'hard']) {
+    const g = world({ a0: ['A', ['b0', 'c0']], b0: ['B', []], c0: ['C', []] }, { rules: FULL });
+    g.day = GRACE_DAYS;
+    place(g, 'A', 'a0', { infantry: 40 });
+    place(g, 'B', 'b0', { infantry: 30 });
+    place(g, 'C', 'c0', { infantry: 2 });
+    const cmds = botCommands(g, 'A', difficulty);
+    assert.deepEqual(cmds.filter(c => c.type === 'declareWar').map(c => c.to), ['C'], `${difficulty}: the weak one`);
+    assert.deepEqual(attacks(cmds), [], `${difficulty}: no attack before the war is on`);
+    for (const c of cmds) assert.equal(applyCommand(g, c), true);
+    assert.deepEqual(attacks(botCommands(g, 'A', difficulty)), []);
+    g.day += WAR_DELAY_DAYS;
+    assert.deepEqual(targets(botCommands(g, 'A', difficulty)), ['c0'], `${difficulty}: now it marches`);
+  }
+});
+
+test('peace: a truce follows, a bot agrees when it is not winning, and losing a third of the land ends the war', () => {
+  const layout = { a0: ['A', ['b0']], b0: ['B', ['b1']], b1: ['B', ['b2']], b2: ['B', []] };
+  const g = world(layout, { rules: FULL, dice: true });
+  g.day = GRACE_DAYS;
+  place(g, 'A', 'a0', { infantry: 30 });
+  assert.equal(applyCommand(g, { type: 'offerPeace', stateId: 'B', to: 'A' }), false, 'no war to end');
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), true);
+  assert.equal(wouldAcceptPeace(g, 'A', 'B'), false, 'too early');
+  g.day += PEACE_MIN_WAR_DAYS;
+  assert.equal(wouldAcceptPeace(g, 'A', 'B'), false, 'the stronger side wants to go on');
+  assert.equal(applyCommand(g, { type: 'offerPeace', stateId: 'B', to: 'A' }), false);
+  assert.equal(g.coordination?.lastPeaceOffer?.B, undefined, 'a refused offer starts no waiting time');
+  assert.equal(wouldAcceptPeace(g, 'B', 'A'), true, 'the weaker side is glad to stop');
+  assert.equal(applyCommand(g, { type: 'offerPeace', stateId: 'A', to: 'B' }), true);
+  assert.equal(atWar(g, 'A', 'B'), false);
+  assert.equal(truceUntil(g, 'A', 'B'), g.day + TRUCE_DAYS);
+  assert.equal(truceUntil(g, 'B', 'A'), g.day + TRUCE_DAYS);
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), false, 'a truce holds');
+  assert.equal(canAttack(g, 'A', 'B'), false);
+  assert.ok(!botCommands(g, 'A', 'hard').some(c => c.type === 'declareWar'), 'bots respect it too');
+  const saved = deserialize(serialize(g));
+  assert.equal(truceUntil(saved, 'A', 'B'), g.day + TRUCE_DAYS, 'the truce is in the save');
+  g.day += TRUCE_DAYS;
+  assert.equal(truceUntil(g, 'A', 'B'), 0);
+  // second war: B had 3 provinces, so losing 2 of them (more than a third) ends it by itself
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), true);
+  captureProvince(g, 'b0', 'A');
+  assert.equal(atWar(g, 'A', 'B'), true);
+  captureProvince(g, 'b1', 'A');
+  assert.equal(atWar(g, 'A', 'B'), false, 'enough land lost: the war is over');
+  assert.equal(truceUntil(g, 'A', 'B'), g.day + TRUCE_DAYS);
+  assert.equal(g.provinces.b2.owner, 'B', 'the loser lives on');
+});
+
+test('a losing bot asks for peace; an offer to the player waits on his desk', () => {
+  const layout = { a0: ['A', ['b0']], a1: ['A', ['a0']], b0: ['B', []] };
+  const g = world(layout, { rules: FULL, player: 'A' });
+  g.day = GRACE_DAYS;
+  place(g, 'A', 'a0', { infantry: 40 });
+  place(g, 'B', 'b0', { infantry: 5 });
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), true);
+  g.day += PEACE_MIN_WAR_DAYS;
+  const offer = botCommands(g, 'B', 'normal').find(c => c.type === 'offerPeace');
+  assert.deepEqual(offer, { type: 'offerPeace', stateId: 'B', to: 'A' });
+  assert.equal(applyCommand(g, offer), true);
+  assert.equal(atWar(g, 'A', 'B'), true, 'the player has not answered');
+  assert.deepEqual(g.coordination.pending, [{ kind: 'peace', from: 'B', to: 'A', day: g.day }]);
+  assert.ok(!botCommands(g, 'B', 'normal').some(c => c.type === 'offerPeace'), 'no nagging');
+  assert.equal(applyCommand(g, { type: 'respondPeace', stateId: 'A', from: 'B', accept: true }), true);
+  assert.equal(atWar(g, 'A', 'B'), false);
+  assert.ok(truceUntil(g, 'A', 'B') > g.day);
+  assert.equal(applyCommand(g, { type: 'respondPeace', stateId: 'A', from: 'B', accept: true }), false, 'nothing left to answer');
+});
+
+test('an unanswered offer to the player is withdrawn after 30 days and the bot may ask again', () => {
+  const layout = { a0: ['A', ['b0', 'g0']], b0: ['B', ['g1']] };
+  for (let i = 0; i < 8; i++) layout[`g${i}`] = ['G', i ? [`g${i - 1}`] : []];
+  const g = world(layout, { player: 'B' });
+  const offer = botCommands(g, 'A', 'normal').find(c => c.type === 'proposeAlliance');
+  assert.equal(applyCommand(g, offer), true);
+  assert.equal(g.coordination.lastProposal.A, 0, 'the waiting time starts when the offer goes out');
+  g.day = OFFER_EXPIRY_DAYS - 1;
+  runBots(g);
+  assert.equal(g.coordination.pending.length, 1, 'still on the desk');
+  g.day = OFFER_EXPIRY_DAYS;
+  runBots(g);
+  assert.ok(!g.coordination.pending.some(p => p.day === 0), 'the old offer is gone');
+  assert.equal(applyCommand(g, { type: 'respondAlliance', stateId: 'B', from: 'A', accept: true }) && g.coordination.pending.length === 0
+    && g.coordination.lastProposal.A === 0, false, 'an expired offer cannot be accepted');
+  // a refused proposal starts no waiting time
+  const h = world({ a0: ['A', ['b0']], b0: ['B', []] });
+  h.states.B.leaderless = 50; // nobody there to sign
+  assert.equal(applyCommand(h, { type: 'proposeAlliance', stateId: 'A', to: 'B' }), false);
+  assert.equal(h.coordination?.lastProposal?.A, undefined);
+});
+
+test('militia counts when a bot weighs a target: an undefended province is no longer a free lunch', () => {
+  const layout = { a0: ['A', ['b0']], b0: ['B', []] };
+  const open = world(layout);                                 // classic rules: empty means free
+  place(open, 'A', 'a0', { infantry: 6 });
+  assert.deepEqual(targets(botCommands(open, 'A', 'hard')), ['b0']);
+  const held = world(layout, { rules: DEFENCE_ONLY });        // 7 militia behind the walls of a capital
+  place(held, 'A', 'a0', { infantry: 6 });
+  assert.deepEqual(targets(botCommands(held, 'A', 'hard')), [], 'six men do not storm a defended capital');
+  const strong = world(layout, { rules: DEFENCE_ONLY });
+  place(strong, 'A', 'a0', { infantry: 30 });
+  assert.deepEqual(targets(botCommands(strong, 'A', 'hard')), ['b0']);
+});
+
+test('an empty throne: the realm still intercepts and guards, it only starts nothing', () => {
+  // the rebel-band scene again, this time with nobody on the throne
+  const g = world({ a0: ['A', ['a1', 'b0']], a1: ['A', []], b0: ['B', []] });
+  place(g, 'A', 'a0', { infantry: 20 });
+  const band = place(g, 'B', 'b0', { infantry: 4 });
+  g.states.A.leaderless = 100;
+  for (const difficulty of ['normal', 'hard']) {
+    const idle = botCommands(g, 'A', difficulty);
+    assert.deepEqual(attacks(idle), [], `${difficulty}: no attack of choice`);
+    assert.ok(!idle.some(c => ['declareWar', 'proposeAlliance', 'breakAlliance', 'offerPeace'].includes(c.type)));
+  }
+  ordersMove(g, band, 'a1', []);                               // the enemy marches on an empty province of ours
+  g.armies[band].targetProvinceId = 'a0'; g.armies[band].daysLeft = 9;
+  const cmds = botCommands(g, 'A', 'hard');
+  assert.ok(cmds.every(c => applyCommand(g, c)), 'whatever it orders is legal');
+  g.states.A.leaderless = 0;
+});
+
 // ---------------------------------------------------------------- the real map
 
 test('real map, every state a bot: three years without a crash or a NaN; deterministic; save/load mid-game', () => {
   const g = realGame(11);
-  let twin = realGame(11), copy = null, copyUntil = -1;
+  let twin = realGame(11), copy = null, copyFrom = -1, copyUntil = -1;
+  const seen = { wars: false, truces: false, sieges: false, militia: false };
   for (let d = 0; d < 3 * 365; d++) {
     tick(g);
     if (g.day <= 200) {
       tick(twin);
       if (g.day === 200) assert.equal(serialize(twin), serialize(g), 'same seed, same world after 200 days');
     }
-    if (g.day === 400) { copy = deserialize(serialize(g)); copyUntil = 500; }
+    const wars = Object.keys(g.wars ?? {}).length, truces = Object.keys(g.truces ?? {}).length;
+    const sieges = Object.values(g.armies).filter(a => a.sieging).length;
+    const worn = Object.values(g.provinces).filter(p => p.militia !== undefined).length;
+    if (g.day < GRACE_DAYS) assert.equal(wars + sieges, 0, 'the opening peace holds on the real map');
+    seen.wars ||= wars > 0; seen.truces ||= truces > 0; seen.sieges ||= sieges > 0; seen.militia ||= worn > 0;
+    // save in the middle of the action: a war, a truce, a siege and a worn-down militia all in the file
+    if (copyUntil < 0 && g.day >= 400 && wars && truces && sieges && worn) {
+      const text = serialize(g);
+      const inside = JSON.parse(text).state;
+      assert.ok(Object.keys(inside.wars).length && Object.keys(inside.truces).length);
+      assert.ok(Object.values(inside.armies).some(a => a.sieging === true) && Object.values(inside.provinces).some(p => p.militia !== undefined));
+      copy = deserialize(text); copyFrom = g.day; copyUntil = g.day + 100;
+    }
     if (copy && g.day <= copyUntil) {
-      if (g.day > 400) tick(copy);
+      if (g.day > copyFrom) tick(copy);
       if (g.day === copyUntil) { assert.equal(serialize(copy), serialize(g), 'a loaded game plays on identically for 100 days'); copy = null; }
     }
   }
+  assert.deepEqual(seen, { wars: true, truces: true, sieges: true, militia: true });
+  assert.ok(copyUntil > 0, 'the mid-war save was taken');
   twin = null;
   const owned = {};
   for (const p of Object.values(g.provinces)) {
@@ -677,26 +935,39 @@ test('real map, every state a bot: three years without a crash or a NaN; determi
     }
     if (s.eliminated) assert.equal(owned[s.id], undefined);
   }
-  assert.ok(g.stats.attack > 100 && g.stats.raiseArmy > 100 && g.stats.proposeAlliance > 0, JSON.stringify(g.stats));
+  assert.ok(g.stats.attack > 100 && g.stats.raiseArmy > 100 && g.stats.proposeAlliance > 0 && g.stats.declareWar > 10 && g.stats.offerPeace > 0, JSON.stringify(g.stats));
   assert.doesNotThrow(() => JSON.parse(serialize(g)));
 });
 
-// The headline. One mid-sized state (Numidia, 8 provinces at the start) plays 20 three-year games on
-// the real map twice: once run by a hard bot, once by an easy bot; everybody else is normal. "Hard is
-// harder" must show in the result: more provinces at the end in at least 14 of the 20.
-// 40 full games are a lot of work, so they run in parallel threads (tools/duel_worker.mjs).
-test('difficulty is real: in 20 three-year games on the real map a hard bot ends with more provinces than an easy bot at least 14 times', async () => {
-  const subject = 'numidia';
-  const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
-  const threads = Math.max(1, Math.min(8, availableParallelism() - 1, seeds.length));
-  const jobs = Array.from({ length: threads }, (_, t) => seeds.filter((_, i) => i % threads === t));
-  const results = (await Promise.all(jobs.map(part => new Promise((resolve, reject) => {
-    const w = new Worker(new URL('../tools/duel_worker.mjs', import.meta.url), { workerData: { subject, seeds: part, days: 3 * 365 } });
+// The headline. Three states play seven three-year games each on the real map, twice: once run by a
+// hard bot and once by an easy bot, everybody else normal. Two of the three (the Arverni in the middle
+// of Gaul, Thrace in the Balkans) sit right on Rome's border; Parthia is a big power far to the east.
+// BOTH bots think every 2 days here (botThinkDays), so the gap is skill - whom to fight, with what,
+// when to stop - and not the easy bot's slow clock. "Hard is harder" must show for every one of them:
+// more provinces at the end in at least 5 of its 7 games, 17 of the 21 overall, and on average at
+// least half as much land again. 42 full games run in parallel threads (tools/duel_worker.mjs).
+test('difficulty is real: at the same think clock a hard bot out-plays an easy bot in three different seats, two of them on Rome\'s border', async () => {
+  const subjects = ['arverni', 'thrace', 'parthia'];
+  const all = subjects.flatMap(subject => Array.from({ length: 7 }, (_, i) => ({ subject, seed: i + 1 })));
+  const threads = Math.max(1, Math.min(8, availableParallelism() - 1, all.length));
+  const parts = Array.from({ length: threads }, (_, t) => all.filter((_, i) => i % threads === t));
+  const results = (await Promise.all(parts.map(jobs => new Promise((resolve, reject) => {
+    const w = new Worker(new URL('../tools/duel_worker.mjs', import.meta.url), { workerData: { jobs, days: 3 * 365, sameClock: true } });
     w.once('message', resolve);
     w.once('error', reject);
-  })))).flat().sort((a, b) => a.seed - b.seed);
-  assert.equal(results.length, 20);
-  const hardWins = results.filter(r => r.hard > r.easy).length;
-  const table = results.map(r => `${r.seed}:${r.hard}/${r.easy}`).join(' ');
-  assert.ok(hardWins >= 14, `hard ended with more provinces in only ${hardWins} of 20 games (seed:hard/easy ${table})`);
+  })))).flat();
+  assert.equal(results.length, 21);
+  let wins = 0;
+  const lines = [];
+  for (const subject of subjects) {
+    const mine = results.filter(r => r.subject === subject).sort((x, y) => x.seed - y.seed);
+    const won = mine.filter(r => r.hard > r.easy).length;
+    const mean = k => mine.reduce((s, r) => s + r[k], 0) / mine.length;
+    const table = `${subject}: ${won}/7, mean ${mean('hard').toFixed(1)} vs ${mean('easy').toFixed(1)} (seed:hard/easy ${mine.map(r => `${r.seed}:${r.hard}/${r.easy}`).join(' ')})`;
+    lines.push(table);
+    wins += won;
+    assert.ok(won >= 5, table);
+    assert.ok(mean('hard') >= 1.5 * mean('easy'), table);
+  }
+  assert.ok(wins >= 17, lines.join('\n'));
 });

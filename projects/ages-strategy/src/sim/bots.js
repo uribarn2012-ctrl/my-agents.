@@ -9,13 +9,13 @@
 //   5. orders every idle army: hold against an incoming attack, strike the weakest neighbour, join an
 //      ally's attack, keep a reserve facing a stronger neighbour, or march to where it is needed
 import unitData from '../../data/units.json' with { type: 'json' };
-import { expectedStrength, MARCH_BASE_DAYS, MARCH_TERRAIN_DAYS } from './military.js';
+import { expectedStrength, militiaStrength, MARCH_BASE_DAYS, MARCH_TERRAIN_DAYS } from './military.js';
 import { computeIncome, totalUnits, CAP_BASE, CAP_PER_PROVINCE } from './economy.js';
-import { areAllied, canAttack, isTraitor } from './diplomacy.js';
+import { areAllied, canAttack, isTraitor, atWar, canDeclareWar, expireTruces } from './diplomacy.js';
 import { availableTitles } from './titles.js';
 import { traitMod } from './traits.js';
-import { wouldAcceptAlliance, alliesOf, activeCall, leaderOf, MAX_ALLIES, HEGEMON_SHARE } from './botDiplomacy.js';
-import { applyCommand } from './commands.js';
+import { wouldAcceptAlliance, wouldAcceptPeace, alliesOf, activeCall, leaderOf, warsOf, MAX_ALLIES, HEGEMON_SHARE, MIN_PARTNER_RATIO } from './botDiplomacy.js';
+import { applyCommand, expireOffers } from './commands.js';
 
 /**
  * The three difficulty levels. Every number here is a real difference in how the bot plays.
@@ -30,28 +30,32 @@ import { applyCommand } from './commands.js';
  *   targets      how many provinces one army may go for at once (1 = the whole army piles onto one)
  *   party        soldiers sent to take an undefended province
  *   fear         it leaves alone a state this many times stronger than itself and its allies (0 = fearless, i.e. reckless)
+ *   maxWars      wars it is willing to fight at once
+ *   warEdge      how much stronger than the victim it wants to be before it declares war (below 1 = picks fights it can lose)
  *   columns      into how many columns a big army splits when it marches to the border
  *   minStrike    fewest soldiers it sends out from the capital
  */
 export const DIFFICULTY = {
   easy: {
     think: 12, recruit: 0.6, goldReserve: 60, margin: 0.9, blunder: 0.35, army: 'infantry', reserve: 0.5, guards: 'capital',
-    targets: 1, party: 99, columns: 1, minStrike: 5, fear: 0, coordinate: false, allyChance: 0.3, betray: false, twoFronts: false,
+    targets: 1, party: 99, columns: 1, minStrike: 5, fear: 0, maxWars: 3, warEdge: 0.7, coordinate: false, allyChance: 0.3, betray: false, twoFronts: false,
     holds: false, retreats: false, intercepts: false, pickyGeneral: false, exploits: false,
   },
   normal: {
     think: 5, recruit: 0.85, goldReserve: 30, margin: 1.3, blunder: 0.08, army: 'balanced', reserve: 0.35, guards: 'borders',
-    targets: 2, party: 3, columns: 2, minStrike: 3, fear: 2.5, coordinate: true, allyChance: 1, betray: false, twoFronts: false,
+    targets: 2, party: 3, columns: 2, minStrike: 3, fear: 2.5, maxWars: 2, warEdge: 1.1, coordinate: true, allyChance: 1, betray: false, twoFronts: false,
     holds: true, retreats: false, intercepts: true, pickyGeneral: true, exploits: true,
   },
   hard: {
     think: 2, recruit: 1, goldReserve: 15, margin: 1.6, blunder: 0, army: 'counter', reserve: 0.45, guards: 'borders',
-    targets: 3, party: 2, columns: 3, minStrike: 2, fear: 3, coordinate: true, allyChance: 1, betray: true, twoFronts: true,
+    targets: 3, party: 2, columns: 3, minStrike: 2, fear: 3, maxWars: 1, warEdge: 1.25, coordinate: true, allyChance: 1, betray: true, twoFronts: true,
     holds: true, retreats: true, intercepts: true, pickyGeneral: true, exploits: true, countsRecruits: true,
   },
 };
 
 // Tunable constants
+export const PEACE_OFFER_COOLDOWN_DAYS = 30;
+export const PEACE_LOSING_RATIO = 1.25;     // an enemy this much stronger: the bot asks for peace
 export const PROPOSAL_COOLDOWN_DAYS = 30;  // a state makes at most one alliance offer in this many days
 export const BETRAY_MIN_ALLIANCE_DAYS = 120;
 export const BETRAY_WEAK_RATIO = 0.35;     // an ally this weak (compared with the bot) may be dropped by a hard bot
@@ -272,8 +276,9 @@ function think(state, me, difficulty, world) {
     }
   }
 
-  // A realm with an empty throne only looks after itself: no diplomacy, no wars of choice.
-  if ((st.leaderless ?? 0) > 0) return cmds;
+  // A realm with an empty throne only looks after itself: no diplomacy and no attacks of choice,
+  // but its armies still guard, hold, rescue and fall back.
+  const passive = (st.leaderless ?? 0) > 0;
 
   // 4. diplomacy
   const allies = alliesOf(state, me);
@@ -281,7 +286,7 @@ function think(state, me, difficulty, world) {
   const lastOffer = state.coordination?.lastProposal?.[me];
   let courted = null; // whoever I am offering an alliance to today is not attacked today
   const mayOffer = lastOffer === undefined || state.day - lastOffer >= PROPOSAL_COOLDOWN_DAYS;
-  if (mayOffer && allies.length < MAX_ALLIES && rivals.length > 1 && !isTraitor(state, me)) {
+  if (!passive && mayOffer && allies.length < MAX_ALLIES && rivals.length > 1 && !isTraitor(state, me)) {
     const cnt = counts(world);
     if (world.leader === undefined) world.leader = leaderOf(state, cnt);
     const giant = world.leader && world.leader !== me && !areAllied(state, me, world.leader)
@@ -291,7 +296,8 @@ function think(state, me, difficulty, world) {
       const bordersEnemy = id => (world.owned[id] ?? []).some(p => land(p).some(n => prov(n)?.owner === enemy));
       let best = null, bestScore = -Infinity;
       for (const id of rivals) {
-        if (id === enemy || myCall?.stateId === id) continue;
+        if (id === enemy || myCall?.stateId === id || atWar(state, me, id)) continue;
+        if (P.fear && (cnt[id] || 0) < own.length * MIN_PARTNER_RATIO) continue; // too small to be worth an alliance: leave him as prey
         const human = id === state.options?.playerStateId;
         if (!human && !wouldAcceptAlliance(state, id, me, cnt)) continue;
         const score = (bordersEnemy(id) ? 1000 : 0) + might(state, world, id);
@@ -300,7 +306,7 @@ function think(state, me, difficulty, world) {
       if (best) { cmds.push({ type: 'proposeAlliance', stateId: me, to: best }); courted = best; }
     }
   }
-  if (P.betray && !isTraitor(state, me)) {
+  if (!passive && P.betray && !isTraitor(state, me)) {
     // An ally that is weak, next door, and the only soft target left: the hard bot takes the land and the shame.
     const blocked = rivals.every(id => might(state, world, id) >= myMight * 0.8);
     if (blocked) {
@@ -311,6 +317,40 @@ function think(state, me, difficulty, world) {
         cmds.push({ type: 'breakAlliance', stateId: me, to: a });
         break;
       }
+    }
+  }
+
+  // War and peace. Nobody may be attacked without a declared war.
+  if (!passive) {
+    const cnt = counts(world);
+    const myWars = warsOf(state, me);
+    const lastPeace = state.coordination?.lastPeaceOffer?.[me];
+    if (lastPeace === undefined || state.day - lastPeace >= PEACE_OFFER_COOLDOWN_DAYS) {
+      for (const foe of myWars) { // losing, or getting nowhere: ask for peace
+        const war = state.wars[[me, foe].sort().join('|')];
+        const losing = might(state, world, foe) > myMight * PEACE_LOSING_RATIO || (war.taken[foe] || 0) > (war.taken[me] || 0);
+        const stuck = state.day - war.since >= 300 && (war.taken[me] || 0) === 0;
+        if (!losing && !stuck) continue;
+        if (foe !== state.options?.playerStateId && !wouldAcceptPeace(state, foe, me, cnt)) continue;
+        cmds.push({ type: 'offerPeace', stateId: me, to: foe });
+        break;
+      }
+    }
+    if (state.options?.warDeclaration !== false && myWars.length < P.maxWars && myArmies.length) {
+      let friends = myMight;
+      for (const a of allies) friends += might(state, world, a);
+      let victim = null, victimScore = Infinity;
+      for (const id of rivals) {
+        if (id === courted || !canDeclareWar(state, me, id)) continue;
+        const theirs = might(state, world, id);
+        // an ally's enemy is my enemy (we will hit him together); otherwise only somebody I can beat
+        const allyWar = P.coordinate && allies.some(a => atWar(state, a, id));
+        if (theirs * P.warEdge > (allyWar ? friends : myMight)) continue;
+        if (P.fear && theirs > friends * P.fear) continue;
+        const score = theirs / (allyWar ? 2 : 1);
+        if (score < victimScore) { victimScore = score; victim = id; }
+      }
+      if (victim) cmds.push({ type: 'declareWar', stateId: me, to: victim });
     }
   }
 
@@ -409,6 +449,7 @@ function think(state, me, difficulty, world) {
       if (!biggest || unitTotal(d.units) > unitTotal(biggest.units)) biggest = d;
     }
     const owner = target.owner;
+    defence += militiaStrength(state, target, { units: force }); // the province's own militia fights too
     // A capital is where fresh soldiers appear: a careful bot counts what the owner can still hire before I arrive.
     if (P.countsRecruits && owner && !isPseudo(owner) && state.states[owner]?.capital === target.id) {
       defence += Math.min(RECRUIT_GUESS_MAX, Math.max(0, state.states[owner].gold) / 10);
@@ -417,7 +458,7 @@ function think(state, me, difficulty, world) {
     const ratio = defence > 0 ? attack / defence : Infinity;
     let value = defence > 0 ? 6 - 3 * Math.min(2, defence / (attack || 1e-9)) : 10; // the weaker the defence, the better
     if (owner && isPseudo(owner)) value += 3;                 // rebels and raiders on the border: easy land
-    if (joint.has(target.id)) value += 8;                     // strike together with an ally
+    if (joint.has(target.id)) value += 12;                    // strike together with an ally: that comes before any free grab
     if (owner && owner === weakest) value += 2;               // keep hitting the weakest neighbour
     if (owner && state.states[owner]?.capital === target.id) value += 1.5;
     if (P.exploits && owner && !isPseudo(owner)) {
@@ -457,7 +498,7 @@ function think(state, me, difficulty, world) {
     }
     return feared.get(owner);
   }
-  const worthIt = a => a.ratio >= (joint.has(a.target.id) ? P.margin * COORDINATED_MARGIN : P.margin)
+  const worthIt = a => !passive && a.ratio >= (joint.has(a.target.id) ? P.margin * COORDINATED_MARGIN : P.margin)
     && !secondFront(a) && (joint.has(a.target.id) || !tooScary(a.target.owner));
 
   let armyCount = myArmies.length;
@@ -552,7 +593,7 @@ function think(state, me, difficulty, world) {
     }
 
     let picks = [];
-    if (options.length && P.blunder > 0 && state.rng.next() < P.blunder) {
+    if (!passive && options.length && P.blunder > 0 && state.rng.next() < P.blunder) {
       // The mistake of a weak player: march on whatever is nearest, with everything, without counting the defenders.
       picks = [{ a: options.slice().sort((x, y) => marchDays(x.target) - marchDays(y.target) || byId(x.target, y.target))[0], n: avail }];
     } else {
@@ -670,6 +711,8 @@ export function difficultyOf(state, stateId) {
  * days (by their place in the list), so one day costs only a handful of thinks.
  */
 export function runBots(state) {
+  expireOffers(state);
+  expireTruces(state);
   if (state.options?.bots === false) return;
   const ids = Object.keys(state.states);
   const player = state.options?.playerStateId ?? null;
@@ -678,7 +721,7 @@ export function runBots(state) {
     const id = ids[i], st = state.states[id];
     if (id === player || st.pseudo || st.eliminated) continue;
     const difficulty = difficultyOf(state, id);
-    if ((state.day + i) % DIFFICULTY[difficulty].think !== 0) continue;
+    if ((state.day + i) % (st.botThinkDays ?? DIFFICULTY[difficulty].think) !== 0) continue;
     world ??= scanWorld(state);
     const cmds = think(state, id, difficulty, world);
     let changed = false;

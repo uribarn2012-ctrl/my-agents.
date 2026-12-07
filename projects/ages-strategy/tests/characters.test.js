@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame } from '../src/sim/state.js';
+import { createGame, CLASSIC_RULES } from '../src/sim/state.js';
 import { traitMod } from '../src/sim/traits.js';
 import { ageCharacters, succeed, killCharacter, currentYear } from '../src/sim/characters.js';
 import traits from '../data/traits.json' with { type: 'json' };
@@ -15,7 +15,7 @@ function game(seed = 1, chars) {
       { id: 'r', name: 'שליט', dynasty: 'd', birthYear: -100, traits: [], stateId: 'S' },
       { id: 'tr', name: 'שליט ב', dynasty: 'e', birthYear: -90, traits: [], stateId: 'T' },
     ],
-  }, { seed, winPercent: 60, playerStateId: 'S' });
+  }, { ...CLASSIC_RULES, seed, winPercent: 60, playerStateId: 'S' });
 }
 const runYears = (g, years) => { for (let d = 1; d <= years * 365; d++) { g.day = d; ageCharacters(g); } };
 

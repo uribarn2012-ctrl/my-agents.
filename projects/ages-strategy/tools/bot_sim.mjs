@@ -46,18 +46,18 @@ if (mode === 'run') {
   console.log('winner (40%):', winner ? `${winner} on day ${wonDay}` : 'nobody', '| rome:', c.rome ?? 0);
   console.log(`time ${ms.toFixed(0)} ms, ${(ms / (years * 365)).toFixed(2)} ms/tick`);
 } else if (mode === 'duel') {
-  const id = args[0], years = Number(args[1] ?? 3), from = Number(args[2] ?? 1), to = Number(args[3] ?? 20);
-  let wins = 0, ties = 0;
+  // hard vs easy for one state, both thinking every 2 days (pass "clock" as 5th argument to give easy its own slow clock)
+  const { duel } = await import('./duel_worker.mjs');
+  const scenario = { provinces: map.provinces, states: start.states, characters: start.characters };
+  const id = args[0], years = Number(args[1] ?? 3), from = Number(args[2] ?? 1), to = Number(args[3] ?? 20), sameClock = args[4] !== 'clock';
+  let wins = 0, ties = 0, sumH = 0, sumE = 0;
   const rows = [];
   for (let seed = from; seed <= to; seed++) {
-    const res = {};
-    for (const d of ['hard', 'easy']) {
-      const g = newGame(seed, 'normal', { [id]: d });
-      for (let i = 0; i < years * 365; i++) tick(g);
-      res[d] = provinceCount(g)[id] ?? 0;
-    }
-    if (res.hard > res.easy) wins++; else if (res.hard === res.easy) ties++;
-    rows.push(`${seed}:${res.hard}/${res.easy}`);
+    const r = duel(scenario, id, seed, years * 365, sameClock);
+    if (r.hard > r.easy) wins++; else if (r.hard === r.easy) ties++;
+    sumH += r.hard; sumE += r.easy;
+    rows.push(`${seed}:${r.hard}/${r.easy}`);
   }
-  console.log(`${id}: hard beats easy in ${wins}/${to - from + 1} (ties ${ties}) | seed:hard/easy ${rows.join(' ')}`);
+  const n = to - from + 1;
+  console.log(`${id}: hard beats easy in ${wins}/${n} (ties ${ties}), mean ${(sumH / n).toFixed(1)} vs ${(sumE / n).toFixed(1)} | seed:hard/easy ${rows.join(' ')}`);
 }

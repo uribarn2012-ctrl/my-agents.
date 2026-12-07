@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, tick } from '../src/sim/state.js';
+import { createGame, tick, CLASSIC_RULES } from '../src/sim/state.js';
 import {
   proposeAlliance, breakAlliance, trust, canAttack, areAllied, isTraitor,
   TRAITOR_DAYS, TRUST_MIN, TRUST_MAX, ALLIANCE_TRUST_THRESHOLD,
@@ -13,7 +13,7 @@ function game() {
     provinces: [P('a0', 'A', ['b0']), P('b0', 'B', ['a0', 'c0']), P('c0', 'C', ['b0']), P('d0', 'D', [])],
     states: ['A', 'B', 'C', 'D'].map(id => ({ id, name: id, gold: 5000 })),
     characters: [],
-  }, { seed: 1, winPercent: 60, playerStateId: 'A' });
+  }, { ...CLASSIC_RULES, seed: 1, winPercent: 60, playerStateId: 'A' });
 }
 
 test('alliances start as an empty JSON-serialisable array', () => {

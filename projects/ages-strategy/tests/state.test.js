@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, tick } from '../src/sim/state.js';
+import { createGame, tick, CLASSIC_RULES } from '../src/sim/state.js';
 
 const scenario = () => ({
   provinces: [
@@ -14,7 +14,7 @@ const scenario = () => ({
   ],
   characters: [{ id: 'c1', stateId: 's1' }],
 });
-const opts = (seed = 1) => ({ seed, winPercent: 60, playerStateId: 's1' });
+const opts = (seed = 1) => ({ ...CLASSIC_RULES, seed, winPercent: 60, playerStateId: 's1' });
 
 test('createGame starts at day 0 with keyed objects', () => {
   const g = createGame(scenario(), opts());

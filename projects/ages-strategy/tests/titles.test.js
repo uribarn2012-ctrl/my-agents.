@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createGame } from '../src/sim/state.js';
+import { createGame, CLASSIC_RULES } from '../src/sim/state.js';
 import { computeIncome } from '../src/sim/economy.js';
 import { captureProvince } from '../src/sim/military.js';
 import { TITLES, REGIONS, availableTitles, claimTitle, titleMod, titleRank, titleIsActive } from '../src/sim/titles.js';
@@ -16,7 +16,7 @@ function game(ownedIds, extraB = []) {
   const provinces = [...all].map(id => ({ id, owner: mine.has(id) ? 'A' : 'B', terrain: 'plains', landNeighbours: [], seaNeighbours: [] }));
   return createGame({
     provinces, states: [{ id: 'A', name: 'א', gold: 0 }, { id: 'B', name: 'ב', gold: 0 }], characters: [],
-  }, { seed: 1, winPercent: 60, playerStateId: 'A' });
+  }, { ...CLASSIC_RULES, seed: 1, winPercent: 60, playerStateId: 'A' });
 }
 
 const byId = id => TITLES.find(t => t.id === id);

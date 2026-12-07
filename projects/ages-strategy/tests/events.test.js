@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createGame, tick } from '../src/sim/state.js';
+import { createGame, tick, CLASSIC_RULES } from '../src/sim/state.js';
 import { computeIncome } from '../src/sim/economy.js';
 import { proposeAlliance } from '../src/sim/diplomacy.js';
 import {
@@ -27,7 +27,7 @@ function game(seed = 1) {
       { id: 'ca', stateId: 'A', traits: [], birthYear: -80 },
       { id: 'cb', stateId: 'B', traits: [], birthYear: -80 },
     ],
-  }, { seed, winPercent: 60, playerStateId: 'A' });
+  }, { ...CLASSIC_RULES, seed, winPercent: 60, playerStateId: 'A' });
 }
 
 function realGame(seed = 3) {

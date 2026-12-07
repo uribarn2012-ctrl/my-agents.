@@ -29,6 +29,9 @@ const keyed = (arr = []) => {
 
 const START_GOLD = 100;
 
+/** Options for a bare-bones game without the opening peace, declared wars, militia and sieges (used by unit tests of the basic mechanics). */
+export const CLASSIC_RULES = Object.freeze({ graceDays: 0, warDeclaration: false, provinceDefence: false });
+
 /** Fill per-state / per-province runtime defaults (without overwriting given values). */
 function withDefaults(provinces, states, characters) {
   for (const p of Object.values(provinces)) if (p.development === undefined) p.development = 1;
@@ -47,6 +50,16 @@ export function createGame(scenario, options) {
   const states = keyed(scenario.states);
   const characters = keyed(scenario.characters);
   withDefaults(provinces, states, characters);
+  // A state that starts with soldiers (start data) has them standing as one army in its capital.
+  const armies = {};
+  let nextArmyNum = 1;
+  for (const s of Object.values(states)) {
+    const units = {};
+    for (const [t, n] of Object.entries(s.units)) if (n > 0) units[t] = n;
+    if (!Object.keys(units).length || !s.capital || !provinces[s.capital]) continue;
+    const id = `army_${nextArmyNum++}`;
+    armies[id] = { id, stateId: s.id, provinceId: s.capital, units, generalId: null, targetProvinceId: null, daysLeft: 0 };
+  }
   return {
     day: 0,
     rng: makeRng(options.seed),
@@ -54,7 +67,8 @@ export function createGame(scenario, options) {
     provinces,
     states,
     characters,
-    armies: {},
+    armies,
+    ...(nextArmyNum > 1 ? { nextArmyNum } : {}),
     alliances: [],
     log: [],
   };

@@ -204,6 +204,18 @@ def draw_traits(rng, fixed):
     return chosen[:5]
 
 
+# Standing army on day one: START_ARMY_SHARE of the army cap (5 + 4 per province, see src/sim/economy.js),
+# mostly infantry. It stands in the capital; nobody starts the game defenceless.
+START_ARMY_SHARE = 0.6
+
+
+def start_units(provinces):
+    size = round(START_ARMY_SHARE * (5 + 4 * provinces))
+    archers = round(size * 0.25)
+    cavalry = round(size * 0.15)
+    return {"infantry": size - archers - cavalry, "cavalry": cavalry, "archers": archers}
+
+
 def main():
     states = json.loads((DATA / "states_52bc.json").read_text(encoding="utf-8"))
     mp = json.loads((DATA / "map_52bc.json").read_text(encoding="utf-8"))
@@ -248,7 +260,7 @@ def main():
         assert cap not in used_capitals
         used_capitals.add(cap)
         out_states.append({"id": sid, "name": s["name"], "color": s["color"],
-                           "capital": cap, "rulerId": cid})
+                           "capital": cap, "rulerId": cid, "units": start_units(len(owned[sid]))})
 
     def dump(path, obj):
         path.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
