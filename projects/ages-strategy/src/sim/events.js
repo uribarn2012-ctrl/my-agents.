@@ -9,6 +9,26 @@ export const DAILY_EVENT_CHANCE = 1 / 60;   // world-wide: about one event every
 export const LOG_CAP = 500;                 // oldest log lines are dropped beyond this
 export const SPAWN_DEFAULT_DAYS = 10;       // warning before a spawned army strikes
 
+// Hebrew province names: an optional lookup file that a later task adds. Until it exists we use the map's Latin names.
+let provinceNamesHe = {};
+try {
+  const mod = await import('../../data/province_names_he.json', { with: { type: 'json' } });
+  setProvinceNamesHe(mod.default);
+} catch { /* no lookup yet */ }
+
+/** Replace the Hebrew name lookup: `{provinceId: name}` or `[{id, nameHe}]`. */
+export function setProvinceNamesHe(lookup) {
+  provinceNamesHe = Array.isArray(lookup)
+    ? Object.fromEntries(lookup.map(x => [x.id, x.nameHe ?? x.name]))
+    : { ...(lookup ?? {}) };
+}
+
+/** The name to show for a province in event text: Hebrew if we have one, else the map's Latin name. */
+export function provinceLabel(state, provinceId) {
+  const prov = state.provinces?.[provinceId];
+  return prov?.nameHe ?? provinceNamesHe[provinceId] ?? prov?.name ?? provinceId;
+}
+
 export const EVENTS = data;
 const byId = Object.fromEntries(EVENTS.map(e => [e.id, e]));
 export const getEvent = id => byId[id];
@@ -147,7 +167,7 @@ function fireAt(state, event, provinceId) {
   const st = state.states[stateId];
   const target = { stateId, provinceId };
   for (const eff of event.effects) applyEffect(state, eff, target, event.id);
-  const story = event.textHe.replaceAll('{state}', st.name ?? stateId).replaceAll('{province}', prov.name ?? provinceId);
+  const story = event.textHe.replaceAll('{state}', st.name ?? stateId).replaceAll('{province}', provinceLabel(state, provinceId));
   const textHe = [story, ...event.effects.map(effectTextHe)].join(' ');
   const rec = { day: state.day, textHe, stateId, kind: event.kind, eventId: event.id, provinceId };
   state.log = state.log ?? [];

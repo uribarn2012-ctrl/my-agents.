@@ -6,7 +6,7 @@ import { computeIncome } from '../src/sim/economy.js';
 import { proposeAlliance } from '../src/sim/diplomacy.js';
 import {
   EVENTS, maybeFireEvents, fireEvent, applyEffect, effectTextHe,
-  DAILY_EVENT_CHANCE, LOG_CAP, PSEUDO_STATES,
+  DAILY_EVENT_CHANCE, LOG_CAP, PSEUDO_STATES, provinceLabel, setProvinceNamesHe,
 } from '../src/sim/events.js';
 
 const load = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -50,6 +50,7 @@ test('events.json: at least 20 well-formed events with explanatory Hebrew text',
     assert.ok(KINDS.includes(e.kind), `${e.id} kind`);
     assert.ok(HEBREW.test(e.textHe) && e.textHe.length >= 60, `${e.id} text too short to explain anything`);
     assert.ok(e.textHe.includes('{state}') && e.textHe.includes('{province}'), `${e.id} must name the state and the province`);
+    assert.ok(!/[\u0590-\u05FF][{]/.test(e.textHe), `${e.id}: a Hebrew prefix letter touches a placeholder`);
     assert.ok(e.weight > 0, `${e.id} weight`);
     assert.ok(Array.isArray(e.effects) && e.effects.length > 0, `${e.id} effects`);
     for (const f of e.effects) {
@@ -73,6 +74,7 @@ test('every event can fire somewhere on the real 52 BC map', () => {
     assert.ok(rec, `${e.id} has no valid target on the real map`);
     assert.equal(rec.kind, e.kind);
     assert.ok(!/[{}]/.test(rec.textHe), `${e.id} unfilled placeholder: ${rec.textHe}`);
+    assert.ok(!/[\u0590-\u05FF][A-Za-z]/.test(rec.textHe), `${e.id} Hebrew letter glued to a Latin one: ${rec.textHe}`);
     allNumbersFinite(g);
   }
 });
@@ -238,4 +240,40 @@ test('five years with every state on the real map: completes, no NaN', () => {
   for (let i = 0; i < 365; i++) tick(h);
   assert.ok(h.log.length > 0);
   assert.deepEqual(h.log, g.log.slice(0, h.log.length));
+});
+
+test('rendered texts never glue a Hebrew letter to a Latin province name', () => {
+  for (const e of EVENTS) {
+    const g = game();
+    for (const st of Object.values(g.states)) st.units.infantry = 10;
+    for (const p of Object.values(g.provinces)) { p.name = 'Sagala'; p.terrain = e.conditions?.terrain?.[0] ?? p.terrain; }
+    const c = e.conditions ?? {};
+    delete g.states.A.eliminated;
+    // conditions this tiny map cannot meet (regions, big realms) are applied directly
+    const rec = (c.regions || c.minProvinces) ? (() => {
+      for (const f of e.effects) applyEffect(g, f, { stateId: 'A', provinceId: 'a1' }, e.id);
+      return { textHe: [e.textHe.replaceAll('{state}', g.states.A.name).replaceAll('{province}', provinceLabel(g, 'a1')), ...e.effects.map(effectTextHe)].join(' ') };
+    })() : fireEvent(g, e.id, { stateId: 'A' });
+    assert.ok(rec, e.id);
+    assert.ok(rec.textHe.includes('Sagala') && rec.textHe.includes('ממלכת א'), e.id);
+    assert.ok(!/[\u0590-\u05FF][A-Za-z]/.test(rec.textHe), `${e.id}: ${rec.textHe}`);
+    assert.ok(!/[A-Za-z][\u0590-\u05FF]/.test(rec.textHe), `${e.id}: ${rec.textHe}`);
+  }
+});
+
+test('provinceLabel: Latin name when there is no Hebrew lookup, Hebrew name when there is', () => {
+  const g = game();
+  assert.equal(provinceLabel(g, 'a0'), 'A0');
+  delete g.provinces.a0.name;
+  assert.equal(provinceLabel(g, 'a0'), 'a0');
+  assert.equal(provinceLabel(g, 'nowhere'), 'nowhere');
+  try {
+    setProvinceNamesHe({ a1: 'רומא' });
+    assert.equal(provinceLabel(g, 'a1'), 'רומא');
+    assert.equal(provinceLabel(g, 'a2'), 'A2');
+    const rec = fireEvent(g, 'famine', { provinceId: 'a1' });
+    assert.ok(rec.textHe.includes('באזור רומא'));
+    setProvinceNamesHe([{ id: 'a2', nameHe: 'קפואה' }]);
+    assert.equal(provinceLabel(g, 'a2'), 'קפואה');
+  } finally { setProvinceNamesHe({}); }
 });
