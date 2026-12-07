@@ -244,5 +244,13 @@
    "income": 0.05,
    "lifespan": 5
   }
+ },
+ {
+  "id": "tactician",
+  "nameHe": "טקטיקן",
+  "descHe": "מנצל כל גבעה ונחל כדי להכריע את הקרב.",
+  "mods": {
+   "armyStrength": 0.2
+  }
  }
 ]

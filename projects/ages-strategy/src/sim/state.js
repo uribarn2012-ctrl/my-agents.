@@ -1,4 +1,7 @@
 import { makeRng } from './rng.js';
+import { applyEconomy } from './economy.js';
+import { ageCharacters } from './characters.js';
+import { advanceArmies } from './military.js';
 
 /**
  * @typedef {Object} GameState
@@ -8,6 +11,7 @@ import { makeRng } from './rng.js';
  * @property {Object<string,Object>} provinces  keyed by provinceId
  * @property {Object<string,Object>} states     keyed by stateId
  * @property {Object<string,Object>} characters keyed by charId
+ * @property {Object<string,Object>} armies    keyed by armyId (military.js)
  * @property {Array} log
  *
  * @typedef {{provinces:Array<{id:string,owner:string}>, states:Array<{id:string,name:string}>, characters:Array<{id:string}>}} Scenario
@@ -29,6 +33,7 @@ function withDefaults(provinces, states, characters) {
     if (s.gold === undefined) s.gold = START_GOLD;
     s.units = { infantry: 0, cavalry: 0, archers: 0, siege: 0, ...(s.units || {}) };
     if (s.leaderless === undefined) s.leaderless = 0;
+    if (s.capital === undefined) s.capital = Object.values(provinces).filter(p => p.owner === s.id).map(p => p.id).sort()[0] ?? null;
   }
   for (const c of Object.values(characters)) if (c.alive === undefined) c.alive = true;
 }
@@ -46,12 +51,16 @@ export function createGame(scenario, options) {
     provinces,
     states,
     characters,
+    armies: {},
     log: [],
   };
 }
 
-/** Mutates and returns state. Commands are ignored for now. */
+/** One day, in order: economy, aging, armies. Mutates and returns state. Commands are ignored for now. */
 export function tick(state, commands = []) {
   state.day += 1;
+  applyEconomy(state);
+  ageCharacters(state);
+  advanceArmies(state);
   return state;
 }
