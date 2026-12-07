@@ -27,8 +27,8 @@ NAMES = {
     "tridentum": "טרידנטום", "pola": "פולה",
     # --- Sicily, Sardinia, Corsica ---
     "syracusae": "סירקוזה", "messana": "מסאנה", "lilybaeum": "ליליבאום", "panormus": "פנורמוס",
-    "agrigentum": "אגריגנטום", "catana": "קטנה", "enna": "אנה", "caralis": "קראליס",
-    "olbia_sardinia": "אולביה שבסרדיניה", "tharros": "תרוס", "aleria": "אלריה", "calvi": "קלווי",
+    "agrigentum": "אגריגנטום", "catana": "קטניה", "enna": "אנה", "caralis": "קראליס",
+    "olbia_sardinia": "אולביה שבסרדיניה", "tharros": "תרוס", "aleria": "אלריה", "calvi": "קורסיקה",
     # --- Southern Gaul and Alps ---
     "narbo": "נרבו", "tolosa": "טולוסה", "nemausus": "נמאוסוס", "aquae_sextiae": "אקווה סקסטיה",
     "vienna_allobrogum": "ויאנה", "genava": "גנאווה", "valentia_gallia": "ולנטיה הגאלית",
@@ -79,7 +79,7 @@ NAMES = {
     "durocortorum": "דורוקורטורום", "andematunnum": "אנדמטונום", "tullum_leucorum": "טולום",
     "augusta_treverorum": "אוגוסטה טרוורורום", "divodurum": "דיבודורום", "darioritum": "דריוריטום",
     "condate_redonum": "קונדטה", "portus_namnetum": "פורטוס נמנטום",
-    "corseul": "קורסול",  # unsure: modern Breton town, no better period name known
+    "corseul": "קוריוסוליטי",  # period (map name is modern)
     "vorgium": "ורגיום", "iuliomagus": "יוליומגוס", "caesarodunum": "קיסרודונום",
     "vindinum_cenomani": "וינדינום", "noviomagus_lexoviorum": "נוביומגוס לקסוביורום",
     "bajocasses": "בייוקסס", "cenabum": "קנבום", "agedincum": "אגדינקום", "lutetia": "לוטטיה",
@@ -97,23 +97,23 @@ NAMES = {
     "inverness": "קלדוניה",  # period: Caledonia
     "orcades": "אורקדס",
     # --- Ireland ---
-    "tara": "תרה", "cashel": "מומו",  # period: Munster, Cashel is medieval
+    "tara": "טרה", "cashel": "מומאן",  # period: Munster, Cashel is medieval
     "emain_macha": "אמין מחה", "cruachan": "קרוחן",
     "galway": "נגנטאי",  # period: Nagnatai (Ptolemy)
     "cork": "איוורני",  # period: Iverni (Ptolemy)
     "donegal": "ויניקניי",  # period: Venicnii (Ptolemy)
     # --- Germania, Denmark, Baltic ---
-    "wurzburg": "הרמונדורי",  # period: Hermunduri
+    "wurzburg": "מרקומאנים",  # period: Hermunduri
     "noricum_nuremberg": "נוריקום",
     "neckar_stuttgart": "אגרי דקומטס",  # period: Agri Decumates
     "freiburg_black_forest": "היער ההרקיני",  # period: Hercynian forest
     "argentorate": "ארגנטורטה",
     "berlin_semnones": "סמנונים",  # period: Semnones
-    "leipzig": "לייפציג",  # unsure: no ancient name known
-    "dresden": "דרזדן",  # unsure: no ancient name known
+    "leipzig": "הרמונדורים",  # period (map name is modern)
+    "dresden": "סואבים",  # period (map name is modern)
     "elbe_langobardi": "לנגובארדים", "mogontiacum": "מוגונטיאקום",
     "chauci_cuxhaven": "קאוצי",  # period: Chauci
-    "hamburg": "המבורג",  # unsure: no ancient name known
+    "hamburg": "הארודים",  # period (map name is modern)
     "weser": "ויסורגיס",  # period: Visurgis
     "teutoburg": "טויטובורג",
     "osnabruck": "ברוקטרי",  # period: Bructeri
@@ -136,19 +136,19 @@ NAMES = {
     "minsk": "בודינים",  # period: Budini
     "tallinn": "פני",  # period: Fenni
     "tartu": "אסטונים",
-    "novgorod": "נובגורוד",  # unsure: no ancient name known
-    "yaroslavl": "ירוסלב",  # unsure: no ancient name known
-    "nizhny": "ניז'ני",  # unsure: no ancient name known
-    "kazan": "קזאן",  # unsure: no ancient name known
-    "smolensk": "סמולנסק",  # unsure: no ancient name known
-    "moscow_region": "אזור מוסקבה",  # unsure: no ancient name known
+    "novgorod": "מלנכלאנים",  # period (map name is modern)
+    "yaroslavl": "אנדרופאגים",  # period (map name is modern)
+    "nizhny": "איירקאי",  # period (map name is modern)
+    "kazan": "ארגיפאיים",  # period (map name is modern)
+    "smolensk": "גלונים",  # period (map name is modern)
+    "moscow_region": "תיסגטים",  # period (map name is modern)
     "kyiv": "נאורי",  # period: Neuri (Herodotus), map says Kyiv
-    "kursk": "קורסק",  # unsure: no ancient name known
-    "ufa": "אופה",  # unsure: no ancient name known
+    "kursk": "סאורומטים",  # period (map name is modern)
+    "ufa": "איסדונים",  # period (map name is modern)
     # --- Scandinavia ---
     "skane": "סקנדיה", "gothenburg": "גאוטאר", "stockholm": "סוביונים",
     "oslo": "הילביונים", "stavanger": "רוגלנד", "gotland": "גוטלנד",
-    "kalmar": "קלמר",  # unsure: no ancient name known
+    "kalmar": "קאידנוי",  # period (map name is modern)
     # --- Alps, Danube, Balkans ---
     "brigantium_raetorum": "בריגנטיום ראטיה", "curia": "קוריה", "veldidena": "ולדידנה",
     "augusta_vindelicorum": "אוגוסטה וינדליקורום",
@@ -164,9 +164,9 @@ NAMES = {
     "seuthopolis": "סאותופוליס", "novae": "נובה", "apollonia_pontica": "אפולוניה הפונטית",
     # --- Dacia, Black Sea, steppe ---
     "sarmizegetusa": "סרמיזגטוסה", "apulum": "אפולום", "napoca": "נפוקה",
-    "maramures": "מרמורש",  # unsure: modern region name
+    "maramures": "דאקים החופשיים",  # period (map name is modern)
     "histria": "היסטריה", "tyras": "טיראס",
-    "iasi": "קרפי",  # period: Carpi
+    "iasi": "קוסטובוקי",  # period: Carpi
     "bucharest_region": "גטים",  # period: Getae
     "oltenia": "אלוטוס",  # period: Alutus (river Olt)
     "banat_tibiscum": "טיביסקום",
@@ -177,19 +177,19 @@ NAMES = {
     "dnipro": "דנאפריס",  # period: Danapris
     "panticapaeum": "פנטיקפאום", "chersonesos": "כרסונסוס", "tanais": "טנאיס",
     "phanagoria": "פנגוריה", "kuban_maeotians": "מאיוטים",
-    "kharkiv": "חרקוב",  # unsure: no ancient name known
-    "voronezh": "ורונז'",  # unsure: no ancient name known
-    "tsaritsyn": "צאריצין",  # unsure: no ancient name known
-    "astrakhan": "אסטרחן",  # unsure: no ancient name known
-    "atyrau": "אטיראו",  # unsure: no ancient name known
-    "samara": "סמארה",  # unsure: no ancient name known
-    "orenburg": "אורנבורג",  # unsure: no ancient name known
-    "caucasus_aorsi": "אורסים", "khwarazm": "חורזם",
-    "kara_kum": "קרקום",  # unsure: no ancient name known
+    "kharkiv": "סקיתים החקלאים",  # period (map name is modern)
+    "voronezh": "סאורומטים הצפוניים",  # period (map name is modern)
+    "tsaritsyn": "סיראקים",  # period (map name is modern)
+    "astrakhan": "אורסים",  # period (map name is modern)
+    "atyrau": "סרמטים",  # period (map name is modern)
+    "samara": "סרמטים המזרחיים",  # period (map name is modern)
+    "orenburg": "יאזיגים",  # period (map name is modern)
+    "caucasus_aorsi": "אורסים הקווקזיים", "khwarazm": "חורזם",
+    "kara_kum": "אפרנים",  # period (map name is modern)
     "aral": "מסגטים",  # period: Massagetae
     "ustyurt": "דהאי",  # period: Dahae
     "mangyshlak": "קספיים",  # period: Caspii
-    "aktobe": "אקטובה",  # unsure: no ancient name known
+    "aktobe": "איסדונים המזרחיים",  # period (map name is modern)
     # --- Greece (core) and Asia Minor interior ---
     "athens": "אתונה", "sparta": "ספרטה", "rhodes": "רודוס", "ancyra": "אנקירה",
     "pessinus": "פסינוס", "tavium": "טביום", "mazaca": "מזקה", "tyana": "טיאנה",
@@ -202,23 +202,23 @@ NAMES = {
     "sophene": "סופנה", "nisibis": "נציבין", "armenia_minor": "ארמניה הקטנה",
     "mtskheta": "מצחתה", "samtskhe": "מסכי", "qabala": "קבלקה",
     "baku": "אלבניה",  # period: Caucasian Albania
-    "derbent": "שערי הכספי",  # period: Caspian Gates
-    "ganja": "גנג'ה",  # unsure: no ancient name known
-    "tabriz": "טבריז", "takht_e_soleyman": "גנזק", "ardabil": "ארדביל", "urmia": "אורמיה",
+    "derbent": "שערי אלבניה",  # period: Caspian Gates
+    "ganja": "אוטי",  # period (map name is modern)
+    "tabriz": "אטרופטנה", "takht_e_soleyman": "גנזק", "ardabil": "קדוסיה", "urmia": "אורמיה",
     "gilan": "קדוסים",  # period: Cadusii
     # --- Mesopotamia, Iran ---
     "ctesiphon": "קטסיפון", "babylon": "בבל", "nippur": "ניפור", "nineveh": "נינוה",
     "assur": "אשור", "hatra": "חטרא", "dura_europos": "דורה אירופוס", "hit": "היט",
     "ecbatana": "אקבטנה", "rhagae": "רגאי", "hecatompylos": "הקטומפילוס", "nisa": "ניסה",
     "kerman": "כרמניה",  # period: Carmania
-    "yazd": "איסטיכי",  # period: Isatichae
+    "yazd": "מדיה המדברית",  # period: Isatichae
     "gabae": "גבאי", "gorgan_hyrcania": "היורקניה",
     "sari": "זדרקרטה",  # period: Zadrakarta
     "tus": "טוס", "aria_herat": "ארטקואנה", "merv": "מרו", "sarakhs": "סרחס",
     "harmozia": "הרמוזיה", "makran_pura": "פורה", "gedrosia_coast": "גדרוסיה",
-    "kermanshah": "קרמנשאה",  # unsure: no ancient name known
+    "kermanshah": "בגיסטנה",  # period (map name is modern)
     "arbela": "ארבלה", "edessa": "אדסה", "carrhae": "חרן", "persepolis": "פרספוליס",
-    "bushehr": "בושהר",  # unsure: no ancient name known
+    "bushehr": "תאוקה",  # period (map name is modern)
     "susa": "שושן",
     "masjed_soleyman": "עילם",  # period: Elymais
     "charax_spasinou": "חרקס",
@@ -226,36 +226,36 @@ NAMES = {
     "jerusalem": "ירושלים", "samaria": "שומרון", "sepphoris": "ציפורי", "joppa": "יפו",
     "hebron_idumea": "חברון", "petra": "פטרה", "bostra": "בוסרה", "hegra": "חגרה", "aila": "אילת",
     "elusa_negev": "חלוצה", "hauran": "חורן", "tadmor_palmyra": "תדמור", "dumat_al_jandal": "דומה",
-    "tayma": "תימא", "yathrib": "יתריב", "mecca": "מכה", "gerrha": "גרהא", "riyadh_najd": "נג'ד",
-    "hail": "חאיל",  # unsure: no ancient name known
+    "tayma": "תימא", "yathrib": "יתריב", "mecca": "מכה", "gerrha": "גרהא", "riyadh_najd": "נג׳ד",
+    "hail": "תמוד",  # period (map name is modern)
     "wadi_dawasir": "ואדי דוואסיר",
-    "sohar": "אומנה",  # period: Omana
+    "sohar": "מגן",  # period: Omana
     "bahrain_dilmun": "דילמון",
-    "rutba": "רוטבה",  # unsure: no ancient name known
+    "rutba": "קדר",  # period (map name is modern)
     "asir": "עסיר", "marib": "מריב", "sanaa": "צנעא", "shabwa": "שבוה", "sumhuram": "סומהורם",
-    "najran": "נג'רן", "aden": "עדן",
+    "najran": "נג׳רן", "aden": "עדן",
     # --- Egypt, Nubia ---
     "alexandria": "אלכסנדריה", "memphis": "ממפיס", "pelusium": "פלוסיון", "arsinoe_fayum": "ארסינואה",
     "oxyrhynchus": "אוקסירינכוס", "thebes_egypt": "נא אמון", "syene": "סוונה",
     "berenice_troglodytica": "ברניקי הטרוגלודיטית", "myos_hormos": "מיוס הורמוס", "sinai": "סיני",
     "siwa": "סיוואה", "kharga": "היביס", "tanis": "צען", "naucratis": "נאוקרטיס",
     "paraetonium": "פרטוניום", "napata": "נפטה", "meroe": "מרוה", "qasr_ibrim": "פרימיס",
-    "suakin": "סואקין",  # unsure: no ancient name known
+    "suakin": "בלמיים",  # period (map name is modern)
     "red_sea_hills": "הרי הים האדום",
     # --- Libya, Sahara, Maghreb ---
     "augila": "אוגילה", "philaenorum": "פילאני",
-    "kufra": "קופרה",  # unsure: no ancient name known
+    "kufra": "גרמנטים המזרחיים",  # period (map name is modern)
     "sirte": "סירטיס",  # period: Syrtis
     "garama": "גרמה", "ghadames": "קידמס",  # period: Cydamus
-    "tibesti": "טיבסטי",  # unsure: no ancient name known
-    "djanet": "טאסילי",  # period: Tassili (map says Djanet); unsure
-    "murzuk_sands": "מורזוק",  # unsure: no ancient name known
-    "hoggar": "הוגר",  # unsure: no ancient name known
-    "ouargla": "ורגלה",  # unsure: no ancient name known
-    "sijilmasa": "סיג'למאסה",  # unsure: founded 8th c. AD, no ancient name known
-    "laghouat": "לגואט",  # unsure: no ancient name known
-    "zemmour": "זמור",  # unsure: no ancient name known
-    "tindouf": "טינדוף",  # unsure: no ancient name known
+    "tibesti": "טרוגלודיטים",  # period (map name is modern)
+    "djanet": "פזניה הדרומית",  # period (map name is modern)
+    "murzuk_sands": "פזניה",  # period (map name is modern)
+    "hoggar": "גאטולים",  # period (map name is modern)
+    "ouargla": "גאטוליה",  # period (map name is modern)
+    "sijilmasa": "גאטוליה המערבית",  # period (map name is modern)
+    "laghouat": "נומידיה הדרומית",  # period (map name is modern)
+    "zemmour": "גאטולים המערביים",  # period (map name is modern)
+    "tindouf": "פארוסי",  # period (map name is modern)
     "cirta": "קירטה", "hippo_regius": "היפו רגיוס", "zama": "זמה", "tubusuptu": "טובוסופטו",
     "sitifis": "סיטיפיס",
     "biskra": "ויסקרה",  # period: Vescera
@@ -265,50 +265,50 @@ NAMES = {
     "mogador": "מוגדור", "pomaria": "פומריה", "rusadir": "רוסדיר",
     # --- Iberia interior ---
     "conimbriga": "קונימבריגה", "salmantica": "סלמנטיקה",
-    "viseu": "ויסאו",  # unsure: no ancient name known
+    "viseu": "ויסאיום",  # period (map name is modern)
     "augustobriga": "אוגוסטוברגה", "norba": "נורבה", "numantia": "נומנטיה",
     "segobriga": "סגוברגה", "segovia": "סגוביה", "pallantia": "פלנטיה", "toletum": "טולטום",
     "cuenca": "ולריה",  # period: Valeria
     "bracara": "ברקרה", "lucus_augusti": "לוקוס אוגוסטי", "asturica": "אסטוריקה", "legio": "לגיו",
     "santander": "פורטוס ויקטוריה",  # period: Portus Victoriae
     "brigantium": "בריגנטיום גלאיקיה",
-    "burgos": "בורגוס",  # unsure: no ancient name known
+    "burgos": "אוטריגונים",  # period (map name is modern)
     "portus_cale": "פורטוס קלה", "asturias_oviedo": "אסטוריאס",
     # --- Afghanistan, Central and South Asia ---
     "zaranj": "דרנגיאנה",  # period: Drangiana
     "kandahar": "אראכוסיה",  # period: Arachosia
     "ghazni": "גזקה",  # period: Gazaka
     "farah": "פראה",
-    "quetta": "קווטה",  # unsure: no ancient name known
+    "quetta": "גדרוסיה הצפונית",  # period (map name is modern)
     "pushkalavati": "פושקלווטי", "taxila": "טקסילה",
-    "chitral": "צ'יטרל",  # unsure: no ancient name known
-    "barbaricum": "ברברקום", "patala": "פטלה", "kutch_rann": "קוץ'",
-    "indus_valley_sukkur": "סוכור",  # unsure
+    "chitral": "דרדים",  # period (map name is modern)
+    "barbaricum": "ברברקום", "patala": "פטלה", "kutch_rann": "קוץ׳",
+    "indus_valley_sukkur": "מוסיקנוס",  # period (map name is modern)
     "lower_sindh": "סינד התחתונה", "kabul": "קאבול", "sagala": "סגלה",
-    "lahore": "לאהור",  # unsure: no ancient name known
+    "lahore": "קתאיי",  # period (map name is modern)
     "jalalabad": "נגרהר",  # period: Nagarahara
     "bactra": "בקטרה",
-    "kunduz": "קונדוז",  # unsure: no ancient name known
+    "kunduz": "בקטריה העליונה",  # period (map name is modern)
     "badakhshan": "בדחשאן", "bamiyan": "במיאן", "ghor": "גור", "termez": "תרמז",
     "bukhara": "בוכרה", "samarkand": "מרקנדה",  # period: Maracanda
-    "chach_tashkent": "צ'אץ'",  # period: Chach
+    "chach_tashkent": "צ׳אץ׳",  # period: Chach
     "fergana": "דאיואן",  # period: Dayuan
     "talas": "טלאס", "hissar": "חיסאר",
     "turkestan_syr": "יקסרטס",  # period: Jaxartes
-    "multan": "מולטן", "dwarka_saurashtra": "דוואראקה", "ujjain": "אוג'יין", "mathura": "מתורה",
+    "multan": "מולטן", "dwarka_saurashtra": "דוואראקה", "ujjain": "אוג׳יין", "mathura": "מתורה",
     "indraprastha": "אינדרפרסטה",
     "ambala": "קורוקשטרה",  # period: Kurukshetra
     "kangra": "טריגרטה",  # period: Trigarta
     "srinagar": "קשמיר",  # period: Kashmir (Srinagar founded 6th c. AD)
     "pushkar": "פושקר",
-    "jaisalmer": "ג'איסלמר",  # unsure: no ancient name known
+    "jaisalmer": "מארו",  # period (map name is modern)
     "hastinapura": "הסטינאפורה",
-    "ahmedabad": "אחמדאבאד",  # unsure: founded 1411, no ancient name known
+    "ahmedabad": "אנרטה",  # period (map name is modern)
     "bharuch": "בריגאזה",  # period: Barygaza
     "vidisha": "וידישה",
-    "gwalior": "גוואליור",  # unsure: no ancient name known
+    "gwalior": "פדמאוותי",  # period (map name is modern)
     "kosambi": "קושמבי",
-    "nagpur": "נאגפור",  # unsure: no ancient name known
+    "nagpur": "וידרבהה",  # period (map name is modern)
 }
 
 

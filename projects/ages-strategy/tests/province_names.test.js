@@ -36,3 +36,8 @@ test('names are unique', () => {
   }
   assert.deepEqual(dup, []);
 });
+
+test('no ASCII apostrophes (use the Hebrew geresh)', () => {
+  const bad = Object.entries(names).filter(([, n]) => n.includes("'"));
+  assert.deepEqual(bad, []);
+});
