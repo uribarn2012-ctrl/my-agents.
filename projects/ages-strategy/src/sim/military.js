@@ -1,5 +1,6 @@
 import { traitMod } from './traits.js';
 import { raiseUnits } from './economy.js';
+import { canAttack, dissolveAlliances } from './diplomacy.js';
 import units from '../../data/units.json' with { type: 'json' };
 
 // Tunable constants
@@ -16,14 +17,6 @@ const sortedIds = o => Object.keys(o).sort();
 
 export function provincesOwned(state, stateId) {
   return Object.values(state.provinces).filter(p => p.owner === stateId).length;
-}
-
-/** Alliances are optional until Task 7: a Set or array of "idA|idB" keys (the two ids sorted). */
-export function areAllied(state, a, b) {
-  const al = state.alliances;
-  if (!al || a === b) return false;
-  const key = [a, b].sort().join('|');
-  return al instanceof Set ? al.has(key) : Array.isArray(al) ? al.includes(key) : false;
 }
 
 function ownCapital(state, stateId) {
@@ -66,7 +59,7 @@ export function ordersAttack(state, armyId, targetProvinceId) {
   const here = state.provinces[army.provinceId];
   if (!here?.landNeighbours?.includes(targetProvinceId)) return false;
   if (target.owner === army.stateId) return false;
-  if (target.owner && areAllied(state, army.stateId, target.owner)) return false;
+  if (target.owner && !canAttack(state, army.stateId, target.owner)) return false;
   army.targetProvinceId = targetProvinceId;
   army.daysLeft = MARCH_BASE_DAYS + (MARCH_TERRAIN_DAYS[target.terrain] ?? 0);
   return true;
@@ -157,6 +150,7 @@ export function captureProvince(state, provinceId, newOwner) {
   if (provincesOwned(state, old) === 0) {
     oldSt.eliminated = true;
     oldSt.capital = null;
+    dissolveAlliances(state, old);
     for (const id of Object.keys(state.armies ?? {})) if (state.armies[id].stateId === old) removeArmy(state, id);
     for (const t of Object.keys(oldSt.units)) oldSt.units[t] = 0;
     return;
@@ -195,13 +189,13 @@ export function advanceArmies(state) {
     const targetId = army.targetProvinceId;
     const target = state.provinces[targetId];
     army.targetProvinceId = null; army.daysLeft = 0;
-    if (!target || target.owner === army.stateId || (target.owner && areAllied(state, army.stateId, target.owner))) continue;
+    if (!target || target.owner === army.stateId || (target.owner && !canAttack(state, army.stateId, target.owner))) continue;
     // fight every defending army stationed on the target, in id order
     let lost = false;
     for (const did of Object.keys(armies).sort()) {
       const def = armies[did];
       if (!def || def.provinceId !== targetId || def.stateId === army.stateId) continue;
-      if (areAllied(state, army.stateId, def.stateId)) continue;
+      if (!canAttack(state, army.stateId, def.stateId)) continue;
       const moved = { ...army, provinceId: targetId };
       const r = resolveBattle(state, moved, def);
       army.units = moved.units;

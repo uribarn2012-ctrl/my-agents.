@@ -12,6 +12,7 @@ import { advanceArmies } from './military.js';
  * @property {Object<string,Object>} states     keyed by stateId
  * @property {Object<string,Object>} characters keyed by charId
  * @property {Object<string,Object>} armies    keyed by armyId (military.js)
+ * @property {string[]} alliances sorted "a|b" keys (diplomacy.js)
  * @property {Array} log
  *
  * @typedef {{provinces:Array<{id:string,owner:string}>, states:Array<{id:string,name:string}>, characters:Array<{id:string}>}} Scenario
@@ -52,6 +53,7 @@ export function createGame(scenario, options) {
     states,
     characters,
     armies: {},
+    alliances: [],
     log: [],
   };
 }
