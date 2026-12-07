@@ -56,3 +56,11 @@ test('applyEconomy adds income to gold for every state', () => {
   applyEconomy(g);
   assert.equal(g.states.A.gold, g0 + exp);
 });
+
+test('ruler income trait changes income', () => {
+  const g = game(4);
+  g.characters.r = { id: 'r', traits: ['greedy', 'diligent'], alive: true };
+  const before = computeIncome(g, 'A');
+  g.states.A.rulerId = 'r';
+  assert.ok(computeIncome(g, 'A') > before);
+});
