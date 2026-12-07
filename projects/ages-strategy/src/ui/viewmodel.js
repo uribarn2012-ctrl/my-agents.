@@ -68,11 +68,14 @@ export const gold = n => String(Math.floor(n + 1e-9));
 export const num1 = n => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '');
 export const signed1 = n => ltr(`${n >= 0 ? '+' : '−'}${num1(Math.abs(n))}`);
 
-/** Milliseconds left on the clock of a timed game, or null for an endless one. */
-export function timeLeftMs(state) {
-  const len = LENGTHS[state.options?.length];
-  if (!len || !len.minutes) return null;
-  return Math.max(0, len.minutes * 60000 - (state.playedMs ?? 0));
+/**
+ * Milliseconds left on the clock of a timed game, or null when there is no clock.
+ * @param {{length:string, playedMs:number, freePlay?:boolean}} session the UI side of the game (see savefile.js)
+ */
+export function timeLeftMs(session) {
+  const len = LENGTHS[session?.length];
+  if (!len || !len.minutes || session.freePlay) return null;
+  return Math.max(0, len.minutes * 60000 - (session.playedMs ?? 0));
 }
 export function clockHe(ms) {
   const s = Math.ceil(ms / 1000);
@@ -710,14 +713,14 @@ const NEWS_CAT = { war: 'war', peace: 'peace', alliance: 'peace', betrayal: 'war
 
 /**
  * World events, diplomacy news and the player's own battle notes in one list, newest first.
- * @param {{onlyMine?:boolean, limit?:number}} opts
+ * @param {{onlyMine?:boolean, limit?:number, notes?:object[]}} opts `notes`: the player's own notes, kept by the UI
  */
 export function logEntries(state, me, opts = {}) {
   const out = [];
   let seq = 0;
   for (const e of state.log ?? []) out.push({ day: e.day, textHe: scaleTextHe(e.textHe), cat: e.kind ?? 'other', mine: e.stateId === me, provinceId: e.provinceId, stateId: e.stateId, seq: seq++, src: e });
   for (const n of state.news ?? []) out.push({ day: n.day, textHe: n.textHe, cat: NEWS_CAT[n.kind] ?? 'other', mine: n.stateId === me || n.otherId === me, stateId: n.stateId, seq: seq++, src: n });
-  for (const n of state.uiNotes ?? []) out.push({ day: n.day, textHe: n.textHe, cat: n.good ? 'good' : 'bad', mine: true, provinceId: n.provinceId, stateId: me, seq: seq++, src: n });
+  for (const n of opts.notes ?? []) out.push({ day: n.day, textHe: n.textHe, cat: n.good ? 'good' : 'bad', mine: true, provinceId: n.provinceId, stateId: me, seq: seq++, src: n });
   const list = opts.onlyMine ? out.filter(e => e.mine) : out;
   list.sort((a, b) => b.day - a.day || b.seq - a.seq);
   return list.slice(0, opts.limit ?? 150);

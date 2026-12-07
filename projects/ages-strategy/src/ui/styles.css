@@ -155,6 +155,7 @@ ul.traits ul { margin: 2px 0 0; padding-inline-start: 18px; font-size: 13.5px; f
 .start-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
 .start-map .hint { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); padding: 4px 12px; background: rgba(250, 242, 220, .93); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; white-space: nowrap; pointer-events: none; }
 .start-opts { overflow-y: auto; padding-inline-end: 4px; } .start-opts .btn.big { width: 100%; margin-top: 8px; }
+.start-opts .confirm { margin-top: 8px; padding: 10px; } .start-opts .confirm span { flex-basis: 100%; font-weight: bold; } .start-opts .confirm .btn { min-height: 44px; }
 .hintline { margin: 4px 0 8px; padding: 6px 9px; background: #fff3c9; border: 1px solid var(--gold); border-radius: 6px; font-weight: 600; }
 .field { margin: 10px 0; } .field label { display: block; font-weight: 700; margin-bottom: 3px; } .field input[type=range] { width: 100%; }
 .field input[type=number] { flex: 1; min-width: 0; padding: 7px 9px; font: inherit; border: 1.5px solid #6d532b; border-radius: 6px; background: #fffaf0; direction: ltr; }

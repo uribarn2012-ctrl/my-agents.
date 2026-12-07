@@ -7,7 +7,7 @@ import { makeRng } from './sim/rng.js';
 import { createGame, tick } from './sim/state.js';
 import { applyCommand } from './sim/commands.js';
 import { checkEnd } from './sim/win.js';
-import { serialize, deserialize } from './sim/save.js';
+import { newSession, packSave, unpackSave, NOTES_CAP } from './ui/savefile.js';
 import { provinceLabel } from './sim/events.js';
 import { drawMap, provinceAt, armyAt, geometryOf } from './ui/render.js';
 import { makeCamera, screenToWorld, zoomAt, clampCamera, centreOn, fitBox, fitWorld } from './ui/camera.js';
@@ -23,13 +23,12 @@ export { makeRng, createGame, tick };
 const SAVE_KEY = 'ages-strategy-save-v1';
 const DAYS_PER_SECOND = { 1: 2, 2: 4, 5: 10 }; // game days per real second at each speed
 const AUTOSAVE_DAYS = 60;
-const NOTES_CAP = 150;
 
 const scenario = () => ({ provinces: mapData.provinces, states: startData.states, characters: startData.characters });
 
 function boot() {
   const root = document.getElementById('app');
-  const game = { state: null, me: null, paused: true, speed: 1, acc: 0, over: null, mode: 'start', wasRunning: false };
+  const game = { state: null, session: null, me: null, paused: true, speed: 1, acc: 0, over: null, mode: 'start', wasRunning: false };
   const view = { tab: 'province', selectedProvinceId: null, selectedArmyId: null, hoverProvinceId: null, share: 'all', dipSel: null, dipAll: false, logMine: true, confirm: null, incomeOpen: false };
   const seen = new WeakSet(); // log and news lines the player was already told about
   const seenOffers = new Set();
@@ -76,8 +75,8 @@ function boot() {
     save(tell) { const ok = save(); if (tell) ui.toast(ok ? 'המשחק נשמר.' : 'לא הצלחתי לשמור: אין מקום בדפדפן.', { kind: ok ? 'good' : 'bad', ms: 3000 }); },
     openMenu() {
       game.wasRunning = !game.paused; game.paused = true; save();
-      const o = game.state.options;
-      ui.showMenu({ textHe: `${game.state.states[game.me].name} · ${dateHe(game.state.day)} · יריבים: ${DIFFICULTY_HE[o.botDifficulty] ?? 'רגיל'} · אורך: ${LENGTHS[o.length]?.labelHe ?? 'מתמשך'} · מספר מזל ${o.seed}` });
+      const o = game.state.options, len = game.session.freePlay ? 'endless' : game.session.length;
+      ui.showMenu({ textHe: `${game.state.states[game.me].name} · ${dateHe(game.state.day)} · יריבים: ${DIFFICULTY_HE[o.botDifficulty] ?? 'רגיל'} · אורך: ${LENGTHS[len]?.labelHe ?? 'מתמשך'} · מספר מזל ${o.seed}` });
     },
     closeOverlay() { ui.hideOverlay(); if (game.wasRunning) game.paused = false; game.wasRunning = false; dirty = true; },
     setUi(patch) {
@@ -86,15 +85,14 @@ function boot() {
       dirty = true;
     },
     startGame(opts) {
-      const state = createGame(scenario(), { seed: opts.seed, winPercent: opts.winPercent, playerStateId: opts.playerStateId, botDifficulty: opts.botDifficulty, length: opts.length });
-      state.playedMs = 0; state.uiNotes = [];
-      begin(state);
+      const state = createGame(scenario(), { seed: opts.seed, winPercent: opts.winPercent, playerStateId: opts.playerStateId, botDifficulty: opts.botDifficulty });
+      begin(state, newSession({ length: opts.length }));
       save();
     },
-    continueSaved() { const s = loadSaved(); if (s) begin(s); },
+    continueSaved() { const s = loadSaved(); if (s) begin(s.state, s.session); },
     toStart() { if (game.state && !game.over) save(); showStart(); },
     keepPlaying() {
-      game.state.freePlay = true; game.state.options.length = 'endless';
+      game.session.freePlay = true; // the clock and the win rule stop ending the game; the sim state is not touched
       game.over = null; ui.hideOverlay(); dirty = true;
     },
   };
@@ -104,14 +102,11 @@ function boot() {
   // ---------------------------------------------------------------- saving
   function save() {
     if (!game.state || game.mode !== 'game') return false;
-    try { localStorage.setItem(SAVE_KEY, serialize(game.state)); return true; } catch { return false; }
+    try { localStorage.setItem(SAVE_KEY, packSave(game.state, game.session)); return true; } catch { return false; }
   }
   function loadSaved() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return null;
-      const s = deserialize(raw);
-      return s.states?.[s.options?.playerStateId] ? s : null;
+      return unpackSave(localStorage.getItem(SAVE_KEY));
     } catch { return null; }
   }
 
@@ -128,11 +123,9 @@ function boot() {
     return box;
   }
 
-  function begin(state) {
-    game.state = state; game.me = state.options.playerStateId; game.mode = 'game';
+  function begin(state, session) {
+    game.state = state; game.session = session; game.me = state.options.playerStateId; game.mode = 'game';
     game.paused = true; game.speed = 1; game.acc = 0; game.over = null;
-    state.uiNotes = Array.isArray(state.uiNotes) ? state.uiNotes : [];
-    state.playedMs = state.playedMs ?? 0;
     for (const e of state.log ?? []) seen.add(e);
     for (const e of state.news ?? []) seen.add(e);
     seenOffers.clear();
@@ -156,7 +149,7 @@ function boot() {
     const saved = loadSaved();
     startScreen = ui.showStart({
       state: previewState, pick: 'arverni', seed: rollSeed(), rollSeed,
-      saved: saved ? { nameHe: saved.states[saved.options.playerStateId].name, dateHe: dateHe(saved.day) } : null,
+      saved: saved ? { nameHe: saved.state.states[saved.state.options.playerStateId].name, dateHe: dateHe(saved.state.day) } : null,
       onPick(id) { const box = realmBox(previewState, id); if (box) { const c = fitBox({ ...startCam }, box, 1.1, 1.6); startGlide = { x: c.x, y: c.y, zoom: c.zoom }; } },
     });
     controls(startScreen.canvas, startCam, {
@@ -174,9 +167,9 @@ function boot() {
     const s = game.state;
     const end = checkEnd(s);
     if (end.playerDefeated) return { kind: 'lose', winner: end.winner ?? null };
-    if (s.freePlay) return null;
+    if (game.session.freePlay) return null;
     if (end.winner) return { kind: end.winner === game.me ? 'win' : 'other', winner: end.winner };
-    if (timeLeftMs(s) === 0) { const w = leaderByLand(s); return { kind: 'time', winner: w }; }
+    if (timeLeftMs(game.session) === 0) { const w = leaderByLand(s); return { kind: 'time', winner: w }; }
     return null;
   }
 
@@ -205,15 +198,15 @@ function boot() {
 
   // ---------------------------------------------------------------- one game day
   function stepDay() {
-    const s = game.state, me = game.me;
+    const s = game.state, me = game.me, notes = game.session.notes;
     const before = snapshot(s, me);
     const hadGrace = graceLeft(s) > 0;
     tick(s);
     for (const n of diff(before, s, me)) {
-      s.uiNotes.push(n);
+      notes.push(n);
       ui.toast(n.textHe, { kind: n.good ? 'good' : 'bad', onClick: n.provinceId ? () => api.jumpToProvince(n.provinceId) : undefined });
     }
-    if (s.uiNotes.length > NOTES_CAP) s.uiNotes.splice(0, s.uiNotes.length - NOTES_CAP);
+    if (notes.length > NOTES_CAP) notes.splice(0, notes.length - NOTES_CAP);
     for (let i = (s.log?.length ?? 0) - 1; i >= 0 && !seen.has(s.log[i]); i--) {
       const e = s.log[i]; seen.add(e);
       if (e.stateId === me) ui.toast(scaleTextHe(e.textHe), { kind: 'event', ms: 12000, onClick: () => api.jumpToProvince(e.provinceId) });
@@ -370,12 +363,12 @@ function boot() {
     }
     const s = game.state;
     if (!game.paused && !game.over) {
-      s.playedMs += dt;
+      game.session.playedMs += dt;
       game.acc += dt * DAYS_PER_SECOND[game.speed] / 1000;
       let n = 0;
       while (game.acc >= 1 && n < 6 && !game.over && !game.paused) { stepDay(); game.acc -= 1; n += 1; }
       if (game.acc > 2) game.acc = 0;
-      if (timeLeftMs(s) !== null) dirty = true;
+      if (timeLeftMs(game.session) !== null) dirty = true;
     }
     if (glide && ease(cam, glide)) glide = null;
     drawMap(ctx, s, cam, {
@@ -384,7 +377,7 @@ function boot() {
     });
     if (dirty && now - lastPanel > 110) {
       dirty = false; lastPanel = now;
-      ui.update({ state: s, me: game.me, ui: view, paused: game.paused, speed: game.speed, over: game.over });
+      ui.update({ state: s, me: game.me, session: game.session, ui: view, paused: game.paused, speed: game.speed, over: game.over });
     }
   }
 

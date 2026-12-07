@@ -93,7 +93,7 @@ export function createUI(root, api) {
     setText(T.share.querySelector('span'), `עולם ${num1(sh.percent)}% · יעד ${sh.target}%`);
     T.share.querySelector('.fill').style.width = `${Math.min(100, sh.percent)}%`;
     T.share.querySelector('.goal').style.insetInlineStart = `${Math.min(100, sh.target)}%`;
-    const left = timeLeftMs(state);
+    const left = timeLeftMs(c.session);
     T.clock.classList.toggle('hidden', left === null);
     if (left !== null) setText(T.clock, `נותרו ${clockHe(left)}`);
     for (const b of top.querySelectorAll('.speed button')) {
@@ -358,7 +358,7 @@ export function createUI(root, api) {
 
   function logTab() {
     const { state, me, ui } = cur;
-    const list = logEntries(state, me, { onlyMine: ui.logMine, limit: 120 });
+    const list = logEntries(state, me, { onlyMine: ui.logMine, limit: 120, notes: cur.session?.notes });
     let h = `<h2>יומן</h2><div class="seg wide"><button class="${ui.logMine ? 'on' : ''}" ${on(() => api.setUi({ logMine: true }))}>מה שנוגע לי</button><button class="${!ui.logMine ? 'on' : ''}" ${on(() => api.setUi({ logMine: false }))}>כל העולם</button></div>`;
     if (!list.length) h += `<p class="muted">${ui.logMine ? 'עוד לא קרה לך כלום. אירועים, קרבות והסכמים שלך יופיעו כאן.' : 'עוד לא קרה כלום בעולם.'}</p>`;
     h += '<div class="log">';
@@ -429,6 +429,7 @@ export function createUI(root, api) {
           <div class="field"><label for="winp">אחוז העולם שצריך כדי לנצח: <b class="winv"></b></label><input id="winp" type="range" min="15" max="80" step="5" value="40"></div>
           <div class="field"><label for="seed">מספר מזל (אותו מספר = אותו משחק)</label><div class="row"><input id="seed" type="number" min="1" max="999999999" value="${opt.seed}"><button class="btn small ghost" data-k="dice">הגרל</button></div></div>
           <button class="btn primary big" data-k="go">התחל משחק</button>
+          <div class="confirm hidden" data-k="ask" role="alertdialog" aria-label="למחוק את המשחק השמור?"><span>יש משחק שמור. להתחיל חדש ולמחוק אותו?</span><button class="btn danger" data-k="yes">כן, התחל חדש</button><button class="btn ghost" data-k="no">ביטול</button></div>
           ${model.saved ? `<button class="btn big ghost" data-k="cont">המשך משחק שמור<small>${esc(model.saved.nameHe)} · ${esc(model.saved.dateHe)}</small></button>` : ''}
         </section>
       </div>`;
@@ -470,7 +471,15 @@ export function createUI(root, api) {
     q('#winp').addEventListener('input', ev => { opt.winPercent = Number(ev.target.value); drawOpts(); });
     q('#seed').addEventListener('input', ev => { opt.seed = Math.max(1, Math.floor(Number(ev.target.value)) || 1); });
     q('[data-k=dice]').onclick = () => { opt.seed = model.rollSeed(); q('#seed').value = opt.seed; };
-    q('[data-k=go]').onclick = () => api.startGame({ playerStateId: opt.stateId, botDifficulty: opt.difficulty, length: opt.length, winPercent: opt.winPercent, seed: opt.seed });
+    const go = () => api.startGame({ playerStateId: opt.stateId, botDifficulty: opt.difficulty, length: opt.length, winPercent: opt.winPercent, seed: opt.seed });
+    const ask = q('[data-k=ask]');
+    // A new game takes the one save slot, so with a saved game the player is asked first.
+    q('[data-k=go]').onclick = () => {
+      if (!model.saved) { go(); return; }
+      ask.classList.remove('hidden'); ask.scrollIntoView({ block: 'nearest' }); q('[data-k=no]').focus();
+    };
+    q('[data-k=yes]').onclick = go;
+    q('[data-k=no]').onclick = () => { ask.classList.add('hidden'); q('[data-k=go]').focus(); };
     if (model.saved) q('[data-k=cont]').onclick = () => api.continueSaved();
     drawList(); drawPick(); drawOpts();
     return { canvas: q('.start-map canvas'), setSelected, selected: () => opt.stateId };
