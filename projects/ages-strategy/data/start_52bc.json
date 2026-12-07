@@ -611,7 +611,7 @@
   },
   {
    "id": "c_massalia",
-   "name": "Nikanor",
+   "name": "Xenokles",
    "dynasty": "dyn_philaid",
    "birthYear": -86,
    "traits": [
@@ -650,8 +650,8 @@
   },
   {
    "id": "c_sequani",
-   "name": "Viridomarus",
-   "dynasty": "dyn_carnutos",
+   "name": "Tasgetios",
+   "dynasty": "dyn_lingonos",
    "birthYear": -80,
    "traits": [
     "veteran",
@@ -662,9 +662,9 @@
   },
   {
    "id": "c_helvetii",
-   "name": "Eporedorix",
-   "dynasty": "dyn_remos",
-   "birthYear": -93,
+   "name": "Cantorix",
+   "dynasty": "dyn_senonos",
+   "birthYear": -87,
    "traits": [
     "builder",
     "strategist",
@@ -675,8 +675,8 @@
   },
   {
    "id": "c_belgae",
-   "name": "Indutiomarus",
-   "dynasty": "dyn_arvernos",
+   "name": "Vertiscos",
+   "dynasty": "dyn_haeduos",
    "birthYear": -103,
    "traits": [
     "brave",
@@ -700,8 +700,8 @@
   },
   {
    "id": "c_veneti",
-   "name": "Commius",
-   "dynasty": "dyn_bellovacos",
+   "name": "Bellinorix",
+   "dynasty": "dyn_senonos",
    "birthYear": -117,
    "traits": [
     "pious",
@@ -723,9 +723,9 @@
   },
   {
    "id": "c_aquitani",
-   "name": "Commius",
-   "dynasty": "dyn_bellovacos",
-   "birthYear": -77,
+   "name": "Ambicatos",
+   "dynasty": "dyn_arvernos",
+   "birthYear": -91,
    "traits": [
     "pious",
     "greedy",
@@ -735,9 +735,9 @@
   },
   {
    "id": "c_pro_roman_gauls",
-   "name": "Convictolitavis",
-   "dynasty": "dyn_bellovacos",
-   "birthYear": -88,
+   "name": "Camulacos",
+   "dynasty": "dyn_senonos",
+   "birthYear": -89,
    "traits": [
     "honest",
     "veteran",
@@ -771,13 +771,12 @@
   },
   {
    "id": "c_cantiaci",
-   "name": "Imanuentius",
+   "name": "Esunertos",
    "dynasty": "dyn_britannos",
-   "birthYear": -120,
+   "birthYear": -117,
    "traits": [
-    "frugal",
-    "robust",
-    "scholar"
+    "cruel",
+    "zealous"
    ],
    "stateId": "cantiaci"
   },
@@ -796,7 +795,7 @@
   },
   {
    "id": "c_dumnonii",
-   "name": "Imanuentius",
+   "name": "Adminos",
    "dynasty": "dyn_britannos",
    "birthYear": -112,
    "traits": [
@@ -809,20 +808,20 @@
   },
   {
    "id": "c_dobunni",
-   "name": "Addedomarus",
-   "dynasty": "dyn_deceangli",
-   "birthYear": -74,
+   "name": "Tincomaros",
+   "dynasty": "dyn_demetae",
+   "birthYear": -95,
    "traits": [
-    "robust",
+    "ambitious",
     "greedy",
-    "pious",
-    "brave"
+    "lazy",
+    "robust"
    ],
    "stateId": "dobunni"
   },
   {
    "id": "c_silures",
-   "name": "Dubnovellaunus",
+   "name": "Vericos",
    "dynasty": "dyn_britannos",
    "birthYear": -110,
    "traits": [
@@ -834,7 +833,7 @@
   },
   {
    "id": "c_iceni",
-   "name": "Cingetorix",
+   "name": "Eppaticos",
    "dynasty": "dyn_ordovicos",
    "birthYear": -112,
    "traits": [
@@ -846,7 +845,7 @@
   },
   {
    "id": "c_corieltauvi",
-   "name": "Imanuentius",
+   "name": "Eprillos",
    "dynasty": "dyn_demetae",
    "birthYear": -102,
    "traits": [
@@ -858,7 +857,7 @@
   },
   {
    "id": "c_brigantes",
-   "name": "Dubnovellaunus",
+   "name": "Segomos",
    "dynasty": "dyn_demetae",
    "birthYear": -78,
    "traits": [
@@ -871,7 +870,7 @@
   },
   {
    "id": "c_caledonii",
-   "name": "Imanuentius",
+   "name": "Toutomaros",
    "dynasty": "dyn_ordovicos",
    "birthYear": -118,
    "traits": [
@@ -883,7 +882,7 @@
   },
   {
    "id": "c_hibernia",
-   "name": "Segovax",
+   "name": "Bodvoc",
    "dynasty": "dyn_deceangli",
    "birthYear": -80,
    "traits": [
@@ -896,19 +895,18 @@
   },
   {
    "id": "c_suebi",
-   "name": "Ariovistus",
-   "dynasty": "dyn_suebi",
-   "birthYear": -105,
+   "name": "Hariwulf",
+   "dynasty": "dyn_harjungs",
+   "birthYear": -81,
    "traits": [
-    "cruel",
-    "brave",
-    "veteran"
+    "corrupt",
+    "frugal"
    ],
    "stateId": "suebi"
   },
   {
    "id": "c_cherusci",
-   "name": "Boiorix",
+   "name": "Gannar",
    "dynasty": "dyn_ingwaz",
    "birthYear": -87,
    "traits": [
@@ -919,7 +917,7 @@
   },
   {
    "id": "c_chatti",
-   "name": "Boiorix",
+   "name": "Ansulf",
    "dynasty": "dyn_amalungs",
    "birthYear": -103,
    "traits": [
@@ -932,7 +930,7 @@
   },
   {
    "id": "c_ubii",
-   "name": "Inguiomerus",
+   "name": "Sigiwulf",
    "dynasty": "dyn_harjungs",
    "birthYear": -91,
    "traits": [
@@ -943,8 +941,8 @@
   },
   {
    "id": "c_boii",
-   "name": "Litaviccus",
-   "dynasty": "dyn_haeduos",
+   "name": "Eposmaros",
+   "dynasty": "dyn_bellovacos",
    "birthYear": -106,
    "traits": [
     "stubborn",
@@ -967,7 +965,7 @@
   },
   {
    "id": "c_lugii",
-   "name": "Maroboduus",
+   "name": "Hrodmar",
    "dynasty": "dyn_wulfungs",
    "birthYear": -77,
    "traits": [
@@ -979,7 +977,7 @@
   },
   {
    "id": "c_gutones",
-   "name": "Arminim",
+   "name": "Teuderik",
    "dynasty": "dyn_ingwaz",
    "birthYear": -98,
    "traits": [
@@ -992,19 +990,19 @@
   },
   {
    "id": "c_baltic_tribes",
-   "name": "Gudrik",
-   "dynasty": "dyn_skioldungs",
-   "birthYear": -101,
+   "name": "Lemmik",
+   "dynasty": "dyn_ulfungs",
+   "birthYear": -106,
    "traits": [
     "cruel",
-    "frugal",
-    "veteran"
+    "wrathful",
+    "zealous"
    ],
    "stateId": "baltic_tribes"
   },
   {
    "id": "c_finnic_tribes",
-   "name": "Olaf",
+   "name": "Yurma",
    "dynasty": "dyn_wendels",
    "birthYear": -113,
    "traits": [
@@ -1016,7 +1014,7 @@
   },
   {
    "id": "c_forest_tribes",
-   "name": "Thorulf",
+   "name": "Swanhild",
    "dynasty": "dyn_wendels",
    "birthYear": -92,
    "traits": [
@@ -1027,7 +1025,7 @@
   },
   {
    "id": "c_scandinavians",
-   "name": "Olaf",
+   "name": "Rugnar",
    "dynasty": "dyn_ulfungs",
    "birthYear": -87,
    "traits": [
@@ -1039,7 +1037,7 @@
   },
   {
    "id": "c_raeti",
-   "name": "Indutiomarus",
+   "name": "Cavarillos",
    "dynasty": "dyn_arvernos",
    "birthYear": -79,
    "traits": [
@@ -1052,18 +1050,19 @@
   },
   {
    "id": "c_noricum",
-   "name": "Cotus",
-   "dynasty": "dyn_lingonos",
-   "birthYear": -79,
+   "name": "Orgenos",
+   "dynasty": "dyn_haeduos",
+   "birthYear": -84,
    "traits": [
+    "scholar",
     "drunkard",
-    "craven"
+    "wrathful"
    ],
    "stateId": "noricum"
   },
   {
    "id": "c_pannonians",
-   "name": "Teres",
+   "name": "Dardas",
    "dynasty": "dyn_daesitiates",
    "birthYear": -93,
    "traits": [
@@ -1075,7 +1074,7 @@
   },
   {
    "id": "c_illyrians",
-   "name": "Teres",
+   "name": "Bardulos",
    "dynasty": "dyn_daesitiates",
    "birthYear": -98,
    "traits": [
@@ -1088,7 +1087,7 @@
   },
   {
    "id": "c_scordisci",
-   "name": "Seuthes",
+   "name": "Teutaras",
    "dynasty": "dyn_dardani",
    "birthYear": -94,
    "traits": [
@@ -1124,7 +1123,7 @@
   },
   {
    "id": "c_scythians",
-   "name": "Scilurus",
+   "name": "Pharzoios",
    "dynasty": "dyn_aorsi",
    "birthYear": -109,
    "traits": [
@@ -1135,7 +1134,7 @@
   },
   {
    "id": "c_sarmatians",
-   "name": "Spadines",
+   "name": "Amagas",
    "dynasty": "dyn_iazyges",
    "birthYear": -116,
    "traits": [
@@ -1160,7 +1159,7 @@
   },
   {
    "id": "c_dahae_massagetae",
-   "name": "Gatalos",
+   "name": "Sardiakos",
    "dynasty": "dyn_siraces",
    "birthYear": -118,
    "traits": [
@@ -1183,7 +1182,7 @@
   },
   {
    "id": "c_rhodes",
-   "name": "Nikanor",
+   "name": "Dionysodoros",
    "dynasty": "dyn_eumolpid",
    "birthYear": -85,
    "traits": [
@@ -1219,8 +1218,8 @@
   },
   {
    "id": "c_commagene",
-   "name": "Tarkondimotos",
-   "dynasty": "dyn_attalid",
+   "name": "Zenodoros",
+   "dynasty": "dyn_ariarathid",
    "birthYear": -102,
    "traits": [
     "drunkard",
@@ -1231,8 +1230,8 @@
   },
   {
    "id": "c_pontus",
-   "name": "Tarkondimotos",
-   "dynasty": "dyn_tarkondimotid",
+   "name": "Ormoges",
+   "dynasty": "dyn_kinnamid",
    "birthYear": -120,
    "traits": [
     "ambitious",
@@ -1255,7 +1254,7 @@
   },
   {
    "id": "c_iberia_kartli",
-   "name": "Vahan",
+   "name": "Hrachya",
    "dynasty": "dyn_artaxiad",
    "birthYear": -99,
    "traits": [
@@ -1267,20 +1266,19 @@
   },
   {
    "id": "c_caucasian_albania",
-   "name": "Zariadres",
-   "dynasty": "dyn_zariadrid",
-   "birthYear": -82,
+   "name": "Vahe",
+   "dynasty": "dyn_bagratuni",
+   "birthYear": -85,
    "traits": [
-    "frugal",
-    "merciful",
-    "wrathful",
-    "lazy"
+    "lazy",
+    "generous",
+    "charming"
    ],
    "stateId": "caucasian_albania"
   },
   {
    "id": "c_atropatene",
-   "name": "Zariadres",
+   "name": "Aramaneak",
    "dynasty": "dyn_zariadrid",
    "birthYear": -120,
    "traits": [
@@ -1316,7 +1314,7 @@
   },
   {
    "id": "c_elymais",
-   "name": "Artabanus",
+   "name": "Spitamos",
    "dynasty": "dyn_arsacid",
    "birthYear": -77,
    "traits": [
@@ -1327,7 +1325,7 @@
   },
   {
    "id": "c_characene",
-   "name": "Vologases",
+   "name": "Vahbarz",
    "dynasty": "dyn_karen",
    "birthYear": -97,
    "traits": [
@@ -1340,7 +1338,7 @@
   },
   {
    "id": "c_adiabene",
-   "name": "Hyspaosines",
+   "name": "Shamsigeramos",
    "dynasty": "dyn_monobazid",
    "birthYear": -100,
    "traits": [
@@ -1389,7 +1387,7 @@
   },
   {
    "id": "c_arab_tribes",
-   "name": "Aretas",
+   "name": "Taimallat",
    "dynasty": "dyn_thamudic",
    "birthYear": -82,
    "traits": [
@@ -1438,7 +1436,7 @@
   },
   {
    "id": "c_libyan_tribes",
-   "name": "Gulussa",
+   "name": "Bagas",
    "dynasty": "dyn_massyli",
    "birthYear": -95,
    "traits": [
@@ -1449,7 +1447,7 @@
   },
   {
    "id": "c_garamantes",
-   "name": "Gulussa",
+   "name": "Verminos",
    "dynasty": "dyn_masaesyli",
    "birthYear": -72,
    "traits": [
@@ -1462,7 +1460,7 @@
   },
   {
    "id": "c_gaetuli",
-   "name": "Hiempsal",
+   "name": "Lacumazes",
    "dynasty": "dyn_nasamones",
    "birthYear": -120,
    "traits": [
@@ -1497,7 +1495,7 @@
   },
   {
    "id": "c_lusitani",
-   "name": "Olindicus",
+   "name": "Retogenes",
    "dynasty": "dyn_turduli",
    "birthYear": -72,
    "traits": [
@@ -1510,19 +1508,19 @@
   },
   {
    "id": "c_celtiberi",
-   "name": "Retogenes",
-   "dynasty": "dyn_lusones",
-   "birthYear": -100,
+   "name": "Ambon",
+   "dynasty": "dyn_astures",
+   "birthYear": -103,
    "traits": [
-    "wrathful",
+    "patient",
     "greedy",
-    "patient"
+    "stubborn"
    ],
    "stateId": "celtiberi"
   },
   {
    "id": "c_cantabri",
-   "name": "Caros",
+   "name": "Leucon",
    "dynasty": "dyn_arevaci",
    "birthYear": -102,
    "traits": [
@@ -1534,7 +1532,7 @@
   },
   {
    "id": "c_saka_sistan",
-   "name": "Vonones",
+   "name": "Liakos",
    "dynasty": "dyn_sogdian",
    "birthYear": -110,
    "traits": [
@@ -1546,7 +1544,7 @@
   },
   {
    "id": "c_indo_scythians",
-   "name": "Kujula",
+   "name": "Rajamitra",
    "dynasty": "dyn_sogdian",
    "birthYear": -100,
    "traits": [
@@ -1559,7 +1557,7 @@
   },
   {
    "id": "c_indo_greek",
-   "name": "Vonones",
+   "name": "Patikos",
    "dynasty": "dyn_saka",
    "birthYear": -87,
    "traits": [
@@ -1570,20 +1568,20 @@
   },
   {
    "id": "c_yuezhi",
-   "name": "Heraios",
-   "dynasty": "dyn_kangju",
-   "birthYear": -79,
+   "name": "Hagana",
+   "dynasty": "dyn_pahlava",
+   "birthYear": -98,
    "traits": [
-    "paranoid",
-    "wise",
+    "patient",
+    "honest",
     "greedy",
-    "diligent"
+    "paranoid"
    ],
    "stateId": "yuezhi"
   },
   {
    "id": "c_kangju",
-   "name": "Heraios",
+   "name": "Sodarkos",
    "dynasty": "dyn_saka",
    "birthYear": -81,
    "traits": [
@@ -1607,20 +1605,19 @@
   },
   {
    "id": "c_kanva",
-   "name": "Susarman",
-   "dynasty": "dyn_shunga",
-   "birthYear": -103,
+   "name": "Gotamos",
+   "dynasty": "dyn_satavahana",
+   "birthYear": -104,
    "traits": [
     "wise",
     "sickly",
-    "strategist",
-    "brave"
+    "strategist"
    ],
    "stateId": "kanva"
   },
   {
    "id": "c_satavahana",
-   "name": "Bhumimitra",
+   "name": "Vasudeva",
    "dynasty": "dyn_kanvayana",
    "birthYear": -108,
    "traits": [
@@ -1648,28 +1645,28 @@
    "name": "Haedui"
   },
   {
-   "id": "dyn_carnutos",
-   "name": "Carnutos"
+   "id": "dyn_lingonos",
+   "name": "Lingonos"
   },
   {
-   "id": "dyn_remos",
-   "name": "Remos"
+   "id": "dyn_senonos",
+   "name": "Senonos"
   },
   {
-   "id": "dyn_arvernos",
-   "name": "Arvernos"
+   "id": "dyn_haeduos",
+   "name": "Haeduos"
   },
   {
    "id": "dyn_treveri",
    "name": "Treveri"
   },
   {
-   "id": "dyn_bellovacos",
-   "name": "Bellovacos"
-  },
-  {
    "id": "dyn_carnutes",
    "name": "Carnutes"
+  },
+  {
+   "id": "dyn_arvernos",
+   "name": "Arvernos"
   },
   {
    "id": "dyn_catuvellauni",
@@ -1688,20 +1685,20 @@
    "name": "Atrebates"
   },
   {
-   "id": "dyn_deceangli",
-   "name": "Deceangli"
+   "id": "dyn_demetae",
+   "name": "Demetae"
   },
   {
    "id": "dyn_ordovicos",
    "name": "Ordovicos"
   },
   {
-   "id": "dyn_demetae",
-   "name": "Demetae"
+   "id": "dyn_deceangli",
+   "name": "Deceangli"
   },
   {
-   "id": "dyn_suebi",
-   "name": "Suebi"
+   "id": "dyn_harjungs",
+   "name": "Harjungs"
   },
   {
    "id": "dyn_ingwaz",
@@ -1712,12 +1709,8 @@
    "name": "Amalungs"
   },
   {
-   "id": "dyn_harjungs",
-   "name": "Harjungs"
-  },
-  {
-   "id": "dyn_haeduos",
-   "name": "Haeduos"
+   "id": "dyn_bellovacos",
+   "name": "Bellovacos"
   },
   {
    "id": "dyn_cimbri",
@@ -1728,20 +1721,12 @@
    "name": "Wulfungs"
   },
   {
-   "id": "dyn_skioldungs",
-   "name": "Skioldungs"
-  },
-  {
-   "id": "dyn_wendels",
-   "name": "Wendels"
-  },
-  {
    "id": "dyn_ulfungs",
    "name": "Ulfungs"
   },
   {
-   "id": "dyn_lingonos",
-   "name": "Lingonos"
+   "id": "dyn_wendels",
+   "name": "Wendels"
   },
   {
    "id": "dyn_daesitiates",
@@ -1792,12 +1777,12 @@
    "name": "Ariobarzanids"
   },
   {
-   "id": "dyn_attalid",
-   "name": "Attalid"
+   "id": "dyn_ariarathid",
+   "name": "Ariarathid"
   },
   {
-   "id": "dyn_tarkondimotid",
-   "name": "Tarkondimotid"
+   "id": "dyn_kinnamid",
+   "name": "Kinnamid"
   },
   {
    "id": "dyn_artaxiads",
@@ -1806,6 +1791,10 @@
   {
    "id": "dyn_artaxiad",
    "name": "Artaxiad"
+  },
+  {
+   "id": "dyn_bagratuni",
+   "name": "Bagratuni"
   },
   {
    "id": "dyn_zariadrid",
@@ -1880,8 +1869,8 @@
    "name": "Turduli"
   },
   {
-   "id": "dyn_lusones",
-   "name": "Lusones"
+   "id": "dyn_astures",
+   "name": "Astures"
   },
   {
    "id": "dyn_arevaci",
@@ -1896,16 +1885,16 @@
    "name": "Saka"
   },
   {
-   "id": "dyn_kangju",
-   "name": "Kangju"
+   "id": "dyn_pahlava",
+   "name": "Pahlava"
   },
   {
    "id": "dyn_kuninda",
    "name": "Kuninda"
   },
   {
-   "id": "dyn_shunga",
-   "name": "Shunga"
+   "id": "dyn_satavahana",
+   "name": "Satavahana"
   },
   {
    "id": "dyn_kanvayana",

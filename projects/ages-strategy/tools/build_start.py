@@ -55,49 +55,49 @@ EXCLUSIVE = [
 
 # ---------------------------------------------------------------- culture pools
 POOLS = {
-    "roman": (["Gaius", "Lucius", "Marcus", "Publius", "Quintus", "Titus", "Gnaeus", "Aulus"],
-              ["Aemilius", "Valerius", "Fabius", "Sulpicius", "Licinius", "Domitius"]),
-    "greek": (["Alexandros", "Philippos", "Demetrios", "Antigonos", "Lysimachos", "Nikanor", "Theodotos", "Kleon"],
+    "roman": (["Aulus Postumius", "Lucius Tullius", "Quintus Flavius", "Titus Sempronius", "Publius Rutilius", "Gnaeus Cornelius", "Marcus Servilius", "Gaius Atilius"],
+              ["Aemilia", "Valeria", "Fabia", "Sulpicia", "Licinia", "Domitia"]),
+    "greek": (["Theodotos", "Euphranor", "Kallias", "Menandros", "Aristion", "Xenokles", "Dionysodoros", "Hegesias", "Nikostratos", "Pythodoros"],
               ["Alkmaionid", "Philaid", "Eteoboutad", "Kerykid", "Eumolpid", "Bakchiad"]),
-    "gallic": (["Commius", "Dumnorix", "Litaviccus", "Eporedorix", "Viridomarus", "Cotus", "Convictolitavis", "Indutiomarus"],
-               ["Arvernos", "Haeduos", "Carnutos", "Bellovacos", "Remos", "Lingonos"]),
-    "briton": (["Imanuentius", "Tasciovanus", "Cingetorix", "Carvilius", "Taximagulus", "Segovax", "Addedomarus", "Dubnovellaunus"],
+    "gallic": (["Bellinorix", "Catuvolcos", "Dagovassos", "Eposmaros", "Vellaunos", "Ategnatos", "Cantorix", "Sacrotos", "Tasgetios", "Orgenos", "Luctoros", "Camulacos", "Cavarillos", "Moritasgos", "Drappos", "Ambicatos", "Segomaros", "Vertiscos", "Cingetos"],
+               ["Arvernos", "Haeduos", "Carnutos", "Bellovacos", "Remos", "Lingonos", "Senonos", "Pictonos"]),
+    "briton": (["Adminos", "Eprillos", "Toutomaros", "Eppaticos", "Vosenios", "Cunovindos", "Bodvoc", "Antedios", "Vericos", "Esunertos", "Tincomaros", "Volisios", "Dumnovellaunos", "Segomos"],
                ["Britannos", "Cornovios", "Ordovicos", "Deceangli", "Demetae", "Parisos"]),
-    "german": (["Segestes", "Inguiomerus", "Boiorix", "Teutobod", "Nasua", "Catumerus", "Arminim", "Maroboduus"],
+    "german": (["Sigiwulf", "Hariwulf", "Liudgast", "Gannar", "Ansulf", "Wulfhari", "Gaisric", "Hrodmar", "Teuderik", "Alamar"],
                ["Amalungs", "Baltungs", "Wulfungs", "Harjungs", "Ingwaz", "Skilfings"]),
-    "northern": (["Gudrik", "Thorulf", "Ragnvald", "Alrik", "Vidar", "Halfdan", "Yngvar", "Olaf"],
+    "northern": (["Hagwulf", "Ansuz", "Wodurik", "Swanhild", "Harjis", "Ermanwulf", "Sigiwar", "Haukaz", "Rugnar", "Wihtaz", "Daukis", "Vytaras", "Kernius", "Aistis", "Yurma", "Kalvis", "Tarvis", "Lemmik"],
                  ["Ulfungs", "Skioldungs", "Ynglings", "Haddings", "Wendels", "Rugs"]),
-    "balkan": (["Cotys", "Sadalas", "Rhescuporis", "Seuthes", "Teres", "Bithys", "Bato", "Pinnes"],
+    "balkan": (["Dolgas", "Mucapor", "Skuras", "Teutaras", "Dardas", "Bardulos", "Plator", "Verzo", "Daizos", "Epadas"],
                ["Odrysae", "Besses", "Dardani", "Daesitiates", "Breuci", "Autariatae"]),
-    "dacian": (["Comosicus", "Scorilo", "Duras", "Cotiso", "Dicomes", "Rholes", "Zyraxes", "Dapyx"],
+    "dacian": (["Dromichaites", "Oroles", "Dekaneos", "Zalmodegikos", "Rubobostes", "Thiamarkos", "Bitos", "Zoltes"],
                ["Getae", "Costoboci", "Carpi", "Triballi", "Buri", "Cotini"]),
-    "steppe": (["Scilurus", "Palakus", "Gatalos", "Sirakes", "Abeacus", "Spadines", "Zarina", "Tanais"],
+    "steppe": (["Pharzoios", "Arsakes", "Eubiotos", "Sardiakos", "Tasios", "Khoriene", "Amagas", "Siraxes", "Zorsines", "Eunones"],
                ["Aorsi", "Siraces", "Roxolani", "Iazyges", "Alani", "Sauromatae"]),
-    "anatolian": (["Mithridates", "Ariarathes", "Artamenes", "Datames", "Pharnakes", "Tarkondimotos", "Kinnamos", "Orophernes"],
-                  ["Mithridatid", "Ariarathid", "Orontid", "Tarkondimotid", "Attalid", "Kinnamid"]),
-    "armenian": (["Artaxias", "Tigranes", "Artavasdes", "Arshak", "Zariadres", "Vahan", "Gnel", "Vardan"],
+    "anatolian": (["Artamenes", "Kamnaskires", "Ormoges", "Tarkumbios", "Sibyrtios", "Zenodoros", "Moaphernes", "Hypsikrates"],
+                  ["Orontid", "Tarkondimotid", "Attalid", "Kinnamid", "Ariarathid", "Mithridatid"]),
+    "armenian": (["Zareh", "Vramshapuh", "Aramaneak", "Eruand", "Mushegh", "Hrachya", "Tiran", "Vahe"],
                  ["Artaxiad", "Orontid", "Zariadrid", "Mamikonian", "Bagratuni", "Gnuni"]),
-    "persian": (["Mithridates", "Phraates", "Artabanus", "Vologases", "Osroes", "Tiridates", "Gotarzes", "Darius"],
+    "persian": (["Bagadates", "Vahbarz", "Spitamos", "Pabagos", "Ardaxos", "Tiridoz", "Manuchihr", "Farnabazos"],
                 ["Arsacid", "Karen", "Suren", "Frataraka", "Mihran", "Ispahbudhan"]),
-    "mesopotamian": (["Abgar", "Sampsiceramus", "Iamblichus", "Azizus", "Manu", "Hyspaosines", "Barsabbas", "Sanatruces"],
+    "mesopotamian": (["Sanatruq", "Barlaha", "Wael", "Ma'nu", "Nasru", "Shamsigeramos", "Bar-Ate", "Hairan"],
                      ["Abgarid", "Hatran", "Izates", "Monobazid", "Manuid", "Ma'nu"]),
-    "hebrew": (["Simon", "Judah", "Eleazar", "Jonathan", "Joseph", "Matthias", "Ananias", "Hezekiah"],
-               ["Hasmonean", "Tobiad", "Oniad", "Boethusian", "Hakkoz", "Jedaiah"]),
-    "arab": (["Obodas", "Aretas", "Rabbel", "Syllaeus", "Malichus", "Zaid", "Taim", "Wahb"],
+    "hebrew": (["Eleazar", "Jonathan", "Joseph", "Matthias", "Ananias", "Hezekiah", "Nahum", "Zadok"],
+               ["Tobiad", "Oniad", "Boethusian", "Hakkoz", "Jedaiah", "Zadokite"]),
+    "arab": (["Zabdibel", "Taimallat", "Hubaishat", "Qaynu", "Salamallat", "Ghawth", "Imru", "Wahballat"],
              ["Nabataean", "Thamudic", "Lihyanite", "Kindite", "Qedarite", "Tayyi"]),
     "southarab": (["Karibil", "Ilsharah", "Yadamar", "Sumuhu", "Yasdhuq", "Dhamar", "Waraw", "Alhan"],
                   ["Yahdib", "Sumhu", "Dhu Raydan", "Hamdan", "Himyar", "Ma'in"]),
-    "egyptian": (["Petosiris", "Harmachis", "Pasherenptah", "Padiusir", "Horemheb", "Nakhthorheb", "Imhotep", "Wennefer"],
+    "egyptian": (["Petosiris", "Harmachis", "Pasherenptah", "Padiusir", "Horemheb", "Nakhthorheb", "Wennefer", "Teos"],
                  ["Memphite", "Theban", "Saite", "Hermopolitan", "Bubastite", "Tanite"]),
     "nubian": (["Amanirenas", "Teriteqas", "Akinidad", "Natakamani", "Shorkaror", "Arkamani", "Amanikhabale", "Tanyidamani"],
                ["Napatan", "Meroitic", "Kushite", "Nobatae", "Blemmyes", "Kentake"]),
-    "berber": (["Masinissa", "Micipsa", "Gulussa", "Hiempsal", "Adherbal", "Gauda", "Masgaba", "Syphax"],
+    "berber": (["Zelalsen", "Tacfarios", "Bagas", "Verminos", "Mastarab", "Lacumazes", "Eshmun", "Ideles", "Arabion", "Massugrada"],
                ["Massyli", "Masaesyli", "Gaetulian", "Garamantian", "Mauri", "Nasamones"]),
-    "iberian": (["Indortes", "Viriathus", "Corocotta", "Olindicus", "Retogenes", "Leucon", "Caros", "Megara"],
+    "iberian": (["Indortes", "Corocotta", "Olindicus", "Retogenes", "Leucon", "Caros", "Megara", "Ambon"],
                 ["Vaccaei", "Turduli", "Lusones", "Arevaci", "Callaeci", "Astures"]),
-    "indian": (["Vasudeva", "Bhumimitra", "Narayana", "Susarman", "Simuka", "Pushyamitra", "Devabhuti", "Kanha"],
+    "indian": (["Vasudeva", "Bhumimitra", "Narayana", "Susarman", "Devabhuti", "Gotamos", "Satamitra", "Haritiputa"],
                ["Kanvayana", "Satavahana", "Shunga", "Yaudheya", "Arjunayana", "Kuninda"]),
-    "central_asian": (["Azes", "Maues", "Vonones", "Spalirises", "Kujula", "Heraios", "Hermaios", "Sapadbizes"],
+    "central_asian": (["Spalagadames", "Zeionises", "Liakos", "Patikos", "Sodarkos", "Rajamitra", "Agathodoros", "Hagana", "Artemidoros", "Sapaleizes"],
                       ["Saka", "Yuezhi", "Kushan", "Kangju", "Pahlava", "Sogdian"]),
 }
 
@@ -138,7 +138,6 @@ NAMED = {
     "treveri": ("Cingetorix", "Treveri", -90, ["honest", "patient"]),
     "atrebates": ("Commius", "Atrebates", -90, ["deceitful", "brave"]),
     "carnutes": ("Gutruatus", "Carnutes", -85, ["wrathful", "zealous"]),
-    "suebi": ("Ariovistus", "Suebi", -105, ["cruel", "brave", "veteran"]),
     "catuvellauni": ("Cassivellaunus", "Catuvellauni", -87, ["strategist", "stubborn", "brave"]),
     "cimbri": ("Cimberius", "Cimbri", -87, ["brave", "wrathful"]),
     "dacia": ("Burebista", "Getae", -100, ["ambitious", "strategist", "zealous"]),
@@ -224,6 +223,7 @@ def main():
 
     out_states, chars = [], []
     used_capitals = set()
+    used_names = {v[0] for v in NAMED.values()}
     for idx, s in enumerate(states):
         sid = s["id"]
         rng = random.Random(52_000 + idx)
@@ -232,12 +232,12 @@ def main():
         if sid in NAMED:
             name, dyn_name, birth, fixed = NAMED[sid]
         else:
-            name = rng.choice(males)
+            free = [n for n in males if n not in used_names]
+            name = rng.choice(free) if free else rng.choice(males) + " II"
             dyn_name = rng.choice(families)
-            if culture == "roman":
-                name = f"{name} {dyn_name}"
             birth = rng.randint(-120, -72)
             fixed = []
+        used_names.add(name)
         traits = draw_traits(rng, fixed)
         cid = "c_" + sid
         chars.append({"id": cid, "name": name, "dynasty": dynasty(dyn_name),

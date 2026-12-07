@@ -60,3 +60,19 @@ test('capitals are unique and owned by their state', () => {
     assert.equal(p.owner, s.id);
   }
 });
+
+test('all character names are unique', () => {
+  const names = start.characters.map((c) => c.name);
+  const dups = names.filter((n, i) => names.indexOf(n) !== i);
+  assert.deepEqual(dups, []);
+});
+
+test('famous / anachronistic names denylist', () => {
+  const count = (n) => start.characters.filter((c) => c.name.split(' ').includes(n)).length;
+  assert.ok(count('Commius') <= 1);
+  for (const n of ['Olaf', 'Gudrik', 'Thorulf', 'Arminim', 'Ariovistus', 'Maroboduus', 'Arminius']) {
+    assert.equal(count(n), 0, n);
+  }
+  const commius = start.characters.find((c) => c.name === 'Commius');
+  if (commius) assert.equal(commius.stateId, 'atrebates');
+});
