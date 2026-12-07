@@ -57,6 +57,12 @@ function queueOffer(state, kind, from, to) {
   return true;
 }
 
+/** Is the offer on the desk (and not expired)? */
+function hasOffer(state, kind, from, to) {
+  expireOffers(state);
+  return notebook(state).pending.some(p => p.kind === kind && p.from === from && p.to === to);
+}
+
 /** Take an offer off the desk. True if it was there (and not expired). */
 function takeOffer(state, kind, from, to) {
   expireOffers(state);
@@ -158,14 +164,17 @@ function run(state, cmd, st) {
       // a refused command changes nothing at all.
       let sent;
       if (to === state.options?.playerStateId) { // a human decides for himself: leave the offer on his desk
-        sent = trust(state, to, me) >= ALLIANCE_TRUST_THRESHOLD && queueOffer(state, 'alliance', me, to);
+        sent = !atWar(state, me, to) && trust(state, to, me) >= ALLIANCE_TRUST_THRESHOLD && queueOffer(state, 'alliance', me, to);
       } else sent = wouldAcceptAlliance(state, to, me) && formAlliance(state, me, to);
       if (sent) notebook(state).lastProposal[me] = state.day;
       return sent;
     }
     case 'respondAlliance': {
-      if (typeof cmd.from !== 'string' || !takeOffer(state, 'alliance', cmd.from, me)) return false;
-      return cmd.accept === true ? formAlliance(state, cmd.from, me) : true;
+      if (typeof cmd.from !== 'string' || !hasOffer(state, 'alliance', cmd.from, me)) return false;
+      // sign first, then clear the desk: a signature that fails leaves the offer where it was
+      if (cmd.accept === true && !formAlliance(state, cmd.from, me)) return false;
+      takeOffer(state, 'alliance', cmd.from, me);
+      return true;
     }
     case 'declareWar': {
       if (typeof cmd.to !== 'string' || !declareWar(state, me, cmd.to)) return false;
@@ -181,8 +190,10 @@ function run(state, cmd, st) {
       return sent;
     }
     case 'respondPeace': {
-      if (typeof cmd.from !== 'string' || !takeOffer(state, 'peace', cmd.from, me)) return false;
-      return cmd.accept === true ? signPeace(state, cmd.from, me) : true;
+      if (typeof cmd.from !== 'string' || !hasOffer(state, 'peace', cmd.from, me)) return false;
+      if (cmd.accept === true && !signPeace(state, cmd.from, me)) return false; // (signing withdraws the offer itself)
+      takeOffer(state, 'peace', cmd.from, me);
+      return true;
     }
     case 'breakAlliance': {
       if (typeof cmd.to !== 'string' || !areAllied(state, me, cmd.to)) return false;

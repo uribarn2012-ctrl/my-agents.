@@ -46,6 +46,10 @@ TRAITS = [
     ("scholar", "משכיל", "קורא ולומד: חי ארוך, מנהל טוב.", {"income": 0.05, "lifespan": 5}),
 ]
 TRAIT_IDS = [t[0] for t in TRAITS]
+# Written to traits.json but never drawn for the starting characters (so the start data stays as it is).
+EXTRA_TRAITS = [
+    ("tactician", "טקטיקן", "מנצל כל גבעה ונחל כדי להכריע את הקרב.", {"armyStrength": 0.2}),
+]
 # traits that contradict each other are never drawn together
 EXCLUSIVE = [
     {"brave", "craven"}, {"generous", "greedy", "frugal"}, {"cruel", "merciful"},
@@ -223,7 +227,7 @@ def main():
     for p in mp["provinces"]:
         owned.setdefault(p["owner"], []).append(p["id"])
 
-    traits_out = [{"id": i, "nameHe": n, "descHe": d, "mods": m} for i, n, d, m in TRAITS]
+    traits_out = [{"id": i, "nameHe": n, "descHe": d, "mods": m} for i, n, d, m in TRAITS + EXTRA_TRAITS]
 
     dynasties, dyn_ids = [], {}
     def dynasty(name):

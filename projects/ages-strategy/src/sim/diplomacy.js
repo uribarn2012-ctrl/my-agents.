@@ -45,7 +45,7 @@ export function trust(state, observer, target) {
 /** `to` decides whether to accept. Returns true and records the alliance, or false and changes nothing. */
 export function proposeAlliance(state, from, to) {
   if (from === to || !live(state, from) || !live(state, to)) return false;
-  if (areAllied(state, from, to)) return false;
+  if (areAllied(state, from, to) || atWar(state, from, to)) return false; // never allied and at war at once
   if (trust(state, to, from) < ALLIANCE_TRUST_THRESHOLD) return false;
   state.alliances = Array.isArray(state.alliances) ? state.alliances : [...(state.alliances ?? [])];
   state.alliances.push(keyOf(from, to));
@@ -72,6 +72,18 @@ const graceDays = state => state.options?.graceDays ?? GRACE_DAYS;
 const needsDeclaration = state => state.options?.warDeclaration !== false;
 const landOf = (state, id) => { let n = 0; for (const p of Object.values(state.provinces ?? {})) if (p.owner === id) n += 1; return n; };
 
+/**
+ * Take offers waiting on the player's desk off it: those of `kind` between `a` and `b` (either way).
+ * `kind` null = any kind; `b` null = every offer `a` is part of.
+ */
+export function withdrawOffers(state, kind, a, b) {
+  const pending = state.coordination?.pending;
+  if (!Array.isArray(pending) || !pending.length) return;
+  const hit = p => (kind === null || p.kind === kind)
+    && (b === null ? p.from === a || p.to === a : (p.from === a && p.to === b) || (p.from === b && p.to === a));
+  if (pending.some(hit)) state.coordination.pending = pending.filter(p => !hit(p));
+}
+
 /** Still in the opening peace? (rebels and invaders are never covered by it) */
 export function inGrace(state) {
   return state.day < graceDays(state);
@@ -97,6 +109,7 @@ export function canDeclareWar(state, a, b) {
 export function declareWar(state, a, b) {
   if (!canDeclareWar(state, a, b)) return false;
   state.wars = state.wars ?? {};
+  withdrawOffers(state, 'alliance', a, b); // an offer of friendship does not survive a declaration of war
   state.wars[keyOf(a, b)] = {
     by: a, since: state.day, ready: state.day + WAR_DELAY_DAYS,
     start: { [a]: landOf(state, a), [b]: landOf(state, b) }, // land each side held when the war began
@@ -109,6 +122,7 @@ export function declareWar(state, a, b) {
 export function makePeace(state, a, b, truceDays = TRUCE_DAYS) {
   if (!atWar(state, a, b)) return false;
   delete state.wars[keyOf(a, b)];
+  withdrawOffers(state, 'peace', a, b);
   state.truces = state.truces ?? {};
   state.truces[keyOf(a, b)] = state.day + truceDays;
   return true;
@@ -132,6 +146,7 @@ export function endWarsOf(state, stateId) {
     if (!book) continue;
     for (const key of Object.keys(book)) if (key.split('|').includes(stateId)) delete book[key];
   }
+  withdrawOffers(state, null, stateId, null);
 }
 
 /** Drop truces that have run out (keeps the save small). */

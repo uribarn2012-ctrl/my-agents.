@@ -95,6 +95,9 @@ export function appointGeneral(state, armyId, charId) {
   army.generalId = charId ?? null;
 }
 
+/** The army is no longer besieging anything (the flag must never outlive the siege: it would mean a free capture). */
+function endSiege(army) { delete army.sieging; delete army.siegeOwner; }
+
 export function ordersAttack(state, armyId, targetProvinceId) {
   const army = state.armies?.[armyId];
   const target = state.provinces[targetProvinceId];
@@ -103,6 +106,7 @@ export function ordersAttack(state, armyId, targetProvinceId) {
   if (!here?.landNeighbours?.includes(targetProvinceId)) return false;
   if (target.owner === army.stateId) return false;
   if (target.owner && !canAttack(state, army.stateId, target.owner)) return false;
+  endSiege(army); // new orders: whatever siege it was in is abandoned
   army.targetProvinceId = targetProvinceId;
   army.daysLeft = MARCH_BASE_DAYS + (MARCH_TERRAIN_DAYS[target.terrain] ?? 0);
   return true;
@@ -123,6 +127,7 @@ export function ordersMove(state, armyId, targetProvinceId, route = []) {
     from = next;
   }
   const target = state.provinces[targetProvinceId];
+  endSiege(army);
   army.targetProvinceId = targetProvinceId;
   army.daysLeft = MARCH_BASE_DAYS + (MARCH_TERRAIN_DAYS[target.terrain] ?? 0);
   if (route.length) army.route = [...route]; else delete army.route;
@@ -307,7 +312,7 @@ export function captureProvince(state, provinceId, newOwner) {
   for (const army of Object.values(state.armies ?? {})) {
     if (army.stateId === old && army.provinceId === provinceId) {
       army.provinceId = oldSt.capital; army.targetProvinceId = null; army.daysLeft = 0;
-      delete army.route; delete army.sieging;
+      delete army.route; endSiege(army);
     }
   }
   recordConquest(state, newOwner, old); // a war that has cost the loser enough land ends here
@@ -317,6 +322,7 @@ function retreat(state, army) {
   const here = state.provinces[army.provinceId];
   const dest = (here?.landNeighbours ?? []).slice().sort()
     .find(id => state.provinces[id]?.owner === army.stateId);
+  endSiege(army); // a beaten besieger has lost its siege
   if (dest) { army.provinceId = dest; army.targetProvinceId = null; army.daysLeft = 0; }
   else removeArmy(state, army.id);
 }
@@ -335,8 +341,10 @@ export function advanceArmies(state) {
     const targetId = army.targetProvinceId;
     const target = state.provinces[targetId];
     army.targetProvinceId = null; army.daysLeft = 0;
-    const sieging = army.sieging === true; // the siege is over today (or was never begun)
-    delete army.sieging;
+    // The siege is over today (or was never begun). It only counts against the owner it was laid against:
+    // if somebody else took the province meanwhile, the fight starts from the beginning (or is called off).
+    const sieging = army.sieging === true && !!target && army.siegeOwner === target.owner;
+    endSiege(army);
     if (!target) continue;
     if (target.owner === army.stateId) { arriveHome(state, army, targetId); continue; }
     delete army.route;
@@ -360,7 +368,7 @@ export function advanceArmies(state) {
       if (unitTotal(army.units) === 0) { removeArmy(state, id); continue; }
       if (!won) continue;
       const days = siegeDays(state, army, target);
-      if (days > 0) { army.sieging = true; army.targetProvinceId = targetId; army.daysLeft = days; continue; }
+      if (days > 0) { army.sieging = true; army.siegeOwner = target.owner; army.targetProvinceId = targetId; army.daysLeft = days; continue; }
     }
     army.provinceId = targetId;
     captureProvince(state, targetId, army.stateId);

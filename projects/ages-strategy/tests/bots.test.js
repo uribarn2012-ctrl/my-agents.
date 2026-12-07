@@ -863,22 +863,141 @@ test('militia counts when a bot weighs a target: an undefended province is no lo
   assert.deepEqual(targets(botCommands(strong, 'A', 'hard')), ['b0']);
 });
 
-test('an empty throne: the realm still intercepts and guards, it only starts nothing', () => {
-  // the rebel-band scene again, this time with nobody on the throne
-  const g = world({ a0: ['A', ['a1', 'b0']], a1: ['A', []], b0: ['B', []] });
-  place(g, 'A', 'a0', { infantry: 20 });
-  const band = place(g, 'B', 'b0', { infantry: 4 });
+test('an empty throne: the realm still hires and marches to meet an attack, it only starts nothing', () => {
+  const g = world({ a0: ['A', ['a1', 'c0']], a1: ['A', ['b0']], b0: ['B', []], c0: ['C', []] }, { gold: { A: 300 } });
+  place(g, 'A', 'a0', { infantry: 9 });
+  const band = place(g, 'B', 'b0', { infantry: 3 });
+  place(g, 'C', 'c0', { infantry: 1 });
   g.states.A.leaderless = 100;
   for (const difficulty of ['normal', 'hard']) {
     const idle = botCommands(g, 'A', difficulty);
-    assert.deepEqual(attacks(idle), [], `${difficulty}: no attack of choice`);
+    assert.deepEqual(attacks(idle), [], `${difficulty}: no attack of choice, even on the weak C`);
     assert.ok(!idle.some(c => ['declareWar', 'proposeAlliance', 'breakAlliance', 'offerPeace'].includes(c.type)));
+    assert.ok(idle.some(c => c.type === 'raiseArmy'), `${difficulty}: it still hires`);
   }
-  ordersMove(g, band, 'a1', []);                               // the enemy marches on an empty province of ours
-  g.armies[band].targetProvinceId = 'a0'; g.armies[band].daysLeft = 9;
+  g.armies[band].targetProvinceId = 'a1'; g.armies[band].daysLeft = 9; // B marches on our empty province
   const cmds = botCommands(g, 'A', 'hard');
-  assert.ok(cmds.every(c => applyCommand(g, c)), 'whatever it orders is legal');
-  g.states.A.leaderless = 0;
+  const rescue = cmds.find(c => c.type === 'move' && c.targetProvinceId === 'a1');
+  assert.ok(rescue, `the army goes to meet them: ${JSON.stringify(cmds)}`);
+  assert.deepEqual(attacks(cmds), []);
+  for (const c of cmds) assert.equal(applyCommand(g, c), true, `${c.type} is legal`);
+  assert.ok(Object.values(g.armies).some(a => a.stateId === 'A' && a.targetProvinceId === 'a1'));
+});
+
+test('a besieger beaten in the field loses its siege: no free capture next time', () => {
+  const g = world({ a0: ['A', ['b1', 'b2']], b0: ['B', ['b1', 'b2']], b1: ['B', []], b2: ['B', []] }, { rules: DEFENCE_ONLY, dice: true });
+  const host = place(g, 'A', 'a0', { infantry: 20 });
+  assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: host, targetProvinceId: 'b1' }), true);
+  for (let i = 0; i < 20 && !g.armies[host].sieging; i++) days(g, 1);
+  assert.equal(g.armies[host].sieging, true);
+  assert.equal(g.armies[host].siegeOwner, 'B');
+  // B's main army falls on the besiegers' camp: A is beaten and thrown back (in this engine: it stays home)
+  const relief = place(g, 'B', 'b0', { infantry: 60 });
+  g.armies[relief].targetProvinceId = 'a0'; g.armies[relief].daysLeft = 1;
+  days(g, 1);
+  const a = Object.values(g.armies).find(x => x.stateId === 'A');
+  if (a) {
+    assert.equal(a.sieging, undefined, 'the flag does not survive the defeat');
+    assert.equal(a.siegeOwner, undefined);
+  }
+  // the safety net: any new order drops a siege flag, so the militia of b2 is always fought
+  const g2 = world({ a0: ['A', ['b1', 'b2', 'a1']], a1: ['A', []], b0: ['B', ['b1', 'b2']], b1: ['B', []], b2: ['B', []] }, { rules: DEFENCE_ONLY, dice: true });
+  const h = place(g2, 'A', 'a0', { infantry: 9 });
+  g2.armies[h].sieging = true; g2.armies[h].siegeOwner = 'B';   // a stale flag, as the old bug left it
+  assert.equal(applyCommand(g2, { type: 'attack', stateId: 'A', armyId: h, targetProvinceId: 'b2' }), true);
+  assert.equal(g2.armies[h].sieging, undefined);
+  let arrived = null;
+  for (let i = 0; i < 10 && arrived === null; i++) { days(g2, 1); if (g2.armies[h]?.sieging || g2.provinces.b2.militia !== undefined) arrived = g2.day; }
+  assert.ok(arrived !== null);
+  assert.equal(g2.provinces.b2.owner, 'B', 'not taken on arrival');
+  assert.ok(total(g2.armies[h].units) < 9, 'the militia was fought');
+  g2.armies[h].targetProvinceId = null; g2.armies[h].daysLeft = 0; g2.armies[h].sieging = true;
+  assert.equal(applyCommand(g2, { type: 'move', stateId: 'A', armyId: h, targetProvinceId: 'a1' }), true);
+  assert.equal(g2.armies[h].sieging, undefined, 'a march order drops it too');
+});
+
+test('a siege only counts against the owner it was laid against', () => {
+  const mk = () => {
+    const g = world({ a0: ['A', ['b1']], b0: ['B', ['b1']], b1: ['B', ['c0']], c0: ['C', []] }, { rules: { graceDays: 0 }, dice: true });
+    const host = place(g, 'A', 'a0', { infantry: 30 });
+    assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), true);
+    g.day += WAR_DELAY_DAYS;
+    assert.equal(applyCommand(g, { type: 'attack', stateId: 'A', armyId: host, targetProvinceId: 'b1' }), true);
+    for (let i = 0; i < 20 && !g.armies[host].sieging; i++) days(g, 1);
+    assert.equal(g.armies[host].sieging, true);
+    captureProvince(g, 'b1', 'C');                              // a third state slips in during the siege
+    delete g.provinces.b1.militia;                              // and mans the walls
+    return { g, host };
+  };
+  // not at war with the new owner: the siege is called off
+  const one = mk();
+  const men = total(one.g.armies[one.host].units);
+  days(one.g, 20);
+  assert.equal(one.g.provinces.b1.owner, 'C');
+  assert.equal(one.g.armies[one.host].sieging, undefined);
+  assert.equal(one.g.armies[one.host].provinceId, 'a0');
+  assert.equal(total(one.g.armies[one.host].units), men, 'and nobody was hurt');
+  // at war with the new owner too: everything starts again - his militia first, then a fresh siege
+  const two = mk();
+  assert.equal(applyCommand(two.g, { type: 'declareWar', stateId: 'A', to: 'C' }), true);
+  two.g.armies[two.host].daysLeft += WAR_DELAY_DAYS;            // the war is on by the time the old siege would end
+  const before = total(two.g.armies[two.host].units);
+  let restarted = false;
+  for (let i = 0; i < 12 && !restarted; i++) {
+    days(two.g, 1);
+    if (two.g.provinces.b1.militia === 0 && two.g.armies[two.host].sieging) restarted = true;
+    else assert.equal(two.g.provinces.b1.owner, 'C', 'no free capture');
+  }
+  assert.ok(restarted, 'a new siege against C');
+  assert.equal(two.g.armies[two.host].siegeOwner, 'C');
+  assert.ok(total(two.g.armies[two.host].units) < before, 'C\'s militia was fought');
+  days(two.g, 10);
+  assert.equal(two.g.provinces.b1.owner, 'A');
+});
+
+test('offers on the player\'s desk: no alliance with an enemy, nothing lost by a failed signature, no peace offer after the war', () => {
+  const layout = { a0: ['A', ['b0', 'g0']], b0: ['B', ['g1']] };
+  for (let i = 0; i < 8; i++) layout[`g${i}`] = ['G', i ? [`g${i - 1}`] : []];
+  // 1. an alliance offer is withdrawn when the two go to war
+  const g = world(layout, { player: 'B', rules: { graceDays: 0 } });
+  assert.equal(applyCommand(g, { type: 'proposeAlliance', stateId: 'A', to: 'B' }), true);
+  assert.equal(g.coordination.pending.length, 1);
+  assert.equal(applyCommand(g, { type: 'declareWar', stateId: 'A', to: 'B' }), true);
+  assert.deepEqual(g.coordination.pending, [], 'the offer left with the herald');
+  assert.equal(applyCommand(g, { type: 'respondAlliance', stateId: 'B', from: 'A', accept: true }), false);
+  assert.equal(applyCommand(g, { type: 'proposeAlliance', stateId: 'A', to: 'B' }), false, 'no new offer in wartime');
+  assert.equal(proposeAlliance(g, 'A', 'B'), false);
+  assert.equal(areAllied(g, 'A', 'B'), false);
+  assert.equal(atWar(g, 'A', 'B'), true);
+  // 2. a signature that fails leaves the offer on the desk and the world unchanged
+  const h = world(layout, { player: 'B', dice: true });
+  assert.equal(applyCommand(h, { type: 'proposeAlliance', stateId: 'A', to: 'B' }), true);
+  h.states.A.traitorUntil = undefined;
+  const stolen = h.alliances; h.alliances = ['A|B'];             // already allied by some other road: signing must fail
+  const snap = serialize(h);
+  assert.equal(applyCommand(h, { type: 'respondAlliance', stateId: 'B', from: 'A', accept: true }), false);
+  assert.equal(serialize(h), snap, 'refused = unchanged');
+  h.alliances = stolen;
+  assert.equal(applyCommand(h, { type: 'respondAlliance', stateId: 'B', from: 'A', accept: true }), true, 'and it can still be accepted');
+  assert.deepEqual(h.coordination.pending, []);
+  // 3. a peace offer disappears when the war ends another way
+  const k = world({ a0: ['A', ['b0']], a1: ['A', ['a0']], b0: ['B', ['b1']], b1: ['B', ['b2']], b2: ['B', []] }, { rules: { graceDays: 0 }, player: 'A', dice: true });
+  assert.equal(applyCommand(k, { type: 'declareWar', stateId: 'A', to: 'B' }), true);
+  assert.equal(applyCommand(k, { type: 'offerPeace', stateId: 'B', to: 'A' }), true);
+  assert.equal(k.coordination.pending.length, 1);
+  captureProvince(k, 'b0', 'A'); captureProvince(k, 'b1', 'A'); // forced peace: B lost two of three
+  assert.equal(atWar(k, 'A', 'B'), false);
+  assert.deepEqual(k.coordination.pending, [], 'nothing left to answer');
+  const snap2 = serialize(k);
+  assert.equal(applyCommand(k, { type: 'respondPeace', stateId: 'A', from: 'B', accept: true }), false);
+  assert.equal(serialize(k), snap2);
+  // and when the offering state is wiped out
+  const m = world({ a0: ['A', ['b0']], b0: ['B', []] }, { rules: { graceDays: 0 }, player: 'A', dice: true });
+  assert.equal(applyCommand(m, { type: 'declareWar', stateId: 'A', to: 'B' }), true);
+  assert.equal(applyCommand(m, { type: 'offerPeace', stateId: 'B', to: 'A' }), true);
+  captureProvince(m, 'b0', 'A');
+  assert.equal(m.states.B.eliminated, true);
+  assert.deepEqual(m.coordination.pending, []);
 });
 
 // ---------------------------------------------------------------- the real map
@@ -895,6 +1014,7 @@ test('real map, every state a bot: three years without a crash or a NaN; determi
     }
     const wars = Object.keys(g.wars ?? {}).length, truces = Object.keys(g.truces ?? {}).length;
     const sieges = Object.values(g.armies).filter(a => a.sieging).length;
+    for (const a of Object.values(g.armies)) if (a.sieging || a.siegeOwner !== undefined) assert.ok(a.sieging === true && a.targetProvinceId && a.daysLeft > 0 && a.siegeOwner, `day ${g.day}: army ${a.id} carries a siege flag without a siege`);
     const worn = Object.values(g.provinces).filter(p => p.militia !== undefined).length;
     if (g.day < GRACE_DAYS) assert.equal(wars + sieges, 0, 'the opening peace holds on the real map');
     seen.wars ||= wars > 0; seen.truces ||= truces > 0; seen.sieges ||= sieges > 0; seen.militia ||= worn > 0;
