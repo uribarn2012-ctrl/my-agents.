@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test tests/",
+    "bundle": "node tools/bundle.mjs",
+    "serve": "python -m http.server 8642"
   }
 }
