@@ -34,4 +34,4 @@ static func to_game(ch,host,d=""):
 	if not DirAccess.dir_exists_absolute(d):return false
 	if await run(ch,host,d.path_join("characters/%s/"%ch.id),true)=="":return false
 	var f=FileAccess.open(d.path_join("incoming_character.json"),FileAccess.WRITE);if f==null:return false
-	f.store_string(JSON.stringify(ch,"\t"));return true
+	f.store_string(JSON.stringify(ch,"\t"));f.close();return true # closed first: the game reads it at once

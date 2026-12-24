@@ -1,13 +1,15 @@
 extends Control
 ## Character creator: the person in the middle, choices on the right, the finished sheet on the left. All on one page.
 const U=preload("res://addons/figures867/ui/ui.gd");const C=preload("res://addons/figures867/catalog.gd");const Looks=preload("res://addons/figures867/looks.gd");const Ch=preload("res://addons/figures867/character.gd")
-const Fig=preload("res://addons/figures867/figure.gd");const Studio=preload("res://addons/figures867/studio.gd");const Portraits=preload("res://addons/figures867/portraits.gd");const Sculpt=preload("res://editor/sculpt.gd");const People=preload("res://addons/figures867/people.gd");const Card=preload("res://addons/figures867/ui/person_card.gd");const Export=preload("res://addons/figures867/export.gd")
+const Fig=preload("res://addons/figures867/figure.gd");const Studio=preload("res://addons/figures867/studio.gd");const Portraits=preload("res://addons/figures867/portraits.gd");const Sculpt=preload("res://addons/figures867/editor/sculpt.gd");const People=preload("res://addons/figures867/people.gd");const Card=preload("res://addons/figures867/ui/person_card.gd");const Export=preload("res://addons/figures867/export.gd")
 const TABS=[["id","זהות"],["face","פנים"],["hair","שיער"],["body","גוף ועור"],["wear","לבוש"],["story","סיפור"]]
 const CULTURE_BAND=["lozenge","plait","zigzag","star","scroll","scroll","key","lozenge","gems","key","gems"]
 var ch;var tab="id";var view="bust";var yaw=-14.0;var goal=-14.0
 var studio;var fig;var stage;var thumbs;var panel;var scroll;var tabs={};var views={};var sheet={};var band_top;var band_mats=[];var sculpt;var undo=[];var redo=[];var last_key="";var last_time=0;var touched=false;var open_groups={};var face_seed=0;var undo_b;var redo_b;var overlay;var note;var dirty=false;var saved=true
+# set by bridge.gd when the editor runs inside the game: home() goes back, use(ch) plays with this person, own_id(ch) says under which id, first is the person to open with
+var home=null;var use=null;var own_id=null;var first=null;var busy=false
 func _ready():
-	theme=U.theme();DisplayServer.window_set_title("867: יצירת דמות");get_window().min_size=Vector2i(1200,700)
+	theme=U.theme();if home==null:DisplayServer.window_set_title("867: יצירת דמות");get_window().min_size=Vector2i(1200,700)
 	var bg=ColorRect.new();bg.set_anchors_preset(PRESET_FULL_RECT);var m=ShaderMaterial.new();m.shader=load("res://addons/figures867/ui/ground.gdshader");m.set_shader_parameter("noise",load("res://addons/figures867/tex/noise.png"));bg.material=m;bg.mouse_filter=MOUSE_FILTER_IGNORE;add_child(bg)
 	studio=Studio.new();add_child(studio);fig=Fig.new();studio.stage(fig);thumbs=Portraits.new();add_child(thumbs)
 	var page=VBoxContainer.new();page.set_anchors_preset(PRESET_FULL_RECT);page.add_theme_constant_override("separation",0);add_child(page)
@@ -35,12 +37,14 @@ func _ready():
 	sheet.name=U.wrap("",46,U.IVORY,true);sheet.name.add_theme_constant_override("line_spacing",-6);left.add_child(sheet.name);sheet.meta=U.wrap("",19,U.GOLD);left.add_child(sheet.meta);left.add_child(U.gap(2))
 	sheet.story=U.wrap("",20,Color("dfd8c6"),true);sheet.story.add_theme_font_override("font",U.book);sheet.story.add_theme_constant_override("line_spacing",5);var sf=ScrollContainer.new();sf.size_flags_vertical=3;sf.horizontal_scroll_mode=0;sf.add_child(sheet.story);left.add_child(sf)
 	note=U.wrap("",16,U.TEAL);left.add_child(note)
-	left.add_child(U.primary(U.button("דמות חדשה לגמרי","dice",surprise,"מגריל תרבות, פנים, שיער, בגדים וסיפור")));var r2=U.row(8);left.add_child(r2)
+	var dice=U.button("דמות חדשה לגמרי","dice",surprise,"מגריל תרבות, פנים, שיער, בגדים וסיפור");left.add_child(dice if home else U.primary(dice));var r2=U.row(8);left.add_child(r2)
 	for q in[["שמירה","save",save_now],["הדמויות שלי","people",gallery]]:var b=U.button(q[0],q[1],q[2]);b.size_flags_horizontal=3;r2.add_child(b)
 	left.add_child(U.button("אנשי העולם","people",world,"44 הדמויות ההיסטוריות ודמויות בדיוניות, עם כרטיס לכל אחת"))
-	left.add_child(U.button("העברה למשחק","send",send_dialog,"תמונות, נתוני מראה ומודל תלת־ממד"))
+	if home:
+		left.add_child(U.primary(U.button("לשחק עם הדמות","send",play,"שומר את הדמות ומכניס אותה למשחק")));left.add_child(U.button("חזרה","close",leave,"חזרה למשחק (Esc)"))
+	else:left.add_child(U.button("העברה למשחק","send",send_dialog,"תמונות, נתוני מראה ומודל תלת־ממד"))
 	for q in left.get_children():if q is Button:q.size_flags_horizontal=3
-	var saved_list=Ch.load_all();ch=saved_list[-1] if saved_list.size() else Ch.create(randi()%11,str(Time.get_unix_time_from_system()));set_view("bust");open_tab("id");refresh();_autotest()
+	var saved_list=Ch.load_all();ch=Ch.normalize(first) if first else saved_list[-1] if saved_list.size() else Ch.create(randi()%11,str(Time.get_unix_time_from_system()));set_view("bust");open_tab("id");refresh();_autotest()
 func _band(h,upright=false):
 	var c=ColorRect.new();c.custom_minimum_size=Vector2(0,h);var m=ShaderMaterial.new();m.shader=load("res://addons/figures867/ui/band.gdshader");m.set_shader_parameter("upright",upright);c.material=m;c.mouse_filter=MOUSE_FILTER_IGNORE;c.resized.connect(func():m.set_shader_parameter("ratio",c.size.x/maxf(1,c.size.y)));band_mats.append(m);return c
 func _fit():
@@ -53,6 +57,12 @@ func set_view(v):
 	if fig.rig:studio.frame(view,yaw)
 	stage.material.set_shader_parameter("bottom",.02 if v=="full" else .13);sculpt.queue_redraw()
 func _unhandled_key_input(e):
+	if home and e.keycode==KEY_ESCAPE: # the game must not see this key
+		get_viewport().set_input_as_handled()
+		if e.pressed and not e.echo and not busy:
+			if overlay:close_overlay()
+			else:leave()
+		return
 	if e.pressed and e.ctrl_pressed:
 		if e.keycode==KEY_Z:step_back()
 		elif e.keycode==KEY_Y:step_forward()
@@ -267,6 +277,20 @@ func send_dialog():
 	v.add_child(st);v.add_child(U.gap(14));v.add_child(U.label("שימוש כדמות השחקן",26,U.IVORY,true));v.add_child(U.wrap("הכפתור הבא מעביר את הדמות אל 867: שם, גיל, תרבות, רקע, פנים וגוף לקרב. היא תיכנס בפתיחת מסע חדש. קובצי המשחק עצמם לא משתנים.",18,U.MUTED))
 	v.add_child(U.button("העברת הדמות למסע חדש","send",func():_confirm("להעביר את %s למסע החדש הבא? דמות שהועברה קודם תוחלף."%ch.name,"העברה",_hand_over.bind(st))))
 	for b in v.get_children():if b is Button:b.size_flags_horizontal=SIZE_SHRINK_BEGIN;b.custom_minimum_size=Vector2(330,46)
+# ---- inside the game
+func leave():
+	if busy:return
+	if saved:home.call()
+	else:_confirm("לצאת בלי לשמור את השינויים ב%s?"%ch.name,"יציאה",home)
+func play():
+	if busy:return
+	if ch.name.strip_edges()=="":say("צריך לתת לדמות שם לפני שמשחקים איתה.",true);return
+	busy=true;var d=ch.duplicate(true);if own_id:d.id=own_id.call(d)
+	var v=open_overlay("מכינים את %s למסע"%d.name);v.get_child(0).get_child(1).hide();v.add_child(U.wrap("הפנים, הלבוש והגוף לקרב נבנים עכשיו. זה לוקח כמה שניות.",20,Color("dfd8c6")))
+	for i in 3:await get_tree().process_frame
+	var ok=await Export.to_game(d,self,ProjectSettings.globalize_path("user://"));busy=false;close_overlay()
+	if ok:Ch.save(d,Image.load_from_file("user://characters/%s/portrait_512.png"%d.id));saved=true;use.call(d)
+	else:say("ההכנה לא הצליחה. בדקו שיש מקום פנוי בדיסק.",true)
 # ---- picture of the running tool for checks: main.tscn -- shot out.png tab culture seed [size]
 func _autotest():
 	var a=OS.get_cmdline_user_args();if a.size() and a[0]=="try":set_meta("try",load("res://tools/try_editor.gd").new());get_meta("try").run(self,a[1])
