@@ -1,0 +1,7 @@
+.bin/
+raw/
+shots/
+build/
+godot/.godot/
+godot/addons/figures867/mesh/
+__pycache__/
