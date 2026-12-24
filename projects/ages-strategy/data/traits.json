@@ -1,0 +1,256 @@
+[
+ {
+  "id": "greedy",
+  "nameHe": "חמדן",
+  "descHe": "אוהב כסף: הכנסות גבוהות, אך הנתינים כועסים.",
+  "mods": {
+   "income": 0.1,
+   "unrest": 0.05
+  }
+ },
+ {
+  "id": "generous",
+  "nameHe": "נדיב",
+  "descHe": "פותח את הכיס: העם אוהב אותו, האוצר סובל.",
+  "mods": {
+   "income": -0.1,
+   "unrest": -0.1
+  }
+ },
+ {
+  "id": "brave",
+  "nameHe": "אמיץ",
+  "descHe": "לוחם ראשון בצבא: הצבא חזק יותר.",
+  "mods": {
+   "armyStrength": 0.1
+  }
+ },
+ {
+  "id": "craven",
+  "nameHe": "פחדן",
+  "descHe": "נרתע מקרב: הצבא חלש יותר.",
+  "mods": {
+   "armyStrength": -0.1
+  }
+ },
+ {
+  "id": "strategist",
+  "nameHe": "אסטרטג",
+  "descHe": "קורא שדה קרב כמו ספר פתוח.",
+  "mods": {
+   "armyStrength": 0.15
+  }
+ },
+ {
+  "id": "cruel",
+  "nameHe": "אכזר",
+  "descHe": "שליט קשוח: אף מלך לא רוצה בן ברית כזה.",
+  "mods": {
+   "diplomacy": -0.1,
+   "unrest": 0.1
+  }
+ },
+ {
+  "id": "merciful",
+  "nameHe": "רחום",
+  "descHe": "סולח לאויבים: קל לעשות איתו שלום.",
+  "mods": {
+   "diplomacy": 0.1,
+   "unrest": -0.05
+  }
+ },
+ {
+  "id": "charming",
+  "nameHe": "מקסים",
+  "descHe": "מנצח לבבות בשיחה אחת.",
+  "mods": {
+   "diplomacy": 0.15
+  }
+ },
+ {
+  "id": "deceitful",
+  "nameHe": "ערמומי",
+  "descHe": "משקר בקלות: ברית איתו שברירית.",
+  "mods": {
+   "diplomacy": -0.1
+  }
+ },
+ {
+  "id": "honest",
+  "nameHe": "ישר",
+  "descHe": "מילתו מילה: אמון בין מדינות.",
+  "mods": {
+   "diplomacy": 0.1
+  }
+ },
+ {
+  "id": "wise",
+  "nameHe": "חכם",
+  "descHe": "מנהל נכון: יותר הכנסות, פחות מהומות.",
+  "mods": {
+   "income": 0.05,
+   "unrest": -0.05
+  }
+ },
+ {
+  "id": "ambitious",
+  "nameHe": "שאפתן",
+  "descHe": "רוצה עוד ועוד: צבא נלהב, שכנים חשדנים.",
+  "mods": {
+   "armyStrength": 0.05,
+   "diplomacy": -0.05
+  }
+ },
+ {
+  "id": "sickly",
+  "nameHe": "חולני",
+  "descHe": "בריאות רופפת: חי פחות שנים.",
+  "mods": {
+   "lifespan": -10
+  }
+ },
+ {
+  "id": "robust",
+  "nameHe": "בריא כשור",
+  "descHe": "גוף חזק: חי שנים רבות.",
+  "mods": {
+   "lifespan": 10
+  }
+ },
+ {
+  "id": "paranoid",
+  "nameHe": "חשדן",
+  "descHe": "רואה אויבים בכל פינה.",
+  "mods": {
+   "diplomacy": -0.1,
+   "unrest": 0.05
+  }
+ },
+ {
+  "id": "lazy",
+  "nameHe": "עצלן",
+  "descHe": "משאיר את העבודה לאחרים: הכנסות נמוכות.",
+  "mods": {
+   "income": -0.1
+  }
+ },
+ {
+  "id": "diligent",
+  "nameHe": "חרוץ",
+  "descHe": "עובד מבוקר עד ערב: הכנסות עולות.",
+  "mods": {
+   "income": 0.1
+  }
+ },
+ {
+  "id": "just",
+  "nameHe": "צודק",
+  "descHe": "שופט הוגן: הארץ שקטה.",
+  "mods": {
+   "unrest": -0.1
+  }
+ },
+ {
+  "id": "corrupt",
+  "nameHe": "מושחת",
+  "descHe": "מלא את כיסו: הכנסות נעלמות, העם מתמרמר.",
+  "mods": {
+   "income": -0.05,
+   "unrest": 0.1
+  }
+ },
+ {
+  "id": "zealous",
+  "nameHe": "קנאי",
+  "descHe": "אדוק עד כלות: הלוחמים מתלהבים, המתווכחים נרתעים.",
+  "mods": {
+   "armyStrength": 0.05,
+   "unrest": 0.05
+  }
+ },
+ {
+  "id": "pious",
+  "nameHe": "אדוק",
+  "descHe": "אוהב את האלים: העם רגוע.",
+  "mods": {
+   "unrest": -0.1
+  }
+ },
+ {
+  "id": "drunkard",
+  "nameHe": "שתיין",
+  "descHe": "הכוס תמיד מלאה: חי פחות, שופט גרוע.",
+  "mods": {
+   "lifespan": -5,
+   "income": -0.05
+  }
+ },
+ {
+  "id": "stubborn",
+  "nameHe": "עקשן",
+  "descHe": "לא זז מדעתו: קשה לנהל איתו משא ומתן.",
+  "mods": {
+   "diplomacy": -0.1
+  }
+ },
+ {
+  "id": "patient",
+  "nameHe": "סבלני",
+  "descHe": "יודע לחכות: דיפלומטיה יציבה.",
+  "mods": {
+   "diplomacy": 0.1
+  }
+ },
+ {
+  "id": "wrathful",
+  "nameHe": "זעמן",
+  "descHe": "מתפרץ בקלות: לוחמים נלהבים, שלום רחוק.",
+  "mods": {
+   "armyStrength": 0.1,
+   "diplomacy": -0.1
+  }
+ },
+ {
+  "id": "frugal",
+  "nameHe": "קמצן חכם",
+  "descHe": "מחשב כל מטבע: הכנסות עולות.",
+  "mods": {
+   "income": 0.1,
+   "unrest": 0.05
+  }
+ },
+ {
+  "id": "builder",
+  "nameHe": "בנאי",
+  "descHe": "אוהב לבנות: כלכלה מתחזקת.",
+  "mods": {
+   "income": 0.1
+  }
+ },
+ {
+  "id": "veteran",
+  "nameHe": "ותיק מלחמות",
+  "descHe": "עבר מאה קרבות: הצבא סומך עליו.",
+  "mods": {
+   "armyStrength": 0.1,
+   "lifespan": -5
+  }
+ },
+ {
+  "id": "scholar",
+  "nameHe": "משכיל",
+  "descHe": "קורא ולומד: חי ארוך, מנהל טוב.",
+  "mods": {
+   "income": 0.05,
+   "lifespan": 5
+  }
+ },
+ {
+  "id": "tactician",
+  "nameHe": "טקטיקן",
+  "descHe": "מנצל כל גבעה ונחל כדי להכריע את הקרב.",
+  "mods": {
+   "armyStrength": 0.2
+  }
+ }
+]

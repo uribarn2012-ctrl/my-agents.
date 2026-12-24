@@ -1,0 +1,498 @@
+{
+ "times": {
+  "end": 126.498
+ },
+ "starts": [
+  0.4,
+  7.979,
+  9.959,
+  12.026,
+  20.553,
+  23.091,
+  27.097,
+  33.388,
+  39.834,
+  45.519,
+  52.487,
+  58.181,
+  63.861,
+  65.942,
+  72.406,
+  76.428,
+  80.6,
+  86.983,
+  91.055,
+  95.924,
+  101.636,
+  104.147,
+  111.636,
+  115.223,
+  120.164
+ ],
+ "durs": [
+  6.979,
+  1.38,
+  1.467,
+  7.927,
+  1.938,
+  3.406,
+  5.691,
+  5.846,
+  5.085,
+  6.368,
+  5.094,
+  5.08,
+  1.481,
+  5.864,
+  3.422,
+  3.572,
+  5.783,
+  3.472,
+  4.269,
+  5.112,
+  1.911,
+  6.889,
+  2.987,
+  4.341,
+  5.334
+ ],
+ "sfx": [
+  [
+   "slam",
+   1.3
+  ],
+  [
+   "pop",
+   1.7
+  ],
+  [
+   "pop",
+   2.1
+  ],
+  [
+   "whoosh",
+   7.979
+  ],
+  [
+   "slam",
+   8.879
+  ],
+  [
+   "pop",
+   10.159
+  ],
+  [
+   "pop",
+   10.759
+  ],
+  [
+   "pop",
+   12.326
+  ],
+  [
+   "stamp",
+   14.326
+  ],
+  [
+   "whoosh",
+   16.126
+  ],
+  [
+   "pop",
+   18.126
+  ],
+  [
+   "pop",
+   20.753
+  ],
+  [
+   "pop",
+   21.753
+  ],
+  [
+   "clunk",
+   23.691
+  ],
+  [
+   "clunk",
+   24.691
+  ],
+  [
+   "pop",
+   25.391
+  ],
+  [
+   "splash",
+   27.197
+  ],
+  [
+   "splash",
+   27.597
+  ],
+  [
+   "pop",
+   29.997
+  ],
+  [
+   "poof",
+   30.997
+  ],
+  [
+   "twang",
+   31.997
+  ],
+  [
+   "pop",
+   32.497
+  ],
+  [
+   "pop",
+   33.788
+  ],
+  [
+   "poof",
+   35.088
+  ],
+  [
+   "pop",
+   36.688
+  ],
+  [
+   "poof",
+   37.788
+  ],
+  [
+   "pop",
+   37.988
+  ],
+  [
+   "twang",
+   40.534
+  ],
+  [
+   "thud",
+   41.234
+  ],
+  [
+   "poof",
+   41.634
+  ],
+  [
+   "poof",
+   42.934
+  ],
+  [
+   "slam",
+   43.334
+  ],
+  [
+   "pop",
+   45.819
+  ],
+  [
+   "slam",
+   46.919
+  ],
+  [
+   "whoosh",
+   48.719
+  ],
+  [
+   "pop",
+   49.619
+  ],
+  [
+   "whoosh",
+   52.687
+  ],
+  [
+   "twang",
+   53.987
+  ],
+  [
+   "twang",
+   55.387
+  ],
+  [
+   "pop",
+   58.481
+  ],
+  [
+   "whoosh",
+   60.081
+  ],
+  [
+   "slam",
+   61.481
+  ],
+  [
+   "pop",
+   64.061
+  ],
+  [
+   "whoosh",
+   64.661
+  ],
+  [
+   "pop",
+   66.142
+  ],
+  [
+   "thud",
+   67.642
+  ],
+  [
+   "poof",
+   68.342
+  ],
+  [
+   "pop",
+   69.242
+  ],
+  [
+   "poof",
+   70.642
+  ],
+  [
+   "slam",
+   72.606
+  ],
+  [
+   "whoosh",
+   73.706
+  ],
+  [
+   "pop",
+   76.828
+  ],
+  [
+   "whoosh",
+   77.728
+  ],
+  [
+   "whoosh",
+   80.9
+  ],
+  [
+   "slam",
+   82.3
+  ],
+  [
+   "slam",
+   83.7
+  ],
+  [
+   "thud",
+   87.283
+  ],
+  [
+   "whoosh",
+   88.283
+  ],
+  [
+   "whoosh",
+   91.855
+  ],
+  [
+   "slam",
+   97.024
+  ],
+  [
+   "pop",
+   98.024
+  ],
+  [
+   "pop",
+   101.836
+  ],
+  [
+   "pop",
+   102.536
+  ],
+  [
+   "whoosh",
+   104.447
+  ],
+  [
+   "stamp",
+   106.347
+  ],
+  [
+   "poof",
+   107.447
+  ],
+  [
+   "thud",
+   108.247
+  ],
+  [
+   "thud",
+   109.047
+  ],
+  [
+   "clunk",
+   111.936
+  ],
+  [
+   "pop",
+   112.336
+  ],
+  [
+   "whoosh",
+   115.623
+  ],
+  [
+   "pop",
+   117.123
+  ],
+  [
+   "slam",
+   118.323
+  ],
+  [
+   "whoosh",
+   120.364
+  ]
+ ],
+ "hoof": [
+  [
+   52.787,
+   57.687000000000005
+  ],
+  [
+   58.480999999999995,
+   62.181
+  ],
+  [
+   76.728,
+   79.828
+  ]
+ ],
+ "caps": [
+  {
+   "t": 0.4,
+   "d": 6.979,
+   "txt": "The man who conquered more land than anyone in history is buried somewhere in Mongolia, and nobody knows where."
+  },
+  {
+   "t": 7.979,
+   "d": 1.38,
+   "txt": "Here's how he got there."
+  },
+  {
+   "t": 9.959,
+   "d": 1.467,
+   "txt": "His name was Tem\u00fcjin."
+  },
+  {
+   "t": 12.026,
+   "d": 7.927,
+   "txt": "When he was nine, his father was poisoned, the story goes, and his own clan abandoned his family on the open steppe to die."
+  },
+  {
+   "t": 20.553,
+   "d": 1.938,
+   "txt": "They survived on roots and fish."
+  },
+  {
+   "t": 23.091,
+   "d": 3.406,
+   "txt": "As a teenager he was captured and locked in a wooden collar."
+  },
+  {
+   "t": 27.097,
+   "d": 5.691,
+   "txt": "He escaped by hiding in a river, then in a cart full of wool, while guards stabbed it with spears."
+  },
+  {
+   "t": 33.388,
+   "d": 5.846,
+   "txt": "He grew up and did something nobody on the steppe did: he promoted people for talent, not family."
+  },
+  {
+   "t": 39.834,
+   "d": 5.085,
+   "txt": "An archer once shot his horse in battle. Instead of killing him, he made him a general."
+  },
+  {
+   "t": 45.519,
+   "d": 6.368,
+   "txt": "By 1206 he had united every tribe in Mongolia, and they gave him a new name: Genghis Khan."
+  },
+  {
+   "t": 52.487,
+   "d": 5.094,
+   "txt": "His army was small, but every rider had spare horses and could shoot while galloping."
+  },
+  {
+   "t": 58.181,
+   "d": 5.08,
+   "txt": "Their favorite trick: pretend to run away, then turn around and trap whoever chased them."
+  },
+  {
+   "t": 63.861,
+   "d": 1.481,
+   "txt": "They took northern China."
+  },
+  {
+   "t": 65.942,
+   "d": 5.864,
+   "txt": "Then a neighboring shah killed 450 of his merchants and executed his ambassador."
+  },
+  {
+   "t": 72.406,
+   "d": 3.422,
+   "txt": "Big mistake. Within a few years, that empire was gone."
+  },
+  {
+   "t": 76.428,
+   "d": 3.572,
+   "txt": "After Genghis died, his sons and grandsons kept going."
+  },
+  {
+   "t": 80.6,
+   "d": 5.783,
+   "txt": "In one week in 1241, they destroyed two European armies, in Poland and Hungary."
+  },
+  {
+   "t": 86.983,
+   "d": 3.472,
+   "txt": "Then their Great Khan died, and they turned around and went home."
+  },
+  {
+   "t": 91.055,
+   "d": 4.269,
+   "txt": "At its peak, the Mongol Empire stretched from Korea to Eastern Europe."
+  },
+  {
+   "t": 95.924,
+   "d": 5.112,
+   "txt": "About 23 million square kilometers, the biggest connected land empire ever."
+  },
+  {
+   "t": 101.636,
+   "d": 1.911,
+   "txt": "So where is Genghis Khan buried?"
+  },
+  {
+   "t": 104.147,
+   "d": 6.889,
+   "txt": "Legend says the soldiers at his funeral killed anyone who saw it, and horses trampled the ground until it was flat."
+  },
+  {
+   "t": 111.636,
+   "d": 2.987,
+   "txt": "For centuries, the whole area was forbidden land."
+  },
+  {
+   "t": 115.223,
+   "d": 4.341,
+   "txt": "Archaeologists have searched with satellite images and drones. Nothing."
+  },
+  {
+   "t": 120.164,
+   "d": 5.334,
+   "txt": "The man who conquered more land than anyone in history is buried somewhere in Mongolia..."
+  }
+ ]
+}

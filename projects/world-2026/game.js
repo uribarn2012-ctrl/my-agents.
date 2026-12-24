@@ -2632,6 +2632,7 @@ function evFire(e, extra) {
   if (e.go) e.go(ctx);
   if (!e.ch) { evNews(e, ctx); return; }
   E.ld = S.day; E.dn++;
+  if (!askAll() && !evIsBig(e)) { evAutoDecide(e, extra); return; }
   // a special event of our country always reaches the leader (a minister on autopilot only recommends)
   const m = !e.sp && e.r && minOn(e.r);
   if (m) {
@@ -2642,6 +2643,89 @@ function evFire(e, extra) {
   // too many dialogs waiting: the cautious default happens and it becomes news
   if (S.pending.some(p => p.type === 'ev') || S.pending.length >= 2) { evChoose(e, e.ch.length - 1, ctx, { auto: 1 }); return; }
   S.pending.push({ type: 'ev', id: e.id, x: extra });
+}
+/* ================= small events decide themselves (by the policy the player sets in the government tab) ================= */
+const EV_POL = { eco: 'לטובת הכלכלה', people: 'לטובת העם', rep: 'לטובת המוניטין', cheap: 'הכי זול' };
+const evPol = () => (S.p && S.p.evPol) || 'eco';
+const askAll = () => !!(S.p && S.p.askAll);
+// a random event is "big" (still stops the game) when marked big:1 in the table, or when a choice risks war,
+// costs soldiers, or moves things a lot (a heavy crisis)
+function evIsBig(e) {
+  if (e.big != null) return !!e.big;
+  return !!(e.ch || []).some(ch => {
+    const x = effAdd(e.b, ch.e);
+    return x.wr || x.mil || Math.abs(x.ap || 0) >= 8 || Math.abs(x.m || 0) >= 0.02 || Math.abs(x.gdp || 0) >= 0.02 || (x.un || 0) >= 3 || Math.abs(x.rep || 0) >= 10;
+  });
+}
+// how good a set of effects is under the chosen policy (bigger = better)
+function polScore(x, pol) {
+  const gdp = P().gdp, mon = ((x.m || 0) + (x.cash || 0) / gdp - (x.cost || 0) / gdp) * 1000;
+  const grow = (x.gdp || 0) * 1000 + (x.gv || 0) * (x.gd || 365) / 365 * 1000;
+  const ppl = (x.ap || 0) + (x.at || 0) * Math.min(1, (x.ad || 180) / 180) - (x.un || 0) * 2;
+  const rp = (x.rep || 0) + (x.rd || 0) * 0.3 + ((x.ro || 0) + evRlSum(x.rl) + (x.rel ? Object.values(x.rel).reduce((a, b) => a + b, 0) : 0)) * 0.05;
+  const W = { eco: [3, 3, 0.5, 0.3], people: [0.5, 0.8, 3, 0.4], rep: [0.4, 0.4, 0.6, 3], cheap: [5, 1, 0.3, 0.3] }[pol] || [1, 1, 1, 1];
+  let s = mon * W[0] + grow * W[1] + ppl * W[2] + rp * W[3] - (x.wr ? 20 : 0) - (x.mil ? 3 : 0);
+  const cost = -(mon / 1000) * gdp; if (cost > 0 && S.p.treasury - cost < -gdp * 0.6) s -= 1e5;
+  return s;
+}
+function polPick(e, ctx) {
+  let best = -1, bs = -1e12;
+  e.ch.forEach((ch, i) => { if (!evOk(ch, ctx)) return; const s = polScore(effAdd(e.b, ch.e), evPol()); if (s > bs) { bs = s; best = i; } });
+  return best < 0 ? e.ch.length - 1 : best;
+}
+// undo: the opposite of the numbers an event changed (things that can't be undone make the choice final)
+function evInverse(x) {
+  const o = {};
+  ['m', 'cash', 'ap', 'rep', 'ro', 'ro2', 'rd', 'un', 'at', 'gv'].forEach(k => { if (x[k]) o[k] = -x[k]; });
+  if (x.at) o.ad = x.ad; if (x.gv) o.gd = x.gd;
+  if (x.gdp) o.gdp = 1 / (1 + x.gdp) - 1;
+  if (x.pop) o.pop = 1 / (1 + x.pop) - 1;
+  if (x.rl) { o.rl = {}; for (const k in x.rl) o.rl[k] = -x.rl[k]; }
+  return o;
+}
+const evUndoable = (e, i) => { const ch = e.ch[i], x = effAdd(e.b, ch.e); return !ch.f && !ch.nx && !x.mil && !x.wr; };
+// decide a small event now: the minister in charge (if any) picks by the policy, and it goes into the news with an undo link
+function evAutoDecide(e, extra) {
+  const ctx = evCtx(extra), i = polPick(e, ctx), m = e.r && minOf(e.r);
+  const title = fnv(e.t, ctx), lbl = fnv(e.ch[i].l, ctx);
+  const parts = evApply(effAdd(e.b, e.ch[i].e), ctx);
+  if (e.ch[i].f) e.ch[i].f(ctx);
+  if (e.ch[i].nx) evLater(e.ch[i].nx[0], e.ch[i].nx[1], ctx);
+  const who = m ? mTitle(e.r, m) + ' ' + (m.g === 'f' ? 'החליטה' : 'החליט') : 'הממשלה החליטה';
+  const p = S.p, id = (p.decN = (p.decN || 0) + 1);
+  (p.dec || (p.dec = [])).unshift({ id, ev: e.id, x: extra || {}, i, d: S.day, who });
+  if (p.dec.length > 30) p.dec.length = 30;
+  S.news.unshift({ t: S.day, txt: who + ' (' + title + '): ' + lbl + (parts.length ? ' — ' + plainT(parts.join(' · ')) : ''), k: 'event', dec: id });
+  if (m) logMin(e.r, 'החלטה בנושא "' + title + '": ' + lbl, parts.join(' · '));
+}
+function decOpen(id) {
+  const p = S.p, d = (p.dec || []).find(q => q.id === id), e = d && EVI[d.ev]; if (!d || !e) return;
+  const ctx = evCtx(d.x), title = fnv(e.t, ctx), late = S.day - d.d > 7, can = !late && !d.undone && evUndoable(e, d.i);
+  const why = d.undone ? 'כבר שינית את ההחלטה הזו.' : late ? 'עבר יותר משבוע — ההחלטה סופית.' : !evUndoable(e, d.i) ? 'אי אפשר לבטל את ההחלטה הזו (היו לה תוצאות שכבר קרו).' : 'אפשר לבחור אפשרות אחרת. ההשפעה של ההחלטה הקודמת תתבטל.';
+  modal({ title: esc(title), col: 1, html: '<p>' + esc(fnv(e.x, ctx)) + '</p><p class="sub"><b>' + esc(d.who) + ':</b> ' + esc(fnv(e.ch[d.i].l, ctx)) + '</p><p class="sub">' + why + '</p>',
+    buttons: (can ? e.ch.map((ch, i) => i === d.i || !evOk(ch, ctx) ? null : { label: fxBtn(esc(fnv(ch.l, ctx)), evPrev(effAdd(e.b, ch.e), ctx)), fn: () => {
+      evApply(evInverse(effAdd(e.b, e.ch[d.i].e)), ctx); d.undone = 1;
+      evChoose(e, i, evCtx(d.x)); toast('ההחלטה שונתה: ' + fnv(ch.l, ctx)); renderAll();
+    } }).filter(Boolean) : []).concat([{ label: 'סגור' }]) });
+}
+// other small requests (disaster aid, refugees): the policy decides too
+function autoSmall(p) {
+  const C = S.c[p.from]; if (!C || !C.alive) return true;
+  let opts;
+  if (p.type === 'aid') {
+    const big = Math.max(0.01, Math.min(P().gdp * 0.002, C.gdp * p.size * 0.5 + 0.02)), small = big * 0.25;
+    opts = [['סיוע גדול', { cost: big, rep: 6, ap: 1, rel: { [p.from]: 18 } }], ['צוותי חילוץ', { cost: small, rep: 3, rel: { [p.from]: 8 } }], ['סירוב', { rep: -1, rel: { [p.from]: -4 } }]];
+  } else {
+    const cost = Math.max(0.01, P().gdp * 0.0008);
+    opts = [['קליטת פליטים', { cost, rep: 6, ap: -2, rel: { [p.from]: 6 } }], ['סירוב לקלוט', { rep: -2, ap: 1 }]];
+  }
+  let best = opts[opts.length - 1], bs = -1e12;
+  opts.forEach(o => { const s = polScore(o[1], evPol()); if (s > bs) { bs = s; best = o; } });
+  if (best[1].cost && !spend(best[1].cost)) best = opts[opts.length - 1];
+  const fx = Object.assign({}, best[1]); delete fx.cost; applyFx(fx);
+  const m = minOn('fo') || minOf('fo'), who = m ? mTitle('fo', m) + ' ' + (m.g === 'f' ? 'החליטה' : 'החליט') : 'הממשלה החליטה';
+  addNews(who + ' (' + (p.type === 'aid' ? p.kind + ' ב' + C.he : 'פליטים מ' + C.he) + '): ' + best[0] + '.', 'event');
+  return true;
 }
 // the dialog of a decision event
 function evDialog(p, after) {
@@ -3127,6 +3211,7 @@ function factionsMonthly() {
   const low = Object.keys(FAC).sort((a, b) => p.fac[a] - p.fac[b])[0];
   if (p.fac[low] < 46 && R() < 0.6) {
     const D = DEMANDS[low]; p.facCd = 2;
+    if (!askAll()) { const k = { people: 0, eco: 1, rep: 1, cheap: 2 }[evPol()] ?? 1, o = D.o[Math.min(k, D.o.length - 1)]; o[1](); addNews('הממשלה החליטה (' + FAC[low].he + ': ' + D.t + '): ' + o[0] + '.', 'event'); return; }
     modal({ title: FAC[low].ic + ' ' + D.t, html: '<p>' + D.x + '</p><p class="sub">שביעות רצון: ' + Math.round(p.fac[low]) + '/100</p>',
       buttons: D.o.map(([l, fn, fx]) => ({ label: l + '<small class="cost">' + isoNums(typeof fx === 'function' ? fx() : fx) + '</small>', fn: () => { fn(); renderAll(); } })) });
   }
@@ -3161,6 +3246,7 @@ function unMonthly() {
     else { e.rel[o] = 0; }
     fxToast('הצבענו באו״ם', e); addNews('עצרת האו״ם הצביעה על: ' + r.t(C) + '.', 'dip'); renderAll();
   };
+  if (!askAll()) { const dir = { rep: 1, people: 1, eco: 0, cheap: 0 }[evPol()]; vote(dir)(); S.news[0].txt = 'הממשלה החליטה: ' + (dir ? 'הצבענו בעד' : 'נמנענו') + ' באו״ם — ' + r.t(C) + '.'; return; }
   modal({ title: '🇺🇳 הצבעה באו״ם', html: '<p><b>' + r.t(C) + '</b></p><p class="sub">בעד: ' + (yes.map(nm).join(', ') || '—') + '<br>נגד: ' + (no.map(nm).join(', ') || '—') + '</p>',
     buttons: [{ label: 'בעד', fn: vote(1) }, { label: 'נגד', fn: vote(-1) }, { label: 'להימנע', fn: vote(0) }] });
 }
@@ -6537,6 +6623,9 @@ function envHtml() {
 function viewGov() {
   const g = G();
   let h = '<h2>ממשלה <small>' + num(govN()) + ' מתוך 4 שרים</small></h2>';
+  h += '<div class="card"><b>החלטות על אירועים קטנים</b><div class="sub">אירועים קטנים לא עוצרים את המשחק: השר הממונה מחליט לבד לפי המדיניות הזו, וההחלטה נכתבת בחדשות. בשבוע הראשון אפשר ללחוץ עליה בחדשות ולשנות. אירועים גדולים (מלחמה, משבר כבד) עדיין עוצרים ושואלים אותך.</div><div class="btns">' +
+    Object.keys(EV_POL).map(k => btn('evpol', EV_POL[k], evPol() === k ? 'good' : '', ' data-k="' + k + '"')).join('') + '</div>' +
+    '<label class="tg"><input type="checkbox" data-act="askall"' + (askAll() ? ' checked' : '') + '> לשאול אותי על כל אירוע (המשחק יעצור הרבה)</label></div>';
   h += '<p class="sub">שר עם <b>"פועל לבד"</b> עושה את העבודה בעצמו לפי המדיניות שבחרת, ומדווח על כל צעד. החלטה שלך תמיד גוברת: שר לא נוגע במה ששינית בעצמך, ואף שר לא מכריז מלחמה.</p>';
   h += '<div class="grid"><div><small>השפעת השרים על העם</small>' + sgn(govAp()) + '</div><div><small>שכר השרים בשנה</small>' + money(govSal()) + '</div></div>';
   h += envHtml();
@@ -6973,7 +7062,7 @@ function viewStats() {
 function viewNews() {
   if (!S.news.length) return newsSeg('news') + '<p class="hint">אין חדשות עדיין.</p>';
   let h = newsSeg('news') + '<h2>מבזקי חדשות</h2><ul class="news">', last = null;
-  S.news.slice(0, 80).forEach(n => { const d = n.t >= 0 ? dayHtml(n.t) : ''; if (d !== last) { h += '<li class="nd">' + d + '</li>'; last = d; } h += '<li class="' + n.k + '">' + esc(n.txt) + '</li>'; });
+  S.news.slice(0, 80).forEach(n => { const d = n.t >= 0 ? dayHtml(n.t) : ''; if (d !== last) { h += '<li class="nd">' + d + '</li>'; last = d; } h += n.dec ? '<li class="' + n.k + ' dec" data-act="decopen" data-k="' + n.dec + '">' + esc(n.txt) + (S.day - n.t <= 7 ? ' <span class="declink">שנה ←</span>' : '') + '</li>' : '<li class="' + n.k + '">' + esc(n.txt) + '</li>'; });
   return h + '</ul>';
 }
 
@@ -7012,6 +7101,7 @@ function processPending() {
   const p = S.pending.shift();
   const w = p.wid != null ? S.wars.find(x => x.id === p.wid) : null;
   const after = () => { save(); renderAll(); setTimeout(processPending, 40); };
+  if (!askAll() && (p.type === 'aid' || p.type === 'refugees')) { autoSmall(p); after(); return; }
   if (p.type === 'ev') { if (!evDialog(p, after)) processPending(); return; }
   if (p.type === 'win') { modal({ title: 'ניצחון!', html: '<p>' + p.txt + '</p><p>הניקוד שלך: ' + num(score()) + '. אפשר להמשיך לשחק.</p>', buttons: [{ label: 'המשך לשחק', cls: 'primary', fn: after }] }); return; }
   if (p.type === 'attacked') {
@@ -7186,6 +7276,9 @@ const ACT = {
   provo: d => doProvo(d.k),
   calm: () => doCalm(),
   mclaim: d => claimMission(+d.k),
+  evpol: d => { S.p.evPol = d.k; toast('מדיניות האירועים: ' + EV_POL[d.k]); renderAll(); },
+  askall: () => { S.p.askAll = !S.p.askAll; toast(S.p.askAll ? 'המשחק ישאל אותך על כל אירוע' : 'אירועים קטנים יוחלטו לבד'); renderAll(); },
+  decopen: d => decOpen(+d.k),
   ini: d => startIni(d.k),
   crack: () => { if (!S.p.built.police || cdLeft('crack')) return; const c = P(); setCd('crack', 120); S.p.crack = 91; S.p.unrest = 0;
     fxToast('ההפגנות פוזרו בכוח', { ap: 5, rep: c.gov === 'democracy' ? -12 : -7 }, true); addNews('כוחות משטרה פיזרו את ההפגנות בכוח. ארגוני זכויות אדם בעולם מגנים.', 'bad');
@@ -7627,7 +7720,7 @@ function beginGame() {
 }
 /* ---- first-game tutorial: 7 short steps, each pointing at the thing it explains; can be skipped any time ---- */
 const TUT = [
-  { sel: '#speed', t: 'השעון', d: 'הזמן רץ לבד. ⏸ עוצר, ×1 עד ×8 מאיצים. כשקורה משהו חשוב — המשחק עוצר ושואל אותך.' },
+  { sel: '#speed', t: 'השעון', d: 'הזמן רץ לבד. ⏸ עוצר, ×1 עד ×32 מאיצים. רק כשקורה משהו גדול (מלחמה, משבר) המשחק עוצר ושואל אותך.' },
   { sel: null, t: 'המפה', d: 'גרור כדי לזוז, צבוט כדי להגדיל. צהוב = אתה, כחול = בעלות ברית, אדום = במלחמה איתך. הקש על מדינה או על עיר כדי לפתוח אותה.' },
   { sel: '[data-tab=country]', t: 'המדינה שלך', d: 'כאן הכרטיס של המדינה שלך, או של כל מדינה שהקשת עליה: סיוע, סחר, בריתות, סנקציות ומלחמה.' },
   { sel: '.units .icons .ui.me', t: 'הצבא על המפה', d: 'הסמלים הצהובים הם היחידות שלך, עם מספר החיילים. הקש על יחידה, בחר "הזז" או "תקוף מדינה", ואז הקש על היעד במפה.' },
