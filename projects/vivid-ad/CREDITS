@@ -1,0 +1,12 @@
+VIVID — "Hear in Color"  (34 s ad, made entirely in code)
+
+Product, brand and character (Pip the robot) are fictional, invented for this film.
+
+Picture: three.js (MIT) + Lemo-Opuscar core render tools (MIT) — every model, the world, cameras and edit are procedural code in index.html.
+Post: depth of field / bloom / grade from Lemo-Opuscar core/three/post.js (MIT); chromatic aberration, whip and zoom blur in index.html.
+Environment lighting: three.js RoomEnvironment (MIT).
+Music: original score synthesised with numpy in audio.py (no samples).
+Sound effects: synthesised (audio.py, Lemo-Opuscar core/audio/sfx.py, MIT).
+Voice: Kokoro TTS v1.0, voice af_heart (Apache-2.0).
+Speech check: Whisper base.en (MIT).
+Fonts: Lilita One, Fredoka — SIL Open Font License 1.1 (Google Fonts), via Lemo-Opuscar core/fonts.

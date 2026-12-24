@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>VIVID — Hear in Color</title>
+<link rel="stylesheet" href="/core/fonts/fonts.css">
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; width: 100vw; height: 100vh; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #sub { position: fixed; left: 0; right: 0; bottom: 6.2vh; text-align: center; font-family: 'Fredoka'; font-weight: 500;
+         font-size: 46px; color: #fff; letter-spacing: .5px; opacity: 0;
+         text-shadow: 0 2px 12px rgba(0,0,0,.6), 0 0 3px rgba(0,0,0,.7); }
+  #title { position: fixed; left: 58.5%; top: 21%; font-family: 'Lilita One'; font-size: 236px; line-height: 1; letter-spacing: 8px; white-space: nowrap; }
+  #title span { display: inline-block; transform-origin: 50% 80%; text-shadow: 0 10px 40px rgba(0,0,0,.45); }
+  #tag { position: fixed; left: 59%; top: calc(21% + 262px); font-family: 'Fredoka'; font-weight: 500; font-size: 66px; color: #fff;
+         letter-spacing: 1px; text-shadow: 0 4px 18px rgba(0,0,0,.5); white-space: nowrap; }
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="sub"></div><div id="title"></div><div id="tag">Hear in color.</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makePost } from '/core/three/post.js';
+import { clamp, lerp, seg, ss, eio, eo, ei, back, hash, vnoise, TAU, monotone } from '/core/lib.js';
+
+const TL = await (await fetch('timeline.json')).json();
+window.DUR = TL.dur;
+const Q = new URLSearchParams(location.search);
+const W = innerWidth, H = innerHeight, SS = +(Q.get('ssaa') || 1.5);
+
+// ---------- renderer / post ----------
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W * SS, H * SS, false);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(35, W / H, 0.03, 420);
+const post = makePost(renderer, scene, camera, W, H, { ssaa: SS, ao: true, aoAmt: .65, aoRadius: .3 });
+post.dof.maxCoc = 20;
+post.bloom.strength = .32; post.bloom.radius = .55; post.bloom.threshold = 1.15;
+
+const fx = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, flash: { value: 0 }, ca: { value: 0 }, punch: { value: 0 }, zoomBlur: { value: 0 },
+              dirBlur: { value: new THREE.Vector2() }, sat: { value: 1 }, dark: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float flash, ca, punch, zoomBlur, sat, dark; uniform vec2 dirBlur; varying vec2 vUv;
+    vec3 samp(vec2 uv, vec2 c){ return vec3(texture2D(tDiffuse, uv + c*ca).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - c*ca).b); }
+    void main(){
+      vec2 uv = .5 + (vUv - .5) * (1. - punch); vec2 c = uv - .5;
+      vec3 acc = vec3(0.);
+      for (int i = 0; i < 16; i++) { float k = float(i) / 15.; acc += samp(uv + dirBlur * (k - .5) - c * zoomBlur * k, c); }
+      vec3 col = acc / 16.;
+      float l = dot(col, vec3(.2126, .7152, .0722)); col = mix(vec3(l), col, sat);
+      gl_FragColor = vec4(col * (1. - dark) + flash, 1.);
+    }`
+});
+post.composer.insertPass(fx, 3);
+
+// ---------- palette ----------
+const C = h => new THREE.Color(h);
+const PAL = ['#ff4f7b', '#ffb02e', '#2ee6c8', '#7a5cff', '#3fa9ff', '#ff7a3d', '#b8f03a'].map(C);
+const GREY = C('#9ea2a6');
+const tmpC = new THREE.Color(), tmpC2 = new THREE.Color();
+const mix3 = (out, a, b, k) => out.copy(a).lerp(b, k);
+
+// ---------- sky ----------
+const skyU = { top: { value: C('#a6aaaf') }, hor: { value: C('#cfd1d3') }, bot: { value: C('#8e9195') } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(320, 48, 24), new THREE.ShaderMaterial({
+  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `uniform vec3 top, hor, bot; varying vec3 vP;
+    void main(){ float y = vP.y; vec3 c = y > 0. ? mix(hor, top, pow(smoothstep(0., .55, y), .75)) : mix(hor, bot, smoothstep(0., -.25, y)); gl_FragColor = vec4(c, 1.); }`
+}));
+sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
+scene.fog = new THREE.Fog(0xc6c8ca, 8, 46);
+
+// ---------- lights ----------
+const hemi = new THREE.HemisphereLight(0xffffff, 0x666666, 1.2); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2); key.castShadow = true; key.shadow.mapSize.set(4096, 4096);
+Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 70 });
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.025; key.position.set(7, 15, 9); scene.add(key, key.target);
+const dance = [0, 1, 2].map(i => { const l = new THREE.PointLight(PAL[[0, 2, 1][i]], 0, 0, 2); scene.add(l); return l; });
+const hpLight = new THREE.PointLight(0xff5c86, 0, 0, 2); scene.add(hpLight);
+
+// ---------- world: block field ----------
+const world = new THREE.Group(); scene.add(world);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x8c9094, roughness: .9 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; world.add(ground);
+const N = 49, SP = 1.25, HALF = (N - 1) / 2;
+const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, .07); bGeo.translate(0, .5, 0);
+const bMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .4, clearcoat: .55, clearcoatRoughness: .3 });
+const B = [];
+for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+  if (i === HALF && j === HALF) continue;
+  const x = (i - HALF) * SP, z = (j - HALF) * SP, d = Math.hypot(x, z), k = B.length;
+  const n = vnoise(x * .31 + 11.3) * .5 + vnoise(z * .27 + 4.1) * .5 + hash(k * 3.1) * .35;
+  let h0 = .35 + 2.1 * Math.pow(n, 1.6) + Math.max(0, d - 6) * .05;
+  if (d < 4.3) h0 = .32 + .3 * hash(k * 5.7) + Math.max(0, d - 3) * .25;
+  B.push({ x, z, d, h0, g: .86 + .22 * hash(k * 1.7), c: PAL[Math.floor(hash(k * 9.13) * PAL.length)], r1: hash(k * 2.9), r2: hash(k * 4.3) });
+}
+const blocks = new THREE.InstancedMesh(bGeo, bMat, B.length);
+blocks.castShadow = blocks.receiveShadow = true; blocks.frustumCulled = false; world.add(blocks);
+blocks.setColorAt(0, GREY);
+const pedMat = new THREE.MeshPhysicalMaterial({ color: 0xb9bcc0, roughness: .35, clearcoat: .8, clearcoatRoughness: .2 });
+const pedestal = new THREE.Mesh(bGeo, pedMat); pedestal.scale.set(1.15, 1, 1.15); pedestal.castShadow = pedestal.receiveShadow = true; world.add(pedestal);
+// floating spheres
+const SPH = [];
+for (let k = 0; k < 46; k++) {
+  const a = hash(k * 7.7) * TAU, r = 3.2 + hash(k * 3.3) * 13;
+  SPH.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, d: r, y: 2.2 + hash(k * 5.1) * 4.5, s: .22 + hash(k * 2.2) * .38, c: PAL[k % PAL.length], ph: hash(k * 8.8) * TAU });
+}
+const sphMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .18, clearcoat: 1, clearcoatRoughness: .05 });
+const spheres = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 40, 20), sphMat, SPH.length);
+spheres.castShadow = true; spheres.frustumCulled = false; world.add(spheres);
+SPH.forEach((s, k) => spheres.setColorAt(k, s.c));
+
+// ---------- face screen ----------
+const faceCv = document.createElement('canvas'); faceCv.width = 512; faceCv.height = 320;
+const fctx = faceCv.getContext('2d');
+const faceTex = new THREE.CanvasTexture(faceCv); faceTex.colorSpace = THREE.SRGBColorSpace; faceTex.anisotropy = 8;
+function drawFace(f) {
+  const g = fctx; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#000'; g.fillRect(0, 0, 512, 320);
+  const col = f.col; g.fillStyle = col; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 26; g.lineCap = 'round'; g.lineJoin = 'round';
+  const cx = 256 + f.lx * 34, cy = 146 + f.ly * 26;
+  for (const s of [-1, 1]) {
+    const x = cx + s * 98, open = s > 0 ? f.open * (1 - f.squint * .55) : f.open, w = 66 * (1 + f.wide * .18);
+    if (f.happy > .5) {
+      g.lineWidth = 24; g.beginPath(); g.arc(x, cy + 26, 44 * (1 + f.wide * .1), Math.PI * 1.13, Math.PI * 1.87); g.stroke();
+    } else {
+      const h = Math.max(9, 92 * open * (1 + f.wide * .22));
+      g.beginPath(); g.ellipse(x, cy, w / 2, h / 2, 0, 0, TAU); g.fill();
+      if (f.bored > 0) { g.save(); g.shadowBlur = 0; g.fillStyle = '#000'; g.fillRect(x - 60, cy - 60, 120, 60 * f.bored + 4); g.restore(); }
+    }
+  }
+  if (Math.abs(f.mouth) > .02 || f.flat) {
+    g.lineWidth = 13; g.beginPath();
+    const mx = 256 + f.lx * 22, my = cy + 98;
+    if (f.flat) { g.moveTo(mx - 26, my); g.lineTo(mx + 26, my); }
+    else if (f.mouth > 0) g.arc(mx, my - 22 * f.mouth, 30 + 8 * f.mouth, Math.PI * .2, Math.PI * .8);
+    else g.arc(mx, my + 26, 26, Math.PI * 1.25, Math.PI * 1.75);
+    g.stroke();
+  }
+  faceTex.needsUpdate = true;
+}
+
+// ---------- Pip ----------
+const PS = .8;
+function buildPip() {
+  const P = {};
+  const body = new THREE.MeshPhysicalMaterial({ color: 0xe9e6e1, roughness: .3, clearcoat: 1, clearcoatRoughness: .12 });
+  const dark = new THREE.MeshPhysicalMaterial({ color: 0x2a2c35, roughness: .45, clearcoat: .6, clearcoatRoughness: .3 });
+  const glow = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x5ff3ff, emissiveIntensity: 0 });
+  const tip = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xff4f7b, emissiveIntensity: 0 });
+  const screen = new THREE.MeshPhysicalMaterial({ color: 0x07080c, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, emissive: 0xffffff, emissiveMap: faceTex, emissiveIntensity: 2.2 });
+  P.mats = { body, dark, glow, tip, screen };
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  P.root = new THREE.Group(); P.root.scale.setScalar(PS); scene.add(P.root);
+  P.flip = new THREE.Group(); P.flip.position.y = .55; P.root.add(P.flip);
+  P.rig = new THREE.Group(); P.rig.position.y = -.55; P.flip.add(P.rig);
+  P.torso = new THREE.Group(); P.rig.add(P.torso);
+  const bm = mesh(new THREE.SphereGeometry(.3, 48, 32), body, P.torso, 0, .44, 0); bm.scale.set(1, 1.12, .95); P.bodyMesh = bm;
+  mesh(new THREE.TorusGeometry(.07, .014, 12, 40), dark, P.torso, 0, .47, .282);
+  mesh(new THREE.CircleGeometry(.058, 32), glow, P.torso, 0, .47, .284);
+  mesh(new THREE.CylinderGeometry(.07, .09, .09, 24), dark, P.torso, 0, .78, 0);
+  P.head = new THREE.Group(); P.head.position.y = .8; P.torso.add(P.head);
+  mesh(new RoundedBoxGeometry(.62, .46, .48, 5, .1), body, P.head, 0, .24, 0);
+  mesh(new THREE.PlaneGeometry(.49, .3), screen, P.head, 0, .245, .2415).castShadow = false;
+  for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(.075, .075, .03, 28), dark, P.head, s * .318, .24, 0).rotation.z = Math.PI / 2;
+  P.ant = new THREE.Group(); P.ant.position.set(.12, .47, 0); P.head.add(P.ant);
+  mesh(new THREE.CylinderGeometry(.012, .016, .17, 10), dark, P.ant, 0, .085, 0);
+  mesh(new THREE.SphereGeometry(.045, 20, 14), tip, P.ant, 0, .19, 0);
+  P.sh = [1, -1].map(s => {   // [0] = left (+x), [1] = right (−x)
+    const g = new THREE.Group(); g.position.set(s * .3, .56, 0); g.rotation.order = 'ZXY'; P.torso.add(g);
+    mesh(new THREE.CapsuleGeometry(.055, .19, 8, 16), body, g, 0, -.15, 0);
+    mesh(new THREE.SphereGeometry(.075, 24, 16), dark, g, 0, -.31, 0);
+    return g;
+  });
+  P.leg = [1, -1].map(s => {
+    const g = new THREE.Group(); g.position.set(s * .13, .24, 0); P.rig.add(g);
+    mesh(new THREE.CapsuleGeometry(.065, .1, 8, 16), dark, g, 0, -.1, 0);
+    mesh(new RoundedBoxGeometry(.15, .08, .21, 3, .035), body, g, 0, -.2, .03);
+    return g;
+  });
+  return P;
+}
+const pip = buildPip();
+
+// ---------- headphones ----------
+function buildHP() {
+  const shell = new THREE.MeshPhysicalMaterial({ color: 0xff4f7b, roughness: .26, clearcoat: 1, clearcoatRoughness: .06, sheen: .3, sheenColor: new THREE.Color(0xffb3c6) });
+  const metal = new THREE.MeshPhysicalMaterial({ color: 0xdfe1e8, metalness: 1, roughness: .22 });
+  const pad = new THREE.MeshPhysicalMaterial({ color: 0x2a2233, roughness: .85, sheen: 1, sheenColor: new THREE.Color(0x7c6a99) });
+  const ring = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x5ff3ff, emissiveIntensity: 3.2 });
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  const m = (geo, mat, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const band = m(new THREE.TorusGeometry(.37, .034, 24, 96, Math.PI), shell); band.scale.y = .78;
+  const bandPad = m(new THREE.TorusGeometry(.345, .026, 16, 80, Math.PI * .7), pad); bandPad.rotation.z = Math.PI * .15; bandPad.scale.y = .76;
+  const cups = [];
+  for (const s of [1, -1]) {
+    const c = new THREE.Group(); c.position.set(s * .385, -.075, 0); g.add(c);
+    const cm = (geo, mat, x) => { const o = new THREE.Mesh(geo, mat); o.position.x = x; o.castShadow = o.receiveShadow = true; c.add(o); return o; };
+    m(new THREE.CylinderGeometry(.016, .016, .1, 12), metal, s * .372, -.03, 0);
+    cm(new THREE.CylinderGeometry(.135, .128, .075, 56), shell, s * .008).rotation.z = Math.PI / 2;
+    cm(new THREE.TorusGeometry(.118, .02, 16, 56), shell, s * .045).rotation.y = Math.PI / 2;
+    cm(new THREE.CylinderGeometry(.085, .085, .08, 48), metal, s * .012).rotation.z = Math.PI / 2;
+    cm(new THREE.TorusGeometry(.101, .007, 10, 64), ring, s * .052).rotation.y = Math.PI / 2;
+    cm(new THREE.TorusGeometry(.098, .042, 18, 56), pad, -s * .045).rotation.y = Math.PI / 2;
+    cups.push(c);
+  }
+  scene.add(g);
+  return { g, cups, shell, ring };
+}
+const hp = buildHP();
+const hero = buildHP();
+
+// ---------- hero set ----------
+const HX = 500, heroSet = new THREE.Group(); heroSet.position.x = HX; scene.add(heroSet);
+const hFloor = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshPhysicalMaterial({ color: 0x1a1030, roughness: .3, clearcoat: .6, clearcoatRoughness: .25 }));
+hFloor.rotation.x = -Math.PI / 2; hFloor.receiveShadow = true; heroSet.add(hFloor);
+const spot = (col, I, x, y, z) => { const s = new THREE.SpotLight(col, 0, 0, .55, .7, 2); s.position.set(HX + x, y, z); s.target.position.set(HX - .95, 1.1, 0); scene.add(s, s.target); return s; };
+const hKey = spot(0xfff1e6, 0, -3, 5.5, 5); hKey.castShadow = true; hKey.shadow.mapSize.set(2048, 2048); hKey.shadow.bias = -.0004;
+const hRimA = spot(0xff4f9a, 0, 3.2, 2.8, -3.4), hRimB = spot(0x2ee6c8, 0, -4.4, 2.2, -2.6), hFill = spot(0x8a7bff, 0, 3.5, 1.2, 4.5);
+const HSPH = [];
+for (let k = 0; k < 9; k++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), new THREE.MeshPhysicalMaterial({ color: PAL[k % PAL.length], roughness: .15, clearcoat: 1, clearcoatRoughness: .05 }));
+  m.castShadow = true; heroSet.add(m); HSPH.push({ m, a: hash(k * 3.7) * TAU, r: 1.5 + hash(k * 1.3) * 1.8, y: .4 + hash(k * 6.1) * 2.4, s: .07 + hash(k * 2.6) * .13, sp: .25 + hash(k * 9.2) * .3 });
+}
+
+// ---------- time helpers ----------
+const ramp = monotone(TL.ramp);
+const tauOf = t => (t > TL.ramp[0][0] && t < TL.ramp[TL.ramp.length - 1][0]) ? ramp(t) : t;
+const BEAT = 60 / TL.bpm, DROP = TL.drop;
+const grooveOn = tau => (tau >= DROP && tau < TL.drain) || tau >= TL.back;
+const beatOf = tau => (tau - DROP) / BEAT;
+function kick(tau) { if (!grooveOn(tau)) return 0; const b = beatOf(tau); return Math.exp(-(b - Math.floor(b)) * BEAT * 9); }
+// global colour factor (sky, lights)
+function colorK(tau) {
+  if (tau < DROP) return 0;
+  if (tau < TL.drain) return eo(seg(tau, DROP, DROP + .9));
+  if (tau < TL.back) return 1 - seg(tau, TL.drain, TL.drain + .12);
+  return eo(seg(tau, TL.back, TL.back + .45));
+}
+function maskAt(d, tau) {   // colour wave per block
+  if (tau < DROP) return 0;
+  if (tau < TL.drain) return ss((((tau - DROP) * 22) - d) / 2.5);
+  if (tau < TL.back) return 1 - seg(tau, TL.drain, TL.drain + .12);
+  return ss((((tau - TL.back) * 40) - d) / 2.5);
+}
+const pulse = (dt, w = .12, a = 1) => dt <= 0 ? 0 : a * (dt / w) * Math.exp(1 - dt / w);
+function bump(d, tau) {
+  let v = 0;
+  if (tau >= DROP && tau < TL.drain) v += pulse(tau - (DROP + d / 22), .13, 2.2);
+  if (tau >= TL.back) v += pulse(tau - (TL.back + d / 40), .11, 1.8);
+  return v;
+}
+
+// ---------- world update ----------
+const M4 = new THREE.Matrix4(), QI = new THREE.Quaternion(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3();
+function updateWorld(tau) {
+  const kk = kick(tau), b = beatOf(tau);
+  for (let k = 0; k < B.length; k++) {
+    const o = B[k], m = maskAt(o.d, tau);
+    let h = o.h0;
+    if (m > 0) {
+      const wave = .5 + .5 * Math.sin(o.d * .55 - tau * TAU * .5 + o.r2 * 2.5);
+      const band = .4 + 1.6 * o.r1;
+      const near = ss(seg(o.d, 3.6, 7.5));
+      h = o.h0 * (1 - .25 * m) + m * near * (kk * band * (.35 + .65 * wave) * 1.1 + .45 * wave) + bump(o.d, tau) * m * (.25 + .75 * near);
+    }
+    M4.compose(V1.set(o.x, 0, o.z), QI, V2.set(1, Math.max(.08, h), 1)); blocks.setMatrixAt(k, M4);
+    tmpC2.copy(GREY).multiplyScalar(o.g);
+    mix3(tmpC, tmpC2, o.c, m); blocks.setColorAt(k, tmpC);
+  }
+  blocks.instanceMatrix.needsUpdate = true; blocks.instanceColor.needsUpdate = true;
+  for (let k = 0; k < SPH.length; k++) {
+    const s = SPH[k]; let sc = 0;
+    if (tau >= DROP && tau < TL.drain) sc = back(seg(tau, DROP + s.d / 22 + .05, DROP + s.d / 22 + .4), 2.2);
+    if (tau >= TL.drain && tau < TL.back) sc = 1 - seg(tau, TL.drain, TL.drain + .08);
+    if (tau >= TL.back) sc = back(seg(tau, TL.back + s.d / 40, TL.back + s.d / 40 + .3), 2.2);
+    const y = s.y + .35 * Math.sin(tau * 1.7 + s.ph) + .18 * kick(tau + s.ph * .02);
+    M4.compose(V1.set(s.x, y, s.z), QI, V2.setScalar(Math.max(1e-4, s.s * sc * (1 + .12 * kick(tau))))); spheres.setMatrixAt(k, M4);
+  }
+  spheres.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- Pip animation ----------
+const HEADC = new THREE.Vector3(0, .24, 0);
+const blinkAt = (t, times) => { let v = 1; for (const b of times) { const d = t - b; if (d > 0 && d < .2) v = Math.min(v, d < .08 ? 1 - d / .08 : (d - .08) / .12); } return v; };
+const face = { open: 1, happy: 0, wide: 0, lx: 0, ly: 0, squint: 0, mouth: 0, flat: false, bored: 0, col: '#5ff3ff' };
+function poseReset() {
+  pip.root.position.set(0, 1, 0); pip.root.rotation.set(0, 0, 0); pip.root.scale.setScalar(PS);
+  pip.flip.rotation.set(0, 0, 0); pip.torso.rotation.set(0, 0, 0); pip.torso.position.set(0, 0, 0); pip.torso.scale.set(1, 1, 1);
+  pip.head.rotation.set(0, 0, 0); pip.ant.rotation.set(0, 0, 0);
+  pip.sh[0].rotation.set(0, 0, .14); pip.sh[1].rotation.set(0, 0, -.14);
+  pip.leg[0].rotation.set(0, 0, 0); pip.leg[1].rotation.set(0, 0, 0);
+  Object.assign(face, { open: 1, happy: 0, wide: 0, lx: 0, ly: 0, squint: 0, mouth: 0, flat: false, bored: 0, col: '#5ff3ff' });
+}
+const arms = (l, r) => { pip.sh[0].rotation.set(l[1] || 0, 0, l[0]); pip.sh[1].rotation.set(r[1] || 0, 0, -r[0]); };   // [abduction, flexion]
+function sitPose(t) {
+  pip.root.position.set(0, 1 - .07 * PS + .002, .2);
+  pip.leg[0].rotation.x = -1.38 + .2 * Math.sin(t * 2.6); pip.leg[1].rotation.x = -1.38 + .2 * Math.sin(t * 2.6 + Math.PI);
+  arms([.42, -.25], [.42, -.25]);
+}
+function dancePose(tau, energy = 1) {
+  const b = beatOf(tau), bi = Math.floor(b), ph = b - bi, bar = Math.floor(b / 4), pat = ((bar % 3) + 3) % 3;
+  const nod = Math.exp(-ph * 5), hop = 4 * ph * (1 - ph);
+  pip.root.position.set(0, 1, 0);
+  pip.head.rotation.x = -.06 + .2 * nod * energy;
+  pip.ant.rotation.z = .3 * Math.sin(b * Math.PI) * energy; pip.ant.rotation.x = .2 * nod;
+  pip.torso.scale.set(1 + .035 * nod, 1 - .06 * nod, 1 + .035 * nod);
+  if (pat === 0) {   // hops + alternating pumps
+    pip.root.position.y += .14 * hop * energy;
+    const up = bi % 2 === 0;
+    arms(up ? [2.5 + .3 * nod, 0] : [.5, -.6], up ? [.5, -.6] : [2.5 + .3 * nod, 0]);
+    pip.head.rotation.z = (up ? .16 : -.16) * energy;
+    pip.leg[0].rotation.x = up ? -.35 * hop : 0; pip.leg[1].rotation.x = up ? 0 : -.35 * hop;
+  } else if (pat === 1) {   // side sway, arms waving overhead
+    const sw = Math.sin(b * Math.PI);
+    pip.root.position.x = .13 * sw * energy; pip.root.rotation.z = -.12 * sw * energy; pip.root.position.y += .04 * hop;
+    arms([2.55 + .35 * sw, 0], [2.55 - .35 * sw, 0]);
+    pip.head.rotation.z = .2 * sw; pip.root.rotation.y = .25 * sw;
+    pip.leg[0].rotation.z = .2 * Math.max(0, sw); pip.leg[1].rotation.z = .2 * Math.min(0, sw);
+  } else {   // spin, then raise the roof
+    const bb = b - bar * 4;
+    if (bb < 2) { pip.root.rotation.y = TAU * eio(bb / 2); pip.root.position.y += .22 * Math.sin(Math.PI * bb / 2); arms([1.5, 0], [1.5, 0]); }
+    else { pip.root.position.y += .12 * hop; arms([2.2 + .5 * nod, -.4 * nod], [2.2 + .5 * nod, -.4 * nod]); }
+  }
+  face.happy = 1; face.mouth = .7;
+}
+function posePip(t, tau) {
+  poseReset();
+  hpState.mode = 'hidden';
+  if (t >= TL.hero) { heroPip(t); return; }
+  if (tau < DROP) {
+    sitPose(t);
+    face.col = '#9fc6cf';
+    if (t < 7.75) {
+      face.open = .62 * blinkAt(t, [1.05, 4.5, 6.6]); face.bored = .38; face.lx = .25 * Math.sin(t * .7); face.ly = .25; face.mouth = -.3;
+      pip.head.rotation.x = .14 + .05 * Math.sin(t * .8);
+      const sigh = Math.sin(Math.PI * seg(t, 5.0, 6.4));
+      pip.torso.scale.y = 1 + .06 * sigh * (t < 5.7 ? 1 : .2); pip.head.rotation.x += .18 * seg(t, 5.6, 6.4);
+      pip.sh[0].rotation.z += .15 * sigh; pip.sh[1].rotation.z -= .15 * sigh;
+      hpState.mode = t > TL.shots[2].t0 - .2 ? 'sky' : 'hidden';
+    } else if (t < 10) {
+      const up = eo(seg(t, 7.75, 8.3));
+      face.col = '#bfe9f0'; face.open = blinkAt(t, [8.9]); face.wide = up * (1 - .4 * seg(t, 9.5, 9.9)); face.ly = -.9 * up * (1 - seg(t, 9.3, 9.8)) + .3 * seg(t, 9.3, 9.8);
+      pip.head.rotation.x = lerp(.3, -.5, up) + .55 * eio(seg(t, 9.0, 9.8));
+      const reach = eio(seg(t, 9.0, 9.7));
+      arms([lerp(.42, .55, reach), lerp(-.25, -1.75, reach)], [lerp(.42, .55, reach), lerp(-.25, -1.75, reach)]);
+      pip.leg[0].rotation.x += .25 * up * Math.sin(t * 9) * (1 - reach);
+      hpState.mode = t < 9.75 ? 'sky' : 'held';
+    } else {
+      // put on: held in front → over the head → on
+      const u = seg(t, 10.35, 11.0), lift = Math.sin(Math.PI * u);
+      face.col = '#d8fbff'; face.happy = t < 10.35 ? 1 : 0; face.open = blinkAt(t, [11.15]); face.wide = .3 * (1 - u);
+      if (t > 11.15) { face.squint = 1; face.mouth = .45; face.lx = .15; }
+      if (t > 11.8) { face.squint = .6; face.open = .8; face.mouth = .25; }
+      pip.head.rotation.x = lerp(.08, -.05, u);
+      const a1 = lerp(-1.75, -2.9, lift), ab = lerp(.55, 1.15, eio(seg(t, 10.7, 11.0)));
+      arms([ab, u < 1 ? a1 * (1 - eio(seg(t, 10.75, 11.0))) + (-.0) : 0], [ab, u < 1 ? a1 * (1 - eio(seg(t, 10.75, 11.0))) : 0]);
+      if (t > 11.0) arms([1.15 - .7 * seg(t, 11.2, 11.5), 0], [1.15 - .7 * seg(t, 11.2, 11.5) + .75 * Math.sin(Math.PI * seg(t, 11.55, 11.8)), -.3 * Math.sin(Math.PI * seg(t, 11.55, 11.8))]);
+      hpState.mode = 'puton'; hpState.u = u;
+    }
+    return;
+  }
+  // ---- colour act ----
+  face.col = '#5ff3ff';
+  if (tau < DROP + .5) {   // spring up from sitting to standing
+    const u = seg(tau, DROP, DROP + .4);
+    sitPose(tau); const sy = pip.root.position.y, sz = pip.root.position.z;
+    pip.root.position.set(0, lerp(sy, 1, u) + .45 * Math.sin(Math.PI * u), lerp(sz, 0, u));
+    pip.leg[0].rotation.x = lerp(-1.38, 0, eo(u)); pip.leg[1].rotation.x = lerp(-1.38, 0, eo(u));
+    arms([lerp(.4, 2.6, eo(seg(tau, DROP, DROP + .25))), 0], [lerp(.4, 2.6, eo(seg(tau, DROP, DROP + .25))), 0]);
+    face.happy = 1; face.mouth = 1; face.wide = .5;
+    hpState.mode = 'worn'; return;
+  }
+  if (tau >= TL.ramp[0][0] && tau < TL.jump[1] + .3) { jumpPose(tau); hpState.mode = 'worn'; return; }
+  if (tau >= TL.drain - .3 && tau < TL.back) { gagPose(tau); return; }
+  dancePose(tau, tau >= TL.back ? 1.15 : 1);
+  if (tau >= TL.back && tau < TL.back + .35) { pip.root.position.y += .3 * Math.sin(Math.PI * seg(tau, TL.back, TL.back + .35)); arms([2.8, 0], [2.8, 0]); }
+  hpState.mode = 'worn';
+}
+function jumpPose(tau) {
+  const [j0, j1] = TL.jump;
+  pip.root.position.set(0, 1, 0); face.happy = 1; face.mouth = .9;
+  if (tau < j0) {   // crouch
+    const c = seg(tau, TL.ramp[0][0], j0);
+    pip.torso.scale.set(1 + .08 * c, 1 - .14 * c, 1 + .08 * c); pip.root.position.y -= .03 * c;
+    arms([.5, .7 * c], [.5, .7 * c]); return;
+  }
+  if (tau < j1) {
+    const u = (tau - j0) / (j1 - j0);
+    pip.root.position.y = 1 + 3.3 * 4 * u * (1 - u);
+    pip.flip.rotation.x = -TAU * eio(clamp((u - .12) / .72));
+    const st = Math.sin(Math.PI * clamp(u * 1.3));
+    arms([1.7 * st + .3, -.3 * st], [1.7 * st + .3, -.3 * st]);
+    pip.leg[0].rotation.x = pip.leg[1].rotation.x = -1.0 * Math.sin(Math.PI * clamp((u - .1) / .8));
+    face.wide = .4; return;
+  }
+  const l = seg(tau, j1, j1 + .3);   // landing squash, arms up
+  const sq = Math.sin(Math.PI * l) * (1 - l * .3);
+  pip.torso.scale.set(1 + .14 * sq, 1 - .22 * sq, 1 + .14 * sq);
+  arms([lerp(1.0, 2.8, eo(l)), 0], [lerp(1.0, 2.8, eo(l)), 0]); face.mouth = 1;
+}
+function gagPose(tau) {
+  pip.root.position.set(0, 1, 0);
+  const off = seg(tau, TL.drain - .3, TL.drain + .05);   // lifts them off with the right hand
+  if (tau < TL.slamOn) {
+    face.happy = tau < TL.drain ? 1 : 0; face.mouth = tau < TL.drain ? .6 : 0;
+    if (tau >= TL.drain) {
+      face.open = tau < TL.drain + .25 ? 1 : .14 * blinkAt(tau, [25.15]) + .0; face.wide = tau < TL.drain + .25 ? .4 : 0;
+      face.flat = tau >= TL.drain + .25; face.col = '#9fc6cf';
+      if (tau >= TL.drain + .25) face.open = Math.max(.1, .14 * blinkAt(tau, [25.15]));
+    }
+    arms([.3, 0], [lerp(.4, 1.35, eo(off)) - .25 * seg(tau, TL.drain + .2, TL.drain + .6), -.4 * off]);
+    pip.head.rotation.z = -.06 * seg(tau, TL.drain + .3, TL.drain + .7);
+    hpState.mode = 'off'; hpState.u = off; hpState.slam = 0;
+  } else {
+    const s = ei(seg(tau, TL.slamOn, TL.slamOn + .18));
+    face.squint = 1; face.open = .9; face.mouth = .5; face.col = s > .9 ? '#5ff3ff' : '#9fc6cf';
+    arms([lerp(.3, 1.2, s), 0], [lerp(1.1, 1.2, s), -.4 * (1 - s)]);
+    pip.torso.scale.y = 1 - .08 * Math.sin(Math.PI * seg(tau, TL.slamOn + .15, TL.back));
+    hpState.mode = 'off'; hpState.u = 1; hpState.slam = s;
+  }
+}
+function heroPip(t) {
+  const t0 = TL.pipIn;
+  if (t < t0) { pip.root.position.set(HX + 30, -50, 0); return; }
+  const u = eo(seg(t, t0, t0 + .8)), walk = t < t0 + .8;
+  pip.root.position.set(HX + lerp(4.2, 1.75, u), 0, 1.4);
+  pip.root.scale.setScalar(PS * 1.05);
+  pip.root.rotation.y = walk ? -1.0 : lerp(-1.0, -.32, eo(seg(t, t0 + .8, t0 + 1.1)));
+  if (walk) { const w = Math.sin(t * 16); pip.leg[0].rotation.x = .5 * w; pip.leg[1].rotation.x = -.5 * w; pip.root.position.y = .04 * Math.abs(w); arms([.3, .5 * w], [.3, -.5 * w]); }
+  else {
+    const wv = seg(t, t0 + 1.0, t0 + 1.3);
+    arms([.25, 0], [lerp(.2, 2.6, eo(wv)) + .35 * Math.sin((t - t0) * 13) * wv, 0]);
+    pip.head.rotation.z = .12 * wv; pip.ant.rotation.z = .2 * Math.sin(t * 9) * wv;
+  }
+  face.happy = 1; face.mouth = .8;
+}
+
+// ---------- headphones placement ----------
+const hpState = { mode: 'hidden', u: 0, slam: 0 };
+const offM = new THREE.Matrix4(), PQ = new THREE.Quaternion(), PE = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1);
+const bez = (a, b, c, u, out) => out.set(0, 0, 0).addScaledVector(a, (1 - u) * (1 - u)).addScaledVector(b, 2 * u * (1 - u)).addScaledVector(c, u * u);
+const HELD = new THREE.Vector3(0, .3, .47), OVER = new THREE.Vector3(0, .82, .18), ON = new THREE.Vector3(0, .25, 0), SIDE = new THREE.Vector3(-.5, .3, .22), LIFT = new THREE.Vector3(-.2, .7, .1);
+const pA = new THREE.Vector3(), pB = new THREE.Vector3(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), sA = new THREE.Vector3(), sB = new THREE.Vector3();
+function headRel(pos, rx = 0, rz = 0) { offM.compose(pos, PQ.setFromEuler(PE.set(rx, 0, rz)), ONE); return M4.multiplyMatrices(pip.head.matrixWorld, offM); }
+function placeHP(t) {
+  const g = hp.g; g.visible = true;
+  pip.root.updateMatrixWorld(true);
+  const m = hpState.mode;
+  if (m === 'hidden') { g.visible = false; hpLight.intensity = 0; return; }
+  if (m === 'worn') g.matrix.copy(headRel(ON));
+  else if (m === 'puton') { bez(HELD, OVER, ON, eio(hpState.u), V3); g.matrix.copy(headRel(V3, -.5 * Math.sin(Math.PI * hpState.u))); }
+  else if (m === 'held') g.matrix.copy(headRel(HELD));
+  else if (m === 'off') {
+    if (hpState.slam > 0) { V3.lerpVectors(SIDE, ON, hpState.slam); g.matrix.copy(headRel(V3, 0, .5 * (1 - hpState.slam))); }
+    else { bez(ON, LIFT, SIDE, hpState.u, V3); g.matrix.copy(headRel(V3, 0, .5 * hpState.u)); }
+  } else if (m === 'sky') {
+    const u = seg(t, 7.6, 9.75), e = eo(u);
+    headRel(HELD).decompose(pB, qB, sB);
+    pA.set(.0, 4.5, .55); qA.setFromEuler(PE.set(.3 * Math.sin(t * 1.3), t * 1.6, .25 * Math.sin(t * 1.1))); sA.setScalar(PS);
+    pA.y += .1 * Math.sin(t * 2.2);
+    const k = ss(seg(u, .55, 1));
+    V3.lerpVectors(pA, pB, e > .999 ? 1 : 0).lerpVectors(pA, pB, ss(u) * .5 + k * .5);
+    qA.slerp(qB, k);
+    g.matrix.compose(V3, qA, sA.lerp(sB, k));
+  }
+  g.matrixWorldNeedsUpdate = true;
+  // light the hp gives off in the grey act
+  hpLight.position.setFromMatrixPosition(g.matrix);
+  hpLight.intensity = t < DROP ? 2.2 * seg(t, 7.6, 8.4) : 0;
+}
+
+// ---------- cameras ----------
+const HW = new THREE.Vector3(), PR = new THREE.Vector3(), CUPW = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+const shotAt = t => { let s = TL.shots[0]; for (const x of TL.shots) if (t >= x.t0) s = x; return s; };
+const shake = [[DROP, .07], [TL.jump[1], .09], [TL.slamOn + .18, .035], [TL.back, .06], [TL.title, .02]];
+function cam(t, tau) {
+  const s = shotAt(t), u = seg(t, s.t0, s.t1);
+  const P = new THREE.Vector3(), L = new THREE.Vector3();
+  let fov = 35, blur = 4, roll = 0, focusOn = HW;
+  switch (s.id) {
+    case 'S1_face': P.copy(HW).add(V1.set(.05, .01, lerp(1.02, .86, eio(u)))); L.copy(HW).add(V1.set(0, .01, 0)); fov = 28; blur = 18; break;
+    case 'S2_reveal': {
+      const e = eio(u), a = HW.clone().add(V1.set(.05, .01, .86));
+      P.lerpVectors(a, V2.set(2.6, 6.2, 16.5), e); P.x += 1.2 * Math.sin(Math.PI * e); L.lerpVectors(HW, V2.set(0, 1.0, 0), e);
+      fov = lerp(28, 36, e); blur = lerp(18, 3, e); break;
+    }
+    case 'S3_descend': {
+      P.copy(HW).add(V1.set(.85 - .15 * u, -.4 + .1 * u, 3.3 - .4 * u));
+      L.copy(HW); L.y += .85 * (1 - ss(seg(t, 9.1, 9.9))) + .1;
+      fov = 42; blur = 6; break;
+    }
+    case 'S4_puton': P.copy(HW).add(V1.set(.32, .1, lerp(1.35, 1.05, eio(u)))); L.copy(HW).add(V1.set(0, .14, 0)); fov = 32; blur = 12; break;
+    case 'S5_drop': { const a = .55 + .6 * eo(u), r = 10 - 2.5 * u, h = 6.2 - 1.8 * u; P.set(r * Math.sin(a), h, r * Math.cos(a)); L.set(0, 1.4, 0); fov = 38; blur = 3; break; }
+    case 'S6_low': P.set(.22, 1.28, lerp(2.05, 1.8, u)); L.copy(HW).add(V1.set(0, -.28, 0)); fov = 34; blur = 9; roll = .15; break;
+    case 'S7_side': P.set(2.35, 1.85, lerp(1.0, .3, u)); L.set(0, 1.45, 0); fov = 34; blur = 8; roll = -.16; break;
+    case 'S8_orbit': { const a = -.7 + 2.9 * u, r = 3.1; P.set(r * Math.sin(a), 1.65 + .35 * Math.sin(u * Math.PI), r * Math.cos(a)); L.set(0, 1.45, 0); fov = 36; blur = 7; break; }
+    case 'S9_top': P.set(.001, lerp(4.6, 3.9, u), .001); L.set(0, 1, 0); roll = 1.4 * u + 3.0 * ei(seg(t, 18.75, 19.0)); fov = 40; blur = 3; break;
+    case 'S10_bullet': {
+      const a = -1.9 + 2.5 * eio(u) + 1.1 * (1 - eo(seg(t, 19.0, 19.3))), r = 3.7;
+      PR.setFromMatrixPosition(pip.root.matrixWorld);
+      P.set(r * Math.sin(a), 1.5 + .9 * u + .5 * (PR.y - 1), r * Math.cos(a)); L.set(0, lerp(1.4, PR.y + .45, .85), 0);
+      fov = 36; blur = 6; focusOn = L; break;
+    }
+    case 'S11a_face': P.copy(HW).add(V1.set(-.26, -.22, 1.05)); L.copy(HW); fov = 32; blur = 12; break;
+    case 'S11b_top': P.set(.35, 3.6, .6); L.set(0, 1.3, 0); fov = 38; blur = 4; roll = -.35; break;
+    case 'S12_crane': { const e = eio(u); P.lerpVectors(V1.set(-2.0, 1.7, 3.6), V2.set(-6.5, 7.4, 13.5), e); L.lerpVectors(V1.set(0, 1.5, 0), V2.set(0, 1.0, 0), e); fov = lerp(36, 40, e); blur = lerp(6, 2.5, e); break; }
+    case 'S13_gag': P.set(.25, 1.6, 2.95); L.set(0, 1.48, 0); fov = 34 - 4 * ei(seg(t, TL.slamOn, TL.slamOn + .18)) * (1 - seg(t, TL.back, TL.back + .3)); blur = 7; break;
+    case 'S14_cheer': P.lerpVectors(V1.set(-2.3, 1.75, 2.9), V2.set(-1.8, 1.6, 2.5), u); L.set(0, 1.55, 0); fov = 36; blur = 5; break;
+    case 'S14b_cup': {
+      CUPW.copy(hp.cups[1].position).applyMatrix4(hp.g.matrix);
+      V2.set(-1, 0, 0).transformDirection(hp.g.matrix);
+      const e = ei(u); const d = lerp(1.5, .07, e);
+      P.copy(CUPW).addScaledVector(V2, d).add(V1.set(0, .18 * (1 - e), .75 * (1 - e)));
+      L.copy(CUPW); fov = 38; blur = 5; focusOn = CUPW; break;
+    }
+    case 'S15_hero': {
+      CUPW.copy(hero.cups[1].position).applyMatrix4(hero.g.matrix);
+      V2.set(-1, 0, 0).transformDirection(hero.g.matrix);
+      const e = eo(seg(t, 28.0, 29.1));
+      V3.copy(CUPW).addScaledVector(V2, .62);
+      const end = V1.set(HX + .15 * Math.sin(t * .4), 1.5, lerp(5.3, 4.8, seg(t, 29, 34)));
+      P.lerpVectors(V3, end, e);
+      L.lerpVectors(CUPW, V2.set(HX, 1.22, 0), e);
+      fov = 38; blur = 5; focusOn = V3.set(HX - 1.15, 1.25, 0); break;
+    }
+  }
+  // camera shake on hits
+  let sh = 0; for (const [ht, a] of shake) { const d = t - ht; if (d >= 0 && d < .6) sh += a * Math.exp(-d * 9); }
+  if (sh > 0) { P.x += sh * (vnoise(t * 31) - .5) * 2; P.y += sh * (vnoise(t * 29 + 7) - .5) * 2; }
+  camera.position.copy(P); camera.fov = fov; camera.updateProjectionMatrix();
+  if (s.id === 'S9_top') camera.up.set(Math.sin(roll), 0, Math.cos(roll)); else camera.up.copy(UP);
+  camera.lookAt(L);
+  if (roll && s.id !== 'S9_top') camera.rotateZ(roll);
+  const fd = Math.max(.1, camera.position.distanceTo(focusOn));
+  post.dof.focus = fd; post.dof.aper = blur * fd * .7;
+  return s;
+}
+
+// ---------- titles / subtitles ----------
+const subEl = document.getElementById('sub'), titleEl = document.getElementById('title'), tagEl = document.getElementById('tag');
+const WORD = 'VIVID', TCOL = ['#ff4f7b', '#ffb02e', '#2ee6c8', '#7a5cff', '#3fa9ff'];
+titleEl.innerHTML = [...WORD].map((c, i) => `<span style="color:${TCOL[i]}">${c}</span>`).join('');
+const spans = [...titleEl.children];
+const SUBS = TL.subs.filter(s => s.t0 < TL.hero);
+function overlays(t) {
+  const sb = SUBS.find(s => t >= s.t0 && t < s.t1);
+  subEl.textContent = sb ? sb.text : ''; subEl.style.opacity = sb ? Math.min(seg(t, sb.t0, sb.t0 + .2), 1 - seg(t, sb.t1 - .2, sb.t1)) : 0;
+  spans.forEach((sp, i) => {
+    const t0 = TL.title + i * .06, u = seg(t, t0, t0 + .45);
+    const sc = t < t0 ? 0 : (1 + .9 * Math.exp(-(t - t0) * 9) * Math.cos((t - t0) * 30)) * back(seg(t, t0, t0 + .18), 1.5);
+    sp.style.transform = `translateY(${(1 - eo(u)) * 60}px) scale(${Math.max(0, sc)}) rotate(${(1 - eo(u)) * (i % 2 ? 8 : -8)}deg)`;
+    sp.style.opacity = t < t0 ? 0 : 1;
+  });
+  titleEl.style.opacity = t >= TL.title ? 1 : 0;
+  const tg = seg(t, TL.tag, TL.tag + .4);
+  tagEl.style.opacity = tg; tagEl.style.transform = `translateY(${(1 - eo(tg)) * 24}px)`; tagEl.style.letterSpacing = `${lerp(14, 1, eo(tg))}px`;
+}
+window.TEXTS = t => {
+  const out = [];
+  if (t >= TL.title + .45) { const r = titleEl.getBoundingClientRect(); out.push({ id: 'title', text: WORD, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }); }
+  if (t >= TL.tag + .4) { const r = tagEl.getBoundingClientRect(); out.push({ id: 'tag', text: 'Hear in color.', x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }); }
+  return out;
+};
+
+// ---------- environment per act ----------
+function setLook(t, tau) {
+  const heroOn = t >= TL.hero;
+  world.visible = !heroOn; heroSet.visible = heroOn;
+  for (const s of HSPH) s.m.visible = heroOn;
+  if (heroOn) {
+    skyU.top.value.set('#0b0620'); skyU.hor.value.set('#3b1670'); skyU.bot.value.set('#120a24');
+    scene.fog.color.set('#22103f'); scene.fog.near = 9; scene.fog.far = 40;
+    hemi.color.set('#8f86ff'); hemi.groundColor.set('#2a1230'); hemi.intensity = .35;
+    key.intensity = 0; dance.forEach(l => l.intensity = 0);
+    const k = kick(tau);
+    hKey.intensity = 150; hRimA.intensity = 130 + 60 * k; hRimB.intensity = 120 + 60 * k; hFill.intensity = 30;
+    scene.environmentIntensity = .7; renderer.toneMappingExposure = 1.05;
+    // hero headphones
+    const yaw = lerp(Math.PI / 2, Math.PI / 2 - 1.05, eio(seg(t, 28.0, 29.1))) - .12 * seg(t, 29.1, 34);
+    const bob = .05 * Math.sin(t * 1.6);
+    hero.g.matrix.compose(V1.set(HX - 1.15, 1.25 + bob, 0), PQ.setFromEuler(PE.set(.16, yaw, -.08)), V2.setScalar(3.3));
+    hero.g.matrixWorldNeedsUpdate = true; hero.g.visible = true;
+    for (const s of HSPH) { const a = s.a + t * s.sp; s.m.position.set(-.95 + Math.cos(a) * s.r, s.y + .15 * Math.sin(t * 1.3 + s.a), Math.sin(a) * s.r * .7 - .3); s.m.scale.setScalar(s.s * back(seg(t, 28.3 + s.a * .05, 28.8 + s.a * .05), 1.8)); }
+    return;
+  }
+  hero.g.visible = false; hKey.intensity = hRimA.intensity = hRimB.intensity = hFill.intensity = 0;
+  const k = colorK(tau), kk = kick(tau);
+  mix3(skyU.top.value, C('#a6aaaf'), C('#24104f'), k); mix3(skyU.hor.value, C('#cfd1d3'), C('#ff6f9a'), k); mix3(skyU.bot.value, C('#8e9195'), C('#3a1c6b'), k);
+  mix3(scene.fog.color, C('#c6c8ca'), C('#6a3aa8'), k); scene.fog.near = lerp(7, 12, k); scene.fog.far = lerp(42, 60, k);
+  mix3(hemi.color, C('#dfe2e5'), C('#a9c0ff'), k); mix3(hemi.groundColor, C('#6c6f73'), C('#ff7aa8'), k); hemi.intensity = lerp(1.5, 1.15, k);
+  mix3(key.color, C('#f2f2f2'), C('#ffe0c2'), k); key.intensity = lerp(1.4, 2.7, k) * (1 + .15 * kk * k);
+  mix3(ground.material.color, C('#8c9094'), C('#2c1b52'), k);
+  mix3(pedMat.color, C('#b9bcc0'), C('#f4f0ea'), k);
+  mix3(pip.mats.body.color, C('#c9c9c9'), C('#f2eee8'), k);
+  pip.mats.glow.emissiveIntensity = k * (2 + 2 * kk); pip.mats.tip.emissiveIntensity = .3 + k * (3 + 3 * kk);
+  pip.mats.screen.emissiveIntensity = lerp(1.4, 2.4, k);
+  dance.forEach((l, i) => { const a = tau * 1.3 + i * TAU / 3; l.position.set(Math.cos(a) * 4.5, 3 + .8 * Math.sin(tau * 2 + i), Math.sin(a) * 4.5); l.intensity = k * (40 + 60 * kk); });
+  scene.environmentIntensity = lerp(.55, .9, k);
+  renderer.toneMappingExposure = lerp(.98, 1.05, k);
+}
+
+// ---------- editing effects ----------
+const imp = (t, at, w) => { const d = t - at; return d >= 0 ? Math.exp(-d / w) : 0; };
+function setFx(t, tau) {
+  const u = fx.uniforms, kk = kick(tau) * (t < TL.hero ? 1 : .4);
+  u.flash.value = .9 * imp(t, DROP, .07) + .55 * imp(t, TL.jump[1], .06) + .7 * imp(t, TL.back, .06) + .3 * imp(t, TL.title, .08);
+  u.punch.value = .014 * kk + .03 * imp(t, DROP, .15) + .025 * imp(t, TL.back, .12) + .02 * imp(t, TL.slamOn + .18, .1);
+  u.ca.value = .0012 + .0035 * kk + .02 * imp(t, TL.drain, .08) + .004 * env(t, 19.4, 20.7);
+  const whip = ei(seg(t, 18.8, 19.0)) * (t < 19 ? 1 : 0) + (t >= 19 ? 1 - eo(seg(t, 19.0, 19.22)) : 0);
+  u.dirBlur.value.set(.07 * whip, 0);
+  u.zoomBlur.value = .09 * ei(seg(t, 27.55, 28.0)) * (t < 28 ? 1 : 0) + (t >= 28 ? .09 * (1 - eo(seg(t, 28.0, 28.4))) : 0);
+  u.sat.value = 1 + .12 * env(t, 19.4, 20.7);
+  u.dark.value = 0;
+  post.vig.uniforms.amt.value = .32 + .12 * env(t, 19.4, 20.7);
+}
+function env(t, a, b, f = .2) { return Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b)); }
+
+// ---------- render ----------
+window.render = t => {
+  const tau = tauOf(t);
+  posePip(t, tau);
+  drawFace(face);
+  setLook(t, tau);
+  if (t < TL.hero) updateWorld(tau);
+  pip.root.updateMatrixWorld(true);
+  if (t >= TL.hero) { hp.g.visible = false; hpLight.intensity = 0; } else placeHP(t);
+  HW.set(0, .24, 0); pip.head.localToWorld(HW);
+  const s = cam(t, tau);
+  sky.position.copy(camera.position);
+  const tgt = t >= TL.hero ? V1.set(HX, 0, 0) : V1.set(0, 0, 0);
+  key.position.copy(tgt).add(V2.set(7, 15, 9)); key.target.position.copy(tgt); key.target.updateMatrixWorld();
+  setFx(t, tau);
+  overlays(t);
+  post.composer.render();
+};
+await document.fonts.load("236px 'Lilita One'"); await document.fonts.load("500 46px 'Fredoka'");
+window.render(0); window.render(13); window.render(30);
+window.READY = true;
+</script>
+</body></html>

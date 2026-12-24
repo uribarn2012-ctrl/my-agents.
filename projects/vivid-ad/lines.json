@@ -1,0 +1,4 @@
+[
+ {"id":"v1","text":"Some days, the whole world sounds... gray.","voice":"af_heart","speed":0.9},
+ {"id":"v2","text":"Vivid. Hear in color.","voice":"af_heart","speed":0.88,"asr":"Vivid here in color"}
+]
